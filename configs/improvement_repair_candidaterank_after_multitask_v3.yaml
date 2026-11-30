@@ -1,0 +1,18 @@
+method: improvement_repair_candidaterank_after_multitask
+baseline: v3
+verifier: improvement_verify_multitask_v3
+primary_model: t5_base
+candidates: 3
+beams: 3
+strategies: [grammar, hard]
+selectors:
+  generated: model_keep
+  controlled_repair: model
+seed: 42
+new_training_updates: 0
+new_training_records: 0
+source_tokens: 512
+target_tokens: 256
+max_plan_actions: 72
+selection: fixed_by_task_no_tuning
+acceptance: predicted_valid_and_bottleneck_score_strictly_above_original

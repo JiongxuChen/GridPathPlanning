@@ -2,7 +2,6 @@
   "phase": 1,
   "status": "complete",
   "mode": "仅离线重新计算所有模型文件大小与哈希，复核已有加载验收记录；本次不加载模型、不调用 CUDA、不训练。",
-  "runtime_phase1_acceptance": "complete",
   "files": [
     {
       "repo_id": "google-t5/t5-small",
@@ -112,6 +111,5 @@
   "verified_file_count": 11,
   "verified_weight_count": 2,
   "verified_total_bytes": 1138056496,
-  "remaining_pending_weight_bytes": 0,
-  "public_note": "原阶段检查记录的公开摘要；已排除个人运行路径和环境转储，不代表本次重新加载模型。"
+  "remaining_pending_weight_bytes": 0
 }

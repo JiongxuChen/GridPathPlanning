@@ -1,7 +1,6 @@
 # 阶段 2：单目标执行器、BFS 与统一评分规则
 
-> 更新日期：2026-10-30（北京时间）。状态：**已实现并通过短 CPU 检查，阶段 2 已验收。**
-> 对应计划：[plan.md](../plan.md) 第 5 节；前置阶段：[phase1.md](./phase1.md)。
+> 对应计划：[plan.md](../plan.md) 第 5 节；前置阶段：[phase1.md](phase1.md)。
 > 本文沿用统一的八节结构，后续说明继续写入 `docs/phaseX.md`。
 
 ## 1. 阶段目标与范围
@@ -9,8 +8,6 @@
 本阶段实现可复用的单目标网格执行器、精确 BFS 最短路径和离线评分接口，为下一阶段构造真值、诊断标签和修复目标提供确定性的基础。
 
 已完成：四类错误的首次定位、逐步坐标轨迹、严格动作解析、官方执行器一致性检查、最短距离计算以及生成、验证和修复指标的分母定义。
-
-阶段 1 的两步也已复核通过：全部 11 个模型文件重新计算大小与哈希一致；两个模型的固定 revision、加载成功状态和 `phase1_acceptance=complete` 相互一致。复核记录为 [phase1_recheck.json](../manifests/phase1_recheck.json)，阶段 1 文档和资源状态已更新为完成。
 
 本阶段没有下载、调用 GPU、训练模型、运行正式 pilot 或创建正式训练/测试数据集。下面的随机路径与人工样例只用于有固定上限的短功能检查，不能作为模型实验成绩。
 
@@ -20,7 +17,6 @@
 | --- | --- |
 | Conda | `conda` |
 | 环境 | `gridpath`；Python 3.10.22 |
-| 正式实验硬件 | NVIDIA RTX A6000；本阶段只使用 CPU |
 | 后续基线 | 原始 `google-t5/t5-small` 与 `google-t5/t5-base` |
 | 随机检查种子 | 42，使用局部随机数生成器 |
 | 网格范围 | 正式基准仍为 6×6；单元检查额外覆盖矩形和单行单列边界 |
@@ -36,7 +32,7 @@
 
 ### 3.1 网格与公共类型
 
-[types.py](../src/gridpath/types.py) 提供不可变 `Grid`、四方向位移和四类 `ErrorReason`。
+[types.py](../src/gridpath/core/types.py) 提供不可变 `Grid`、四方向位移和四类 `ErrorReason`。
 
 `Grid(rows, cols, obstacles, start, goal)` 会检查尺寸、坐标类型、边界和起终点障碍冲突，并将障碍坐标归一为不可变集合。支持官方 `0/1/2/3` 矩阵与 `Grid.from_world()`、`Grid.to_world()` 之间转换。
 
@@ -44,7 +40,7 @@
 
 ### 3.2 严格执行与首次错误
 
-[executor.py](../src/gridpath/executor.py) 的主要接口为：
+[executor.py](../src/gridpath/core/executor.py) 的主要接口为：
 
 ```python
 execute(grid, plan) -> ExecutionResult
@@ -105,7 +101,7 @@ execute(grid, plan) -> ExecutionResult
 
 ### 3.4 官方函数加载与一致性边界
 
-[official.py](../src/gridpath/official.py) 在核对源码 SHA-256 后，仅从 AST 提取已审阅的 `is_goal` 定义，不 import 整个上游评估脚本，不执行其顶层批处理、文件读取或无关依赖导入。
+[official.py](../src/gridpath/core/official.py) 在核对源码 SHA-256 后，仅从 AST 提取已审阅的 `is_goal` 定义，不 import 整个上游评估脚本，不执行其顶层批处理、文件读取或无关依赖导入。
 
 差分检查只向官方传入**非空、合法、单空格连接**的动作序列，核对官方最终返回码：成功为 `1`，碰撞为 `2`，越界或未到目标为 `0`。官方没有完整的首次错误诊断，因此步骤、失败坐标及 `0` 的细分类别由轨迹与独立边界检查验证，不能声称它们都直接来自官方返回码。
 
@@ -122,7 +118,7 @@ execute(grid, plan) -> ExecutionResult
 
 ### 3.5 精确 BFS
 
-[bfs.py](../src/gridpath/bfs.py) 提供：
+[bfs.py](../src/gridpath/core/bfs.py) 提供：
 
 ```python
 shortest_path(grid) -> ShortestPath
@@ -136,7 +132,7 @@ BFS 仅用于离线构造、可达性与最优性评估。`execute()` 和指标�
 
 ### 3.6 统一指标与格式错误处理
 
-[metrics.py](../src/gridpath/metrics.py) 提供四个入口：
+[metrics.py](../src/gridpath/core/metrics.py) 提供四个入口：
 
 ```python
 parse_verification_label(text)
@@ -167,7 +163,42 @@ aggregate_repair_metrics(original_results, final_results)
 
 ## 4. 执行命令
 
-先创建独立复现目录；环境、数据、训练与评价的完整顺序见[复现说明](reproduce.md)。公开结果只读保留，不在此目录继续训练或覆盖汇总。
+以下检查**已经执行通过**，需要时可用同一 Conda 环境复查，均为短 CPU 任务：
+
+```bash
+cd .
+mkdir -p logs/phase2
+
+conda run --no-capture-output --name gridpath \
+  python -m pytest -q --junitxml=logs/phase2/pytest.xml \
+  > logs/phase2/pytest.log 2>&1
+
+conda run --no-capture-output --name gridpath \
+  python scripts/resources/check_phase2.py \
+  > logs/phase2/check.log 2>&1
+```
+
+pytest 通过 [pyproject.toml](../pyproject.toml) 的 `pythonpath` 设置找到 `src/`；检查脚本自行设置项目源路径，无须重新安装依赖或访问网络。
+
+`check_phase2.py` 默认使用种子 42、512 条短随机候选，并验证对应 BFS 路径。`--random-cases` 只接受 0–4096，防止把短检查误作全量数据构造。输出默认为 `manifests/phase2_checks.json`；`--output` 可另指定保存位置。
+
+在交互式 Python 中调用接口时，可先在项目根目录设置 `PYTHONPATH=src`。接口使用示例：
+
+```python
+from gridpath import Grid, execute
+from gridpath.bfs import shortest_path
+
+grid = Grid.from_world([[2, 3, 0], [0, 1, 0], [0, 0, 0]])
+result = execute(grid, "down right jump")
+print(result.verification_label)
+# invalid | step=2 | reason=obstacle_collision
+
+reference = shortest_path(grid)  # 仅离线构造/评估使用
+print(reference.distance, reference.actions)
+# 1 ('right',)
+```
+
+本阶段没有待用户启动的长任务。正式数据构造与审计命令在阶段 3 实现后提供，训练和长时评估仍由使用者主动执行。
 
 ## 5. 验证结果
 
@@ -187,8 +218,8 @@ aggregate_repair_metrics(original_results, final_results)
 
 证据文件：
 
-- `logs/phase2/pytest.log`（实验设备记录，不随发布包上传）、`logs/phase2/pytest.xml`（实验设备记录，不随发布包上传）：完整单元检查结果。
-- `logs/phase2/check.log`（实验设备记录，不随发布包上传）：差分检查摘要。
+- `logs/phase2/pytest.log`（运行设备记录，不随发布包上传）、`logs/phase2/pytest.xml`（运行设备记录，不随发布包上传）：完整单元检查结果。
+- `logs/phase2/check.log`（运行设备记录，不随发布包上传）：差分检查摘要。
 - [phase2_checks.json](../manifests/phase2_checks.json)：源码哈希、随机种子、官方版本、预期差异、轨迹和评分接口样例。
 - [phase1_recheck.json](../manifests/phase1_recheck.json)：阶段 1 权重和文件复核证据。
 
@@ -196,7 +227,17 @@ aggregate_repair_metrics(original_results, final_results)
 
 ## 6. 资源使用记录
 
-实验参考GPU为RTX A6000；样本暴露、训练更新与成本摘要见`results/training_summary.json`。公开副本不提供设备名称、系统路径、环境转储、空闲磁盘或连接配置。读者独立运行应记录自己的实际成本。
+| 资源 | 本阶段情况 |
+| --- | --- |
+| GPU 使用 | **0 GPU-hours**，没有导入 Torch 或初始化 CUDA |
+| 下载 | **0**，全部使用本地源码和文件 |
+| 训练、正式 pilot、批量模型推理 | **0 次** |
+| 正式数据样本新增 | **0 条** |
+| 差分检查 CPU 时间 | 最近一次核心检查约 0.036 秒，精确值保存在检查清单 |
+| 单元检查 CPU 时间 | 最近一次 pytest 报告 0.05 秒；完整日志已保存 |
+| 阶段 1 权重复核 | 仅 CPU 读取并计算已有文件哈希，没有重新下载或加载 GPU 模型 |
+
+Conda 启动、文件读取和人工审阅没有合并成精确 CPU 总耗时，不填写估算冒充实测。项目原有 GPU 预算登记保持不变。
 
 ## 7. 问题与后续处理
 
@@ -226,3 +267,6 @@ aggregate_repair_metrics(original_results, final_results)
 - [x] 全部工作仅用 CPU，无下载、训练或长时间运行。
 
 **阶段 2 已完成。** 下一阶段是按布局隔离构造三任务数据、单错误 ID 与双错误 OOD，并实施样本配额、哈希及编辑日志审计；说明将写入 `docs/phase3.md`。实际运行前会按任务时长提供用户执行命令。
+
+
+公开文件布局：逐例cases／verification_cases以同级JSONL.GZ保存，原权重、推理缓存、运行绑定及恢复锁不公开。本文出现的运行产出路径描述的是独立复现后的布局；查阅已发表证据请见[结果说明](reproduce.md)，从零顺序见[复现指南](reproduce.md)。

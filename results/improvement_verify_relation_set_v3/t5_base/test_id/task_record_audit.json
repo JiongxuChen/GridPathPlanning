@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "independent_samples": 200,
+  "independent_sample_limit": 200,
+  "independent_tasks": {
+    "GENERATE": 60,
+    "VERIFY": 140
+  },
+  "planned_records": 820,
+  "materialized_records": 612,
+  "skipped_records": 208,
+  "model_input_limit": 820,
+  "counting_policy": "独立G/V/R样本配额与派生/共享方法模型输入分开统计",
+  "planned_tasks": {
+    "GENERATE": 60,
+    "VERIFY": 200,
+    "REPAIR": 560
+  },
+  "materialized_tasks": {
+    "GENERATE": 60,
+    "VERIFY": 200,
+    "REPAIR": 352
+  }
+}

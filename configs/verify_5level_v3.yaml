@@ -1,0 +1,13 @@
+version: gridpath.verify_5level.v3
+method: improvement_verify_relation_set_v3
+primary_model: t5_base
+representation_level: relation
+attention_width: 64
+offset_scale: 10.0
+pooling: attention
+checkpoint_policy: fixed_final_epoch_latest
+training_records: 1000
+epochs: 3
+seed: 42
+calibration: none
+training_overlay: none

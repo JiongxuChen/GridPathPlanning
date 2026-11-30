@@ -1,0 +1,13 @@
+method,model,panel,col_accuracy,col_correct,count,decisive_pair_accuracy,decisive_pair_correct,decisive_positions,missing_coordinate_prediction_count,pair_accuracy,pair_correct,row_accuracy,row_correct,supervised_positions,truth_used_only_offline
+improvement_verify_multitask_v3,t5_base,fixed_C140,0.2751159196290572,178,140,0.025,3,120,0,0.07264296754250386,47,0.2704791344667697,175,647,True
+improvement_verify_multitask_v3,t5_base,generated_G60,0.26222222222222225,59,60,0.05,3,60,0,0.08444444444444445,19,0.30666666666666664,69,225,True
+improvement_verify_multitask_v3,t5_base,controlled_C_invalid80,0.27586206896551724,72,80,0.03333333333333333,2,60,0,0.06896551724137931,18,0.3065134099616858,80,261,True
+improvement_verify_multitask_tracker_v3,t5_base,fixed_C140,1.0,647,140,1.0,120,120,0,1.0,647,1.0,647,647,True
+improvement_verify_multitask_tracker_v3,t5_base,generated_G60,1.0,225,60,1.0,60,60,0,1.0,225,1.0,225,225,True
+improvement_verify_multitask_tracker_v3,t5_base,controlled_C_invalid80,1.0,261,80,1.0,60,60,0,1.0,261,1.0,261,261,True
+improvement_verify_multitask_calibrated_v3,t5_base,fixed_C140,1.0,647,140,1.0,120,120,0,1.0,647,1.0,647,647,True
+improvement_verify_multitask_calibrated_v3,t5_base,generated_G60,1.0,225,60,1.0,60,60,0,1.0,225,1.0,225,225,True
+improvement_verify_multitask_calibrated_v3,t5_base,controlled_C_invalid80,1.0,261,80,1.0,60,60,0,1.0,261,1.0,261,261,True
+improvement_verify_multitask_zero_bias_v3,t5_base,fixed_C140,1.0,647,140,1.0,120,120,0,1.0,647,1.0,647,647,True
+improvement_verify_multitask_zero_bias_v3,t5_base,generated_G60,1.0,225,60,1.0,60,60,0,1.0,225,1.0,225,225,True
+improvement_verify_multitask_zero_bias_v3,t5_base,controlled_C_invalid80,1.0,261,80,1.0,60,60,0,1.0,261,1.0,261,261,True

@@ -1,0 +1,15 @@
+version: gridpath.verify_multitask_tracker.v3.1
+primary_model: t5_base
+stage: Part 2
+baseline: v3
+verifier: learned_displacement_and_neural_spatial_heads
+representation: raw_grid_numbered_actions_and_typed_input_copies
+auxiliary_weight: 0.5
+spatial_auxiliary_weight: 0.5
+transition_learning_rate: 0.01
+coordinate_classes: 8
+grid_side: 6
+spatial_width: 32
+context_residual_bound: 0.5
+decoder: local_greedy
+checkpoint_policy: fixed_final_epoch_latest

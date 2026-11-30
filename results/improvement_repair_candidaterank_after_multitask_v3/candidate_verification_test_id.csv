@@ -1,0 +1,17 @@
+classification_accuracy,correct_classification_count,count,error_type_accuracy,error_type_count,feedback,first_error_localization_accuracy,first_error_localization_count,format_error_count,format_error_rate,interface_failure_count,invalid_count,joint_diagnosis_accuracy,joint_diagnosis_count,logical_verification_model_calls,macro_f1,model,panel,strategy,valid_count,verifier
+0.9411764705882353,48,51,0.8863636363636364,39,self,0.8863636363636364,39,0,0.0,0,44,0.8863636363636364,39,51,0.8471528471528471,t5_base,generated,grammar,7,self
+1.0,51,51,1.0,44,self,1.0,44,0,0.0,,44,1.0,44,,1.0,t5_base,generated,grammar,7,executor
+1.0,51,51,0.9347826086956522,43,self,0.8913043478260869,41,0,0.0,0,46,0.8913043478260869,41,51,1.0,t5_base,generated,hard,5,self
+1.0,51,51,1.0,46,self,1.0,46,0,0.0,,46,1.0,46,,1.0,t5_base,generated,hard,5,executor
+1.0,39,39,0.9714285714285714,34,executor,0.9714285714285714,34,0,0.0,0,35,0.9714285714285714,34,39,1.0,t5_base,generated,grammar,4,self
+1.0,39,39,1.0,35,executor,1.0,35,0,0.0,,35,1.0,35,,1.0,t5_base,generated,grammar,4,executor
+1.0,39,39,0.9117647058823529,31,executor,0.8529411764705882,29,0,0.0,0,34,0.8529411764705882,29,39,1.0,t5_base,generated,hard,5,self
+1.0,39,39,1.0,34,executor,1.0,34,0,0.0,,34,1.0,34,,1.0,t5_base,generated,hard,5,executor
+0.9537037037037037,206,216,0.94,141,self,0.92,138,0,0.0,0,150,0.92,138,216,0.9428873611845585,t5_base,controlled_repair,grammar,66,self
+1.0,216,216,1.0,150,self,1.0,150,0,0.0,,150,1.0,150,,1.0,t5_base,controlled_repair,grammar,66,executor
+0.9583333333333334,207,216,0.9466666666666667,142,self,0.9266666666666666,139,0,0.0,0,150,0.9266666666666666,139,216,0.9493420195439739,t5_base,controlled_repair,hard,66,self
+1.0,216,216,1.0,150,self,1.0,150,0,0.0,,150,1.0,150,,1.0,t5_base,controlled_repair,hard,66,executor
+0.9523809523809523,200,210,0.9452054794520548,138,executor,0.8972602739726028,131,0,0.0,0,146,0.8972602739726028,131,210,0.9410708272533393,t5_base,controlled_repair,grammar,64,self
+1.0,210,210,1.0,146,executor,1.0,146,0,0.0,,146,1.0,146,,1.0,t5_base,controlled_repair,grammar,64,executor
+0.9476190476190476,199,210,0.9225352112676056,131,executor,0.8943661971830986,127,0,0.0,0,142,0.8943661971830986,127,210,0.9373559322033899,t5_base,controlled_repair,hard,68,self
+1.0,210,210,1.0,142,executor,1.0,142,0,0.0,,142,1.0,142,,1.0,t5_base,controlled_repair,hard,68,executor

@@ -1,0 +1,15 @@
+version: gridpath.verify_multitask.1
+primary_model: t5_base
+stage: Part 2
+generator_source: v2
+roles: [verify]
+verifier: learned_coordinate_multitask
+representation: raw_grid_numbered_actions
+diagnostic_loss: balanced_prefix_and_decision
+auxiliary_weight: 0.5
+coordinate_classes: 8
+grid_side: 6
+decoder: local_greedy
+checkpoint_policy: fixed_final_epoch_latest
+verification_target_tokens: 64
+path_target_tokens: 256

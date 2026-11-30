@@ -1,0 +1,40 @@
+{
+  "method": "improvement_repair_first_action",
+  "model": "t5_base",
+  "dev_binding": "9c2225dcc61f62813f47791d675368e5602042e0ba5f20310e8cc2767f32f2a0",
+  "dev_summary": "44b6cf54585431bd8eb38bd92a5beb1de9b4e338b46f4341e27286ac404db3ef",
+  "config": {
+    "method": "improvement_repair_first_action",
+    "baseline": "v3",
+    "verifier": "improvement_verify_multitask_v3",
+    "primary_model": "t5_base",
+    "variants": [
+      "prompt",
+      "prefix",
+      "grammar",
+      "avoid"
+    ],
+    "feedback_sources": [
+      "self",
+      "executor"
+    ],
+    "seed": 42,
+    "max_repair_calls_per_route": 1,
+    "new_training_records": 0,
+    "new_training_updates": 0,
+    "max_plan_actions": 72,
+    "source_tokens": 512,
+    "target_tokens": 256
+  },
+  "sources": {
+    "src/gridpath/repair_first_action/__init__.py": "b174fd80af20bd8e4f4c88be6825c9e82dc8724c6088703cf1d736bd5d441590",
+    "src/gridpath/repair_first_action/constraints.py": "98228b7340c58fa933c2c001da14f710e5aa5a9489ab3199a3ce3d1bdea02efb",
+    "src/gridpath/repair_first_action/experiment.py": "e9d147ecd3784b09b4dc064e53b99212205ea441a9d4d60bde4e6af0fc4e998f",
+    "src/gridpath/repair_first_action/policy.py": "298095c03e8576e5ed55e9d4ba95aebea68b30ba9b235fafa664357f4b9dd4fa",
+    "src/gridpath/repair_first_action/predictor.py": "a0e7846ffdba8b27ab6c87f2797a624734cd937b8a19e9614fbc679f0640314b",
+    "configs/improvement_repair_first_action.yaml": "c516a3e880d51e6be5458de7a594f93ad21dc1f27b045e97f576b1e8ff6b36a5",
+    "scripts/repair_first_action.py": "058b1db27c08b712cc192660e7f7b025bbd922f7e3b6b0c6f2706a3640ac43de",
+    "scripts/run_repair_first_action.sh": "b2f0da92b3547c4b90a1884ae4d42154c97b6870ed040eb26ca8aaefde9edab0"
+  },
+  "selection": "全部消融报告，无性能门槛，不按测试调整"
+}

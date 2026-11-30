@@ -1,22 +1,22 @@
 {
   "version": "phase3.v2.full",
   "sources": {
-    "src/gridpath/experiments/data.py": "921e69974813a54ba1b1ab94344fe285a0c4d2d81d1e9c5201bd77ffac2e4c42",
+    "src/gridpath/baseline/experiments/data.py": "40baf57a4181e5057848be8daa425eb78efef615798b38b529c1ef4c425ae4bd",
     "configs/experiment.yaml": "478d18c5f0f6e7a534b3b531c56e8f6f44cb7dc49f08111ff5644cdbd4714af4",
     "data/specs/train_generate.jsonl": "356fb58b08a32def95138ba077cc939d459226469b0754439514e7be31cffd47",
     "data/specs/train_verify.jsonl": "4244edd8540f5838f4fd226e59f68fa2f006b043f0412bea4d255e235628e75d",
     "data/specs/dev_generate.jsonl": "b1531a121c727bfd96a63f3a95a4a6ab696ef19efc367fafff045f1b45259db8",
     "data/specs/dev_verify.jsonl": "b9777159c7d888f25dbff3de7069672f9a6d65477252f99ebb696e5db950d9c8",
     "data/specs/dev_repair_seeds.jsonl": "e193648d5e373052f0ca1303b9f75d2acba295726b8ae1bd1db1a111399407af",
-    "src/gridpath/executor.py": "12748dec8744949163c021bcf0f64437cc5b9f68cf13dc3c199e3498d860c2dc",
-    "src/gridpath/bfs.py": "8be5d1bd8fdc72a80afd402c1144e6114e6856cec0635504e134d501c5aa797d",
-    "src/gridpath/types.py": "d0d9586d5c1e1f1054a150dd6d8fd231892b54eb89c5cf2cb27210295bd20383",
-    "src/gridpath/data_schema.py": "ef6cf2bba6f1b4826b4e7a8cd6c7017bd6189d5bd7ae61dc0c8b7b9ba51f12bd",
-    "src/gridpath/corruptions.py": "d93a4f51ac5d6e42eedf8dc7b55e25d5f84aa4583e726da603aa28da6154fe38",
-    "src/gridpath/prompts.py": "7032ea6fdca71dd434887afbd4d34cf2719b10e2b9219ed90c1c01643e906318",
-    "src/gridpath/planning/events.py": "8793c4e5a312ff1771a3dd2b7b0c96f4abea286bf24b33c5bfc25e3609cb0d4a",
-    "src/gridpath/planning/protocol.py": "6b142913e7cfe69a41685c502772710c75a9ad86130f4599a227bba267b68c69",
-    "src/gridpath/v2/prompts.py": "18148f10d6f9a6a17af0726795340e67758e14dd708da45c194911b3831ad18d"
+    "src/gridpath/core/executor.py": "12748dec8744949163c021bcf0f64437cc5b9f68cf13dc3c199e3498d860c2dc",
+    "src/gridpath/core/bfs.py": "8be5d1bd8fdc72a80afd402c1144e6114e6856cec0635504e134d501c5aa797d",
+    "src/gridpath/core/types.py": "d0d9586d5c1e1f1054a150dd6d8fd231892b54eb89c5cf2cb27210295bd20383",
+    "src/gridpath/core/data_schema.py": "ef6cf2bba6f1b4826b4e7a8cd6c7017bd6189d5bd7ae61dc0c8b7b9ba51f12bd",
+    "src/gridpath/core/corruptions.py": "d93a4f51ac5d6e42eedf8dc7b55e25d5f84aa4583e726da603aa28da6154fe38",
+    "src/gridpath/core/prompts.py": "7032ea6fdca71dd434887afbd4d34cf2719b10e2b9219ed90c1c01643e906318",
+    "src/gridpath/core/planning/events.py": "8793c4e5a312ff1771a3dd2b7b0c96f4abea286bf24b33c5bfc25e3609cb0d4a",
+    "src/gridpath/core/planning/protocol.py": "6b142913e7cfe69a41685c502772710c75a9ad86130f4599a227bba267b68c69",
+    "src/gridpath/baseline/v2/prompts.py": "18148f10d6f9a6a17af0726795340e67758e14dd708da45c194911b3831ad18d"
   },
   "files": {
     "train_generate": {

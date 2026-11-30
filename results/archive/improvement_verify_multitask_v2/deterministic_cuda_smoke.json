@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "strict_deterministic_algorithms": true,
+  "random_model_width": 8,
+  "checks": [
+    {
+      "auxiliary_weight": 0.5,
+      "precision": "fp32",
+      "loss": 2.893289804458618,
+      "finite_backward": true,
+      "coordinate_fusion_receives_gradient": true
+    },
+    {
+      "auxiliary_weight": 0.5,
+      "precision": "bf16",
+      "loss": 2.8942880630493164,
+      "finite_backward": true,
+      "coordinate_fusion_receives_gradient": true
+    },
+    {
+      "auxiliary_weight": 0.0,
+      "precision": "fp32",
+      "loss": 1.8558018207550049,
+      "finite_backward": true,
+      "coordinate_fusion_receives_gradient": true
+    },
+    {
+      "auxiliary_weight": 0.0,
+      "precision": "bf16",
+      "loss": 1.8567848205566406,
+      "finite_backward": true,
+      "coordinate_fusion_receives_gradient": true
+    }
+  ],
+  "formal_pretrained_models_loaded": 0,
+  "optimizer_updates": 0
+}

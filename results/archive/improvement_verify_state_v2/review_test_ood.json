@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "method": "improvement_verify_state",
+  "split": "test_ood",
+  "gpu_calls": 0,
+  "independent_samples_per_model": 200
+}

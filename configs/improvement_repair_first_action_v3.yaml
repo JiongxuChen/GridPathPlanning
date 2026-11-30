@@ -1,0 +1,13 @@
+method: improvement_repair_first_action
+baseline: v3
+verifier: improvement_verify_multitask_v3
+primary_model: t5_base
+variants: [prompt, prefix, grammar, avoid]
+feedback_sources: [self, executor]
+seed: 42
+max_repair_calls_per_route: 1
+new_training_records: 0
+new_training_updates: 0
+max_plan_actions: 72
+source_tokens: 512
+target_tokens: 256

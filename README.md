@@ -1,95 +1,75 @@
-# GridPathPlanning：生成、验证与反馈修复
+# GridPathPlanning
 
-## 1. 项目目标
+面向6×6单目标网格的语言模型路径生成、路径验证与反馈修复研究。比较T5-small、T5-base、Flan-T5-small、Flan-T5-base四个基线，并以T5-base研究状态提示、集合融合、多任务状态学习及候选排序修复。
 
-在6×6单目标网格中，研究小型语言模型的路径生成、有效性验证、首次错误诊断与反馈修复。基线比较T5-base、T5-small、Flan-T5-base、Flan-T5-small；Part 2主线使用开发集选出的T5-base，其他模型的改进作为补充实验。
+仓库提供数据、实现、详细方法说明、CSV／JSON指标和压缩逐例预测。原始预训练权重、微调权重及优化器状态不包含在仓库中；固定检查点获取和从零复现见[复现指南](docs/reproduce.md)。
 
-## 2. 三套实验的关系
+## 从哪里开始
 
-| 实验 | 训练 | 验证 | 修复 | 已公开成绩 |
-| --- | --- | --- | --- | --- |
-| v1 | 4000生成记录 | 执行器 | 同一G提示修复／前缀续写 | 四模型开发G100/R100；未宣称已完成v1正式测试 |
-| v2 | G3000＋V1000，独立G与朴素文本V | 模型V／执行器对照 | 两种反馈×提示／前缀四组合 | 四模型dev、单错、双错，各200实例 |
-| improvement_verify_v1 | 在v2基础上复用其G，替换为结构化逐步V | 神经模型逐步预测，无执行器代答 | 与v2相同四组合 | T5-base主线及四模型补充，三个分区完整 |
+| 目的 | 入口 |
+| --- | --- |
+| 理解任务、样本和方法关系 | [研究方案](plan.md)、[实验协议与指标](docs/evaluation_protocol.md) |
+| 查阅当前基线和改进结果 | [结果总览](docs/results_overview.md)及下表方法文档 |
+| 无权重复核已发表路径评分 | `python scripts/review_published_results.py` |
+| 下载固定预训练模型并独立训练 | [完整复现步骤](docs/reproduce.md) |
+| 查阅逐例路径、反馈和候选概率 | [复现与结果文件说明](docs/reproduce.md) |
 
-**改进的直接对照是v2，而非v1。** 改进与v2使用相同数据、G权重、候选和评分；只改变V方案。v1与v2的数据预算分配和面板不同，不是单因素消融。其后的聚焦消融、自然碰撞、局部占据及归因研究另见[研究归档](analysis/README.md)，不改写上述原始对照身份。
+## 两条并列的验证改进路线
 
-## 3. 主要结果
+两条路线都基于相同baseline v3和T5-base，使用相同训练记录上限、G60＋C140面板、冻结生成器与完整验证／修复指标。它们彼此独立，不存在前置或递进关系。
 
-T5-base单错测试：
+| 维度 | 状态提示验证（5level） | 多任务验证（multitask） |
+| --- | --- | --- |
+| 研究问题 | 输入组织和显式状态／关系辅助能改善多少诊断能力？ | 模型内部状态学习、递推结构及开发校准能改善多少诊断能力？ |
+| 设计 | format、state、relation、rule_facts、relation_set五配置 | multitask＋tracker＋calibrated，tracker×校准2×2消融 |
+| 状态来源 | 程序提供不同程度的未检查状态、关系或规则事实，边界逐项披露 | 以模型预测状态为核心，不在输入直接给出正确中间状态或碰撞事实 |
+| 代表配置 | relation_set：关系文本＋学习式数值集合融合 | tracker＋开发四偏置校准 |
+| 对应修复 | relation_set后grammar／hard候选排序 | multitask后首步禁向及grammar／hard候选排序 |
+| 详细文档 | [5level](docs/improvement_verify_5level_v3.md) | [multitask](docs/improvement_verify_multitask_v3.md) |
 
-| 指标 | v2 | 验证改进 |
-| --- | ---: | ---: |
-| 固定V80 Macro-F1 | 0.5827 | 0.9499 |
-| 固定V80首错定位 | 12.50% | 80.00% |
-| R60模型提示修复率 | 18.33% | 58.33% |
-| G60模型前缀最终成功率 | 78.33% | 80.00% |
+两者输入辅助程度、架构和优化不同；成绩差异不能全部归因于单个注意力、tracker或校准操作。修复比较保持相同G和候选预算，分别解释诊断与候选复核的贡献。
 
-验证和受控修复明显改善，自然生成碰撞的诊断及反馈利用仍较弱。结果文件包含分母、失败类型、逐例轨迹及空后缀／神经后缀贡献；不能只凭单项分数评价整体规划能力。
+## 方法与实验
 
-后续在相同 V1000、T5-base、750 更新预算上，仅更换验证器输入为完整 3×3 局部占据表示；原结构化 V 的开发固定 V80 碰撞联合为 4/10，局部 V 为 10/10。局部 V 在已公开 ID/OOD 的固定 V80 无效首错／类型联合均为 40/40；这属于历史配对，不是新盲测。随后新增、先冻结后推理的 6×6 封存评价为完整标签 157/160、分类 160/160、无效首错／类型联合 97/100；三个错误均为晚碰撞早一步。该面板在既有研究结果可见后设计，详见[封存报告](analysis/sealed_verifier_v1/report.md)。
+| 方法 | 数据与训练 | 文档 |
+| --- | --- | --- |
+| baseline v3 | G3000＋V1000；开发／测试G60＋C140，invalid80共享修复 | [数据](docs/phase3_v3.md)、[方法与结果](docs/phase4_v3.md) |
+| 状态提示验证（5level）v3 | 前四配置＋关系辅助与可学习集合融合 | [方法与结果](docs/improvement_verify_5level_v3.md) |
+| 多任务验证（multitask）v3 | multitask＋tracker＋开发校准，2×2消融 | [方法与结果](docs/improvement_verify_multitask_v3.md) |
+| 首步禁向修复 v3 | 根据首错反馈局部约束，单候选对照 | [方法与结果](docs/improvement_repair_first_action_v3.md) |
+| multitask后候选排序修复 v3 | grammar／hard三候选，冻结multitask复核 | [方法与结果](docs/improvement_repair_candidaterank_after_multitask_v3.md) |
+| relation_set后候选排序修复 v3 | 相同候选协议，换用relation_set复核 | [方法与结果](docs/improvement_repair_candidaterank_after_relationset_v3.md) |
 
-几何预处理路线现封存为**原完整九格局部占据 V + 固定 0.7 碰撞门控**，不重训权重。另一次先冻结后推理的 200 个新布局评价中，原 argmax 完整标签 190/200、门控 191/200；门控修正一例晚碰撞提前一步，另有 8 条长有效路径触发原 2048-token 输入拒绝，均计入分母。自然 G20 中碰撞 10 条，本轮均诊断正确，但规模仍小。此为后续研究封存而非项目原始盲测，见[门控封存报告](analysis/sealed_gate_v1/report.md)。
+当前评价协议为G60＋C140。每套开发、单错测试和双错测试各200独立记录：G60生成，C140验证（60有效＋80无效），其中80无效候选同时用于修复，每类错误20条。G派生验证和修复不增加独立样本。训练总量G3000＋V1000，各子集最多三遍；Part 2不重训生成模型。
 
-另沿原 `improvement_verify_v1` 的**结构化障碍偏移输入**开展非局部占据探索：首错位置分层的 40 条自然碰撞，配合同环境、同长度合法路径等量替换 V1000；T5-base、逐步头、损失与 750 更新不变。已公开开发集自然碰撞联合由 3/17 升至 16/17；新冻结布局的 G60 自然碰撞由原结构化 V 2/20 升至 20/20，另 20 条受控硬碰撞由 1/20 升至 18/20，均无有效路径误报。未配对消融显示分层自然碰撞本身贡献很大，同环境正例的附加收益仍需更严格归因。它是[研究候选](analysis/structured_pairs_v1/report.md)，**不直接替换**几何路线封存模型或改写原项目测试成绩。
-后续[固定训练行位的正例消融](analysis/structured_pairs_v1/position_ablation_report.md)只原位替换 40 条正例，已打开留出碰撞联合为受控 13/20、自然 11/20，较同环境配对版的 18/20、20/20 降低；二分类仍全部正确。先前未配对版改变了训练行位，单 seed 的对照不能给出稳定性结论，下一步需成对多 seed 和新冻结布局评价。
-现已完成[成对多 seed 与新布局评价](analysis/structured_pairs_v1/multiseed_report.md)：seed 42/43/44 各比较配对与固定行位未配对，受控碰撞配对差值分别 `+11/20、+10/20、-8/20`，自然 G 碰撞分别 `-3/21、+9/21、-7/21`。因此正例配对的定位收益尚不稳定，不按单 seed 最优结果替换封存模型。
-另已尝试[可学习的原始障碍偏移集合 V](analysis/relational_set_v1/report.md)：保留原结构化文本和逐步监督，每步额外以可学习注意力聚合全部数值 `(dr,dc)`，不在推理时用执行器或预计算碰撞规则。三个 seed 在第二批新冻结的 6×6 布局上均达到受控碰撞首错/类型 20/20、自然 G 碰撞 21/21，并保留全部有效路径；独立审计通过。结果支持继续研究这一架构，但还不代表与几何路线的同协议总体比较，也不替换已有封存模型。
-随后完成[120 个新布局的同候选边界评价](analysis/relational_boundary_v1/report.md)：集合 V 三 seed 均为完整标签 111/120，封存九格门控 V 为 115/120；35 条碰撞候选双方全部定位正确。四条差异来自集合 V 在 32–33 步合法路径上的额外 2048-token 输入拒绝，64–65 步双方都拒绝。它不是原 ID/OOD 盲测，不构成替换几何封存模型的依据。
-**当前模型身份**：几何路线的封存首选仍是完整九格 V + 固定 0.7 门控；可学习偏移集合 V（seed 42 为预定代表、43/44 为重复）列为备选验证器，保留不同输入表示路线，不据此改动修复器。完整本地检查点清单与下载校验命令见[归档状态](analysis/relational_set_v1/archive_status.md)。
+## 主要发现
 
-## 4. 文档与结果入口
+- T5-base的baseline v3共享测试G直接成功47/60，单错C140验证Macro-F1为0.5623，空间诊断是主要弱项。
+- multitask＋tracker＋校准使单错／双错C140 Macro-F1均达到0.9481；测试G首错联合13/13，但仍误报6条原有效路径。
+- relation_set在三套C140及G派生验证上均正确；这使用了程序计算的未检查位移与障碍相对坐标，不能解读成无辅助的完整空间推理。
+- relation_set后候选排序hard在单错／双错无效80上成功69/80、68/80；multitask对应为61/80、60/80。共享测试G两条路线均成功51/60，未破坏原有效路径；剩余失败主要受候选覆盖限制。
 
-- [phase1：环境、模型与上游版本准备](docs/phase1.md)、[phase2：执行器、BFS与评分](docs/phase2.md)。
+更多调用、程序信息辅助和神经架构变化分别披露。两个测试面板G60共享原题，不能按120条独立自然生成样本解释。测试已在项目探索中反复查看，结果属于固定面板配对评价，不宣称新盲测。不同面板分母应分别说明；只对相同协议和样本进行方法增益比较。
 
-- [v1数据](docs/phase3.md)、[v1执行器基线](docs/phase4.md)。
-- [v2数据](docs/phase3_v2.md)、[v2模型验证基线](docs/phase4_v2.md)。
-- [Part 2：T5-base主线](docs/improvement_verify_t5base_v1.md)、[四模型补充](docs/improvement_verify_all_v1.md)。
-- [后续验证器研究归档](analysis/README.md)：聚焦消融、自然碰撞、局部占据、晚碰撞、表示归因及新增封存评价；这些并非原公开实验的增补盲测。
-- `results/v1/`、`results/v2/`、`results/improvement_verify_v1/`：CSV、JSON、逐例预测与审查证据。
-- `results/comparisons/`：v2与改进的配对结果；`results/training_summary.json`：轻量训练及成本摘要。
+## 环境与快速检查
 
-原始 `publication/` 发布副本不包含作者的本机路径、环境转储、归档目录、连接配置、权重、检查点、优化器、日志或模型推理缓存；后续公开的 `analysis/` 是独立研究归档，不改变原发布清单。保存的原始预测和指标保持原值；原发布副本的通用运行入口与原实验的源码指纹可能不同，变化见`manifests/public_release.json`，不将公开副本伪装为原训练运行。
-
-## 5. 环境与权重
-
-Python3.10、PyTorch2.5.1+CUDA12.1、Transformers4.40.1；实验参考GPU为RTX A6000。Conda安装位置由使用者决定，通过PATH中的`conda`或环境变量`GRIDPATH_CONDA`选择。
+Python 3.10、PyTorch 2.5.1、Transformers 4.40.1；完整依赖见requirements文件。正式训练需要支持所选精度且显存充足的CUDA GPU，具体型号不限。CPU可用于查阅、单元测试和已发表路径评分复核。
 
 ```bash
 conda create -n gridpath python=3.10 pip -y
 conda activate gridpath
+# 根据CUDA兼容性安装PyTorch；下面为CUDA 12.1构建示例
 python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
-python -m pip install -r requirements.txt safetensors==0.8.0 \
-  --index-url https://pypi.tuna.tsinghua.edu.cn/simple
+python -m pip install -r requirements.txt safetensors==0.8.0
 python -m pip install --no-deps --no-build-isolation -e .
-```
-
-四个原始检查点的仓库、固定revision和文件SHA256在`manifests/models.json`、`flan_models.json`。在独立复现目录运行`bash scripts/run_phase4_v1.sh prepare all`下载并校验。使用下载设备自己的网络与HF镜像，不需要GitHub代理。微调权重未在公开副本发布、没有公共下载地址，不能把预训练权重当作已微调权重。当前工作目录的忽略项 `checkpoints/` 已在本地保存集合 V 三 seed、几何封存 V、原结构化 V 和 v2 G 的完整检查点；它们**不随 Git／公开副本分发**。其他历史检查点未全量备份，详见[清单](analysis/relational_set_v1/archive_status.md)。
-
-## 6. 查阅与离线复核
-
-安装环境后可直接检查CSV／JSON，或只用已发布预测在CPU重算三个实验的指标：
-
-```bash
-python scripts/review_public_results.py
 python -m pytest -q
+python scripts/review_published_results.py
 ```
 
-公开测试集是面向公开副本的CPU单元测试；不包含依赖作者环境／旧检查点的维护测试。指标重算不加载权重、不调用模型、不改写发布结果；它验证保存预测的评分一致性，不等同于重新生成预测或验证旧权重身份。
+脚本通过PATH中的`conda`启动环境；可用`GRIDPATH_CONDA`、`GRIDPATH_ENV`设置自己的环境。详细资源与执行器准备见[phase1](docs/phase1.md)、[phase2](docs/phase2.md)。所有训练和批量推理由使用者显式启动。
 
-## 7. 完整复现
+## 目录
 
-为避免覆盖已发布结果，先创建独立运行目录：
+`src/`实现，`configs/`固定配方，`data/`数据与蓝图，`scripts/`入口，`tests/`CPU测试，`docs/`完整方法与分析，`results/`发表指标和压缩逐例证据，`manifests/`固定模型来源、数据说明及证据校验清单。
 
-```bash
-python scripts/create_public_reproduction.py --output ../GridPathPlanning-run
-cd ../GridPathPlanning-run
-```
-
-后续数据检查、原始资源、训练、开发、测试及对照顺序见[复现说明](docs/reproduce.md)。本仓库未随附训练状态或旧选模锁；新运行产生自己的数据源码清单、模型指纹、日志和成本。公开数据保留原文件及样本ID，训练数据与开发／测试不得混用。
-
-## 8. 范围与局限
-
-seed42，各适用子集最多三遍、20 GPU-hours预算；单seed、小面板、受控／自然错误分布差异均需披露。v2单错与双错共用G问题，不算两批独立生成证据。测试已经公开，后续调参与新增探索应使用独立开发设计，不把已有测试重新当作未查看的测试。
-
-保留论文与上游来源标识，不转发课程说明、论文PDF或第三方代码副本。项目未指定开源许可证，本发布过程不自行添加授权声明。
+已发表证据与重新训练使用不同运行身份。公开化修改了通用路径和文档，历史指纹仅说明原实验来源；不能用它替代新运行的源码校验。代码中的相对兼容名称用于共享模块导入，公开入口统一使用文档中的版本化名称。

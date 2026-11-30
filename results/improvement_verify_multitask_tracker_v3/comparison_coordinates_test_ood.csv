@@ -1,0 +1,13 @@
+method,model,panel,col_accuracy,col_correct,count,decisive_pair_accuracy,decisive_pair_correct,decisive_positions,missing_coordinate_prediction_count,pair_accuracy,pair_correct,row_accuracy,row_correct,supervised_positions,truth_used_only_offline
+improvement_verify_multitask_v3,t5_base,fixed_C140,0.2724505327245053,179,140,0.06666666666666667,8,120,0,0.0745814307458143,49,0.2952815829528158,194,657,True
+improvement_verify_multitask_v3,t5_base,generated_G60,0.2740740740740741,74,60,0.016666666666666666,1,60,0,0.08518518518518518,23,0.2962962962962963,80,270,True
+improvement_verify_multitask_v3,t5_base,controlled_C_invalid80,0.27472527472527475,75,80,0.08333333333333333,5,60,0,0.06227106227106227,17,0.2783882783882784,76,273,True
+improvement_verify_multitask_no_aux_v3,t5_base,fixed_C140,0.2039573820395738,134,140,0.0,0,120,0,0.0410958904109589,27,0.1963470319634703,129,657,True
+improvement_verify_multitask_no_aux_v3,t5_base,generated_G60,0.15925925925925927,43,60,0.016666666666666666,1,60,0,0.022222222222222223,6,0.16296296296296298,44,270,True
+improvement_verify_multitask_no_aux_v3,t5_base,controlled_C_invalid80,0.22344322344322345,61,80,0.0,0,60,0,0.047619047619047616,13,0.2454212454212454,67,273,True
+improvement_verify_multitask_tracker_v3,t5_base,fixed_C140,1.0,657,140,0.975,117,120,0,0.9923896499238964,652,0.9923896499238964,652,657,True
+improvement_verify_multitask_tracker_v3,t5_base,generated_G60,1.0,270,60,1.0,60,60,0,1.0,270,1.0,270,270,True
+improvement_verify_multitask_tracker_v3,t5_base,controlled_C_invalid80,1.0,273,80,0.9666666666666667,58,60,0,0.989010989010989,270,0.989010989010989,270,273,True
+improvement_verify_multitask_tracker_no_coordinate_v3,t5_base,fixed_C140,1.0,657,140,0.7833333333333333,94,120,0,0.8614916286149162,566,0.8614916286149162,566,657,True
+improvement_verify_multitask_tracker_no_coordinate_v3,t5_base,generated_G60,1.0,270,60,0.8666666666666667,52,60,0,0.9222222222222223,249,0.9222222222222223,249,270,True
+improvement_verify_multitask_tracker_no_coordinate_v3,t5_base,controlled_C_invalid80,1.0,273,80,0.85,51,60,0,0.8901098901098901,243,0.8901098901098901,243,273,True

@@ -1,0 +1,142 @@
+[
+  {
+    "compatibility_path": "results/improvement_verify_format",
+    "canonical_path": "results/improvement_verify_format_v2"
+  },
+  {
+    "compatibility_path": "configs/improvement_verify_format",
+    "canonical_path": "configs/improvement_verify_format_v2"
+  },
+  {
+    "compatibility_path": "results/improvement_verify_state",
+    "canonical_path": "results/improvement_verify_state_v2"
+  },
+  {
+    "compatibility_path": "configs/improvement_verify_state",
+    "canonical_path": "configs/improvement_verify_state_v2"
+  },
+  {
+    "compatibility_path": "results/improvement_verify_relation",
+    "canonical_path": "results/improvement_verify_relation_v2"
+  },
+  {
+    "compatibility_path": "configs/improvement_verify_relation",
+    "canonical_path": "configs/improvement_verify_relation_v2"
+  },
+  {
+    "compatibility_path": "results/improvement_verify_rule_facts",
+    "canonical_path": "results/improvement_verify_rule_facts_v2"
+  },
+  {
+    "compatibility_path": "configs/improvement_verify_rule_facts",
+    "canonical_path": "configs/improvement_verify_rule_facts_v2"
+  },
+  {
+    "compatibility_path": "results/improvement_verify_multitask",
+    "canonical_path": "results/improvement_verify_multitask_v2"
+  },
+  {
+    "compatibility_path": "configs/improvement_verify_multitask",
+    "canonical_path": "configs/improvement_verify_multitask_v2"
+  },
+  {
+    "compatibility_path": "results/improvement_verify_multitask_no_aux",
+    "canonical_path": "results/improvement_verify_multitask_no_aux_v2"
+  },
+  {
+    "compatibility_path": "configs/improvement_verify_multitask_no_aux",
+    "canonical_path": "configs/improvement_verify_multitask_no_aux_v2"
+  },
+  {
+    "compatibility_path": "src/gridpath/verification/verify_levels",
+    "canonical_path": "src/gridpath/verification/verify_levels_v2"
+  },
+  {
+    "compatibility_path": "src/gridpath/verification/verify_multitask",
+    "canonical_path": "src/gridpath/verification/verify_multitask_v2"
+  },
+  {
+    "compatibility_path": "configs/verify_4level.yaml",
+    "canonical_path": "configs/verify_4level_v2.yaml"
+  },
+  {
+    "compatibility_path": "scripts/internal/verify_4level.py",
+    "canonical_path": "scripts/internal/verify_4level_v2.py"
+  },
+  {
+    "compatibility_path": "scripts/internal/run_verify_4level.sh",
+    "canonical_path": "scripts/internal/run_verify_4level_v2.sh"
+  },
+  {
+    "compatibility_path": "configs/verify_multitask.yaml",
+    "canonical_path": "configs/verify_multitask_v2.yaml"
+  },
+  {
+    "compatibility_path": "scripts/internal/verify_multitask.py",
+    "canonical_path": "scripts/internal/verify_multitask_v2.py"
+  },
+  {
+    "compatibility_path": "scripts/internal/run_verify_multitask.sh",
+    "canonical_path": "scripts/internal/run_verify_multitask_v2.sh"
+  },
+  {
+    "compatibility_path": "src/gridpath/repair/repair_first_action",
+    "canonical_path": "src/gridpath/repair/repair_first_action_v3"
+  },
+  {
+    "compatibility_path": "scripts/internal/repair_first_action.py",
+    "canonical_path": "scripts/internal/repair_first_action_v3.py"
+  },
+  {
+    "compatibility_path": "scripts/internal/run_repair_first_action.sh",
+    "canonical_path": "scripts/run_repair_first_action_v3.sh"
+  },
+  {
+    "compatibility_path": "configs/improvement_repair_first_action.yaml",
+    "canonical_path": "configs/improvement_repair_first_action_v3.yaml"
+  },
+  {
+    "compatibility_path": "results/improvement_repair_first_action",
+    "canonical_path": "results/improvement_repair_first_action_v3"
+  },
+  {
+    "compatibility_path": "src/gridpath/repair/repair_candidaterank_after_multitask",
+    "canonical_path": "src/gridpath/repair/repair_candidaterank_after_multitask_v3"
+  },
+  {
+    "compatibility_path": "scripts/internal/repair_candidaterank_after_multitask.py",
+    "canonical_path": "scripts/internal/repair_candidaterank_after_multitask_v3.py"
+  },
+  {
+    "compatibility_path": "scripts/internal/run_repair_candidaterank_after_multitask.sh",
+    "canonical_path": "scripts/run_repair_candidaterank_after_multitask_v3.sh"
+  },
+  {
+    "compatibility_path": "configs/improvement_repair_candidaterank_after_multitask.yaml",
+    "canonical_path": "configs/improvement_repair_candidaterank_after_multitask_v3.yaml"
+  },
+  {
+    "compatibility_path": "results/improvement_repair_candidaterank_after_multitask",
+    "canonical_path": "results/improvement_repair_candidaterank_after_multitask_v3"
+  },
+  {
+    "compatibility_path": "src/gridpath/repair/repair_candidaterank_after_relationset",
+    "canonical_path": "src/gridpath/repair/repair_candidaterank_after_relationset_v3"
+  },
+  {
+    "compatibility_path": "scripts/internal/repair_candidaterank_after_relationset.py",
+    "canonical_path": "scripts/internal/repair_candidaterank_after_relationset_v3.py"
+  },
+  {
+    "compatibility_path": "scripts/internal/run_repair_candidaterank_after_relationset.sh",
+    "canonical_path": "scripts/run_repair_candidaterank_after_relationset_v3.sh"
+  },
+  {
+    "compatibility_path": "configs/improvement_repair_candidaterank_after_relationset.yaml",
+    "canonical_path": "configs/improvement_repair_candidaterank_after_relationset_v3.yaml"
+  },
+  {
+    "compatibility_path": "results/improvement_repair_candidaterank_after_relationset",
+    "canonical_path": "results/improvement_repair_candidaterank_after_relationset_v3"
+  }
+]

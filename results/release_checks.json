@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "gpu_calls": 0,
+  "formal_training_started": false,
+  "software_tests": 247,
+  "prediction_records_checked": 21500,
+  "path_scores_replayed": 61980,
+  "verification_records_replayed": 9120,
+  "regenerated_data_files": 34,
+  "data_file_differences": 0,
+  "privacy_findings": 0,
+  "broken_document_links": 0,
+  "weights_included": false,
+  "checkpoints_included": false,
+  "current_protocol_checks": {
+    "records_checked": 14700,
+    "path_scores_replayed": 41580,
+    "verification_records_replayed": 6720
+  },
+  "archive_checks": {
+    "records_checked": 21500,
+    "path_scores_replayed": 61980,
+    "verification_records_replayed": 9120
+  },
+  "public_entry_help_checks": 7,
+  "grouped_layout_verified": true,
+  "unchanged_regenerated_data_files": 34
+}

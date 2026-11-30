@@ -1,0 +1,56 @@
+{
+  "status": "passed",
+  "train_records": 4000,
+  "independent_samples_per_split": 200,
+  "panels": {
+    "dev": {
+      "G": 60,
+      "C": 140,
+      "valid": 60,
+      "invalid": 80,
+      "repair_denominator": 80,
+      "invalid_per_reason": 20,
+      "hard": 30,
+      "hard_fraction": 0.375,
+      "hard_by_reason": {
+        "out_of_bounds": 10,
+        "obstacle_collision": 10,
+        "invalid_action_token": 10
+      }
+    },
+    "test_id": {
+      "G": 60,
+      "C": 140,
+      "valid": 60,
+      "invalid": 80,
+      "repair_denominator": 80,
+      "invalid_per_reason": 20,
+      "hard": 30,
+      "hard_fraction": 0.375,
+      "hard_by_reason": {
+        "invalid_action_token": 10,
+        "obstacle_collision": 10,
+        "out_of_bounds": 10
+      }
+    },
+    "test_ood": {
+      "G": 60,
+      "C": 140,
+      "valid": 60,
+      "invalid": 80,
+      "repair_denominator": 80,
+      "invalid_per_reason": 20,
+      "hard": 30,
+      "hard_fraction": 0.375,
+      "hard_by_reason": {
+        "invalid_action_token": 10,
+        "out_of_bounds": 10,
+        "obstacle_collision": 10
+      }
+    }
+  },
+  "paired_test_environments": 200,
+  "model_input_slots_per_split": 820,
+  "training_unchanged": true,
+  "gpu_calls": 0
+}

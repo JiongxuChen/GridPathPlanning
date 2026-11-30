@@ -1,0 +1,9 @@
+version: gridpath.verify_multitask.v3
+baseline: v3
+primary_model: t5_base
+methods: [multitask, no_aux]
+training_policy: inherit_v2_fixed_final
+generator_source: baseline_v3
+evaluation_protocol: G60_C140_shared_invalid80
+new_training_records: 0
+new_epochs_on_completed_weights: 0

@@ -1,0 +1,9 @@
+model,panel,verifier,classification_accuracy,correct_classification_count,count,error_type_accuracy,error_type_count,first_error_localization_accuracy,first_error_localization_count,format_error_count,format_error_rate,interface_failure_count,invalid_count,joint_diagnosis_accuracy,joint_diagnosis_count,logical_verification_model_calls,macro_f1,valid_count
+t5_base,generated,self,0.7166666666666667,43,60,0.0,0,0.05555555555555555,1,0,0.0,0,18,0.0,0,60,0.46847316310578424,42
+t5_base,generated,executor,1.0,60,60,1.0,18,1.0,18,0,0.0,,18,1.0,18,,1.0,42
+t5_base,controlled_repair,self,0.775,62,80,0.65,52,0.6375,51,0,0.0,0,80,0.6125,49,80,0.43661971830985913,0
+t5_base,controlled_repair,executor,1.0,80,80,1.0,80,1.0,80,0,0.0,,80,1.0,80,,0.5,0
+t5_base,fixed_C140,self,0.8357142857142857,117,140,0.65,52,0.6375,51,0,0.0,0,80,0.6125,49,140,0.8353025420694593,60
+t5_base,fixed_C140,executor,1.0,140,140,1.0,80,1.0,80,0,0.0,,80,1.0,80,,1.0,60
+t5_base,all_candidates,self,0.8,160,200,0.5306122448979592,52,0.5306122448979592,52,0,0.0,0,98,0.5,49,200,0.7940479868190712,102
+t5_base,all_candidates,executor,1.0,200,200,1.0,98,1.0,98,0,0.0,,98,1.0,98,,1.0,102

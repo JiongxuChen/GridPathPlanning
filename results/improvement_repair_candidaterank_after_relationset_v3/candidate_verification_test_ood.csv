@@ -1,0 +1,17 @@
+classification_accuracy,correct_classification_count,count,error_type_accuracy,error_type_count,feedback,first_error_localization_accuracy,first_error_localization_count,format_error_count,format_error_rate,interface_failure_count,invalid_count,joint_diagnosis_accuracy,joint_diagnosis_count,logical_verification_model_calls,macro_f1,model,panel,strategy,valid_count,verifier
+1.0,39,39,1.0,35,self,1.0,35,0,0.0,0,35,1.0,35,39,1.0,t5_base,generated,grammar,4,self
+1.0,39,39,1.0,35,self,1.0,35,0,0.0,,35,1.0,35,,1.0,t5_base,generated,grammar,4,executor
+1.0,39,39,1.0,34,self,1.0,34,0,0.0,0,34,1.0,34,39,1.0,t5_base,generated,hard,5,self
+1.0,39,39,1.0,34,self,1.0,34,0,0.0,,34,1.0,34,,1.0,t5_base,generated,hard,5,executor
+1.0,39,39,1.0,35,executor,1.0,35,0,0.0,0,35,1.0,35,39,1.0,t5_base,generated,grammar,4,self
+1.0,39,39,1.0,35,executor,1.0,35,0,0.0,,35,1.0,35,,1.0,t5_base,generated,grammar,4,executor
+1.0,39,39,1.0,34,executor,1.0,34,0,0.0,0,34,1.0,34,39,1.0,t5_base,generated,hard,5,self
+1.0,39,39,1.0,34,executor,1.0,34,0,0.0,,34,1.0,34,,1.0,t5_base,generated,hard,5,executor
+1.0,237,237,1.0,154,self,1.0,154,0,0.0,0,154,1.0,154,237,1.0,t5_base,controlled_repair,grammar,83,self
+1.0,237,237,1.0,154,self,1.0,154,0,0.0,,154,1.0,154,,1.0,t5_base,controlled_repair,grammar,83,executor
+1.0,237,237,1.0,150,self,1.0,150,0,0.0,0,150,1.0,150,237,1.0,t5_base,controlled_repair,hard,87,self
+1.0,237,237,1.0,150,self,1.0,150,0,0.0,,150,1.0,150,,1.0,t5_base,controlled_repair,hard,87,executor
+1.0,237,237,1.0,154,executor,1.0,154,0,0.0,0,154,1.0,154,237,1.0,t5_base,controlled_repair,grammar,83,self
+1.0,237,237,1.0,154,executor,1.0,154,0,0.0,,154,1.0,154,,1.0,t5_base,controlled_repair,grammar,83,executor
+1.0,237,237,1.0,150,executor,1.0,150,0,0.0,0,150,1.0,150,237,1.0,t5_base,controlled_repair,hard,87,self
+1.0,237,237,1.0,150,executor,1.0,150,0,0.0,,150,1.0,150,,1.0,t5_base,controlled_repair,hard,87,executor
