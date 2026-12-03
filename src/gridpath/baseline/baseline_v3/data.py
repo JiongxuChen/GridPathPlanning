@@ -10,7 +10,7 @@ from ..data_schema import grid_from_record, layout_id, layout_split, environment
 from ..types import Grid, ErrorReason
 from ..bfs import shortest_path
 from ..executor import execute
-from ..experiments import data as v2
+from ..experiments import data as common
 from ..planning.events import choices, apply_events, safe_loop, double_events, event_from_dict, goal_endpoint
 
 from ..baselines.layout import WorkspacePath
@@ -18,25 +18,25 @@ ROOT = WorkspacePath(next(p for p in Path(__file__).resolve().parents if (p/'pyp
 DIRECTORY = ROOT / 'data/v3/shared'
 MANIFEST = ROOT / 'manifests/dataset_v3.json'
 SPLITS = ('dev', 'test_id', 'test_ood')
-BRANCHES = v2.BRANCHES
+BRANCHES = common.BRANCHES
 SEED = 4203026
 
 
 def source_files():
-    return [Path(__file__), ROOT/'configs/experiment_v3.yaml', v2.MANIFEST,
+    return [Path(__file__), ROOT/'configs/experiment_v3.yaml', ROOT/'data/construction/context.json',
             ROOT/'src/gridpath/planning/events.py', ROOT/'src/gridpath/planning/protocol.py',
             ROOT/'src/gridpath/experiments/data.py'] + [ROOT/f'src/gridpath/{n}.py' for n in
-            ('executor','bfs','types','data_schema','corruptions','prompts')] + [ROOT/'src/gridpath/v2/prompts.py']
+            ('executor','bfs','types','data_schema','corruptions','prompts')] + [ROOT/'src/gridpath/task_prompts.py']
 
 
 def make_panels(original):
     rng = random.Random(SEED)
     train = original['train_generate'] + original['train_verify']
     train_layouts = {r['layout_id'] for r in train}
-    # G60保持v2原题；测试也避开已经使用的开发布局。
-    dev_layouts = {r['layout_id'] for r in original['dev_samples']}
-    used = {r['environment_id'] for r in train}
-    used.update(r['environment_id'] for s in SPLITS for r in original[s+'_samples'])
+    # G60为冻结输入；候选采样避开构造上下文预留的开发布局。
+    context=read_json(ROOT/'data/construction/context.json')
+    dev_layouts=set(context['reserved_dev_layout_ids'])
+    used=set(context['reserved_environment_ids'])
     cells = [(r,c) for r in range(6) for c in range(6)]
     panels = {s:{'generate':original[s+'_generate'], 'verify':[]} for s in SPLITS}
 
@@ -64,7 +64,7 @@ def make_panels(original):
             candidate,event = (safe_loop(grid,ref.actions,['v3',environment_id(grid)]) if i<24 else (ref.actions,None))
             reserve(grid,split)
             for target in targets:
-                panels[target]['verify'].append(v2.new_row(grid,target,'VERIFY',candidate,positive_event=event))
+                panels[target]['verify'].append(common.new_row(grid,target,'VERIFY',candidate,positive_event=event))
         for reason in ErrorReason:
             for j in range(20):
                 hard = reason != ErrorReason.GOAL_NOT_REACHED and j < 10
@@ -81,7 +81,7 @@ def make_panels(original):
                     reserve(grid,split)
                     for target in targets:
                         events = double if target=='test_ood' else [single]
-                        panels[target]['verify'].append(v2.new_row(grid,target,'VERIFY',apply_events(ref.actions,events),events))
+                        panels[target]['verify'].append(common.new_row(grid,target,'VERIFY',apply_events(ref.actions,events),events))
                     break
                 else:raise RuntimeError('无法满足C140单错/双错及硬负例配额：'+str(identity))
         for target in targets:
@@ -115,8 +115,8 @@ def _write(name,rows):
 
 
 def build():
-    # 首先校验v2来源，绝不修改v2数据、源码和训练身份。
-    original=v2.load()
+    # 从冻结训练记录、G题目及构造上下文重建当前候选。
+    original=common.construction_inputs()
     sources={str(p.relative_to(ROOT)):sha256(p) for p in source_files()}
     if MANIFEST.exists():
         old=read_json(MANIFEST)
@@ -137,7 +137,7 @@ def build():
            'split_panels':{'G':60,'C':140,'C_valid':60,'C_invalid':80,'shared_repair_subset':80},
            'hard_negative_count':30,'hard_negatives_per_eligible_type':10,
            'single_error_atomic_events':1,'multi_error_atomic_events':2,
-           'training_policy':'与v2相同记录、相同顺序，可复用v2三遍末权重，无需重新训练',
+           'training_policy':'固定G3000/V1000顺序，各子集三遍，独立初始化',
            'test_pairing':'200相同环境；G和有效C相同，无效C为一次/两次独立原子事件',
            'gpu_calls':0}
     write_json(MANIFEST,value)
@@ -152,7 +152,7 @@ def load(names=None):
 
 
 def audit():
-    d=load();original=v2.load();assert d['train_generate']==original['train_generate'] and d['train_verify']==original['train_verify']
+    d=load();original=common.construction_inputs();assert d['train_generate']==original['train_generate'] and d['train_verify']==original['train_verify']
     train=d['train_generate']+d['train_verify']
     assert len(train)==4000 and len({r['sample_id'] for r in train})==4000
     train_layouts={r['layout_id'] for r in train};dev_layouts={r['layout_id'] for r in d['dev_samples']}
@@ -177,7 +177,7 @@ def audit():
             assert shortest_path(grid).distance==row['shortest_distance']==len(row['reference_plan'])
         for row in c:
             grid=grid_from_record(row);truth=execute(grid,row['candidate_plan'])
-            assert truth.verification_label==row['target_text'] and row['trace_labels']==v2.trace_labels(grid,row['candidate_plan'])
+            assert truth.verification_label==row['target_text'] and row['trace_labels']==common.trace_labels(grid,row['candidate_plan'])
             if truth.success:continue
             events=[event_from_dict(e) for e in row['error_events']]
             assert list(apply_events(row['base_plan'],events))==row['candidate_plan']

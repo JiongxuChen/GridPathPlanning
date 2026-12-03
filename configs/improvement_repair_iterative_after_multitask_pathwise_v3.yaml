@@ -1,0 +1,19 @@
+method: improvement_repair_iterative_after_multitask_pathwise_v3
+baseline: v3
+verifier: improvement_verify_multitask_pathwise_v3
+primary_model: t5_base
+variants:
+  single3: {rounds: 1, candidates: 3}
+  single6: {rounds: 1, candidates: 6}
+  iterative3: {rounds: 2, candidates: 3}
+strategies: [grammar, hard]
+feedback: [self, executor]
+selectors: {generated: model_keep, controlled_repair: model}
+working_selector: latest_new_candidates_model
+max_candidates_per_route: 6
+max_plan_actions: 72
+source_tokens: 512
+target_tokens: 256
+seed: 42
+new_training_records: 0
+new_training_updates: 0

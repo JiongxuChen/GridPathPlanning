@@ -64,9 +64,6 @@ def evaluate_pending(directory,network,tok,dev,cfg,resource,state,binding,checkp
 
 
 def run(method,model,role='verify',pilot=False):
-    if weight_source()=='v2':
-        cfg,path,binding=completed_model(method,model,role)
-        return {'status':'reused_v2','method':'v3','model':model,'role':role,'checkpoint':str(path.relative_to(ROOT)),'training_fingerprint':binding['fingerprint'],'new_training_updates':0}
     import torch
     from transformers import AutoTokenizer,AutoModelForSeq2SeqLM
     cfg,train,dev,binding=binding_for(method,model,role,verify_weights=True)

@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "models": [
+    "t5_base"
+  ],
+  "variants": [
+    "main",
+    "no_tracker",
+    "no_calibration",
+    "no_tracker_no_calibration"
+  ],
+  "split": "dev",
+  "verification_predictions_replayed": 800,
+  "gpu_calls": 0,
+  "repair_calls": 0
+}

@@ -1,0 +1,179 @@
+{
+  "status": "passed",
+  "model": "t5_base",
+  "method": "improvement_repair_iterative_after_multitask_pathwise_v3",
+  "gpu_calls": 0,
+  "reviews": [
+    {
+      "status": "passed",
+      "method": "improvement_repair_iterative_after_multitask_pathwise_v3",
+      "model": "t5_base",
+      "split": "dev",
+      "variant": "single3",
+      "gpu_calls": 0,
+      "checked_cases": 140,
+      "checked_routes": 560,
+      "independent_samples": 200
+    },
+    {
+      "status": "passed",
+      "method": "improvement_repair_iterative_after_multitask_pathwise_v3",
+      "model": "t5_base",
+      "split": "dev",
+      "variant": "single6",
+      "gpu_calls": 0,
+      "checked_cases": 140,
+      "checked_routes": 560,
+      "independent_samples": 200
+    },
+    {
+      "status": "passed",
+      "method": "improvement_repair_iterative_after_multitask_pathwise_v3",
+      "model": "t5_base",
+      "split": "dev",
+      "variant": "iterative3",
+      "gpu_calls": 0,
+      "checked_cases": 140,
+      "checked_routes": 560,
+      "independent_samples": 200
+    },
+    {
+      "status": "passed",
+      "method": "improvement_repair_iterative_after_multitask_pathwise_v3",
+      "model": "t5_base",
+      "split": "test_id",
+      "variant": "single3",
+      "gpu_calls": 0,
+      "checked_cases": 140,
+      "checked_routes": 560,
+      "independent_samples": 200
+    },
+    {
+      "status": "passed",
+      "method": "improvement_repair_iterative_after_multitask_pathwise_v3",
+      "model": "t5_base",
+      "split": "test_id",
+      "variant": "single6",
+      "gpu_calls": 0,
+      "checked_cases": 140,
+      "checked_routes": 560,
+      "independent_samples": 200
+    },
+    {
+      "status": "passed",
+      "method": "improvement_repair_iterative_after_multitask_pathwise_v3",
+      "model": "t5_base",
+      "split": "test_id",
+      "variant": "iterative3",
+      "gpu_calls": 0,
+      "checked_cases": 140,
+      "checked_routes": 560,
+      "independent_samples": 200
+    },
+    {
+      "status": "passed",
+      "method": "improvement_repair_iterative_after_multitask_pathwise_v3",
+      "model": "t5_base",
+      "split": "test_ood",
+      "variant": "single3",
+      "gpu_calls": 0,
+      "checked_cases": 140,
+      "checked_routes": 560,
+      "independent_samples": 200
+    },
+    {
+      "status": "passed",
+      "method": "improvement_repair_iterative_after_multitask_pathwise_v3",
+      "model": "t5_base",
+      "split": "test_ood",
+      "variant": "single6",
+      "gpu_calls": 0,
+      "checked_cases": 140,
+      "checked_routes": 560,
+      "independent_samples": 200
+    },
+    {
+      "status": "passed",
+      "method": "improvement_repair_iterative_after_multitask_pathwise_v3",
+      "model": "t5_base",
+      "split": "test_ood",
+      "variant": "iterative3",
+      "gpu_calls": 0,
+      "checked_cases": 140,
+      "checked_routes": 560,
+      "independent_samples": 200
+    }
+  ],
+  "partitions": {
+    "dev": {
+      "single3": {
+        "cases": 140,
+        "routes": 560,
+        "candidate_slots": 1096,
+        "executed_rounds": 392,
+        "independent_path_checks": 1796
+      },
+      "single6": {
+        "cases": 140,
+        "routes": 560,
+        "candidate_slots": 2152,
+        "executed_rounds": 392,
+        "independent_path_checks": 2852
+      },
+      "iterative3": {
+        "cases": 140,
+        "routes": 560,
+        "candidate_slots": 1403,
+        "executed_rounds": 501,
+        "independent_path_checks": 2103
+      }
+    },
+    "test_id": {
+      "single3": {
+        "cases": 140,
+        "routes": 560,
+        "candidate_slots": 1030,
+        "executed_rounds": 370,
+        "independent_path_checks": 1730
+      },
+      "single6": {
+        "cases": 140,
+        "routes": 560,
+        "candidate_slots": 2020,
+        "executed_rounds": 370,
+        "independent_path_checks": 2720
+      },
+      "iterative3": {
+        "cases": 140,
+        "routes": 560,
+        "candidate_slots": 1262,
+        "executed_rounds": 454,
+        "independent_path_checks": 1962
+      }
+    },
+    "test_ood": {
+      "single3": {
+        "cases": 140,
+        "routes": 560,
+        "candidate_slots": 1110,
+        "executed_rounds": 374,
+        "independent_path_checks": 1810
+      },
+      "single6": {
+        "cases": 140,
+        "routes": 560,
+        "candidate_slots": 2214,
+        "executed_rounds": 374,
+        "independent_path_checks": 2914
+      },
+      "iterative3": {
+        "cases": 140,
+        "routes": 560,
+        "candidate_slots": 1378,
+        "executed_rounds": 468,
+        "independent_path_checks": 2078
+      }
+    }
+  },
+  "path_checks": 19965
+}

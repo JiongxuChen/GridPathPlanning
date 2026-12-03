@@ -31,7 +31,7 @@ def pretrained_card(model,cfg,verify_weights=False):
     if card['revision']!=cfg['revision'] or card['local_directory']!=cfg['model_directory']:raise ValueError('预训练来源不符')
     for f in card['files']:
         path=ROOT/card['local_directory']/f['name']
-        if not path.is_file():raise FileNotFoundError(f'缺少预训练资源；先运行 bash scripts/internal/run_phase4_v1.sh prepare {model}')
+        if not path.is_file():raise FileNotFoundError(f'缺少预训练资源；先运行 bash scripts/run_baseline_v3.sh resources --models {model}')
         if f['name']=='model.safetensors' and not verify_weights:continue
         if sha256(path)!=f['sha256']:raise ValueError('预训练文件损坏')
     return card
@@ -39,10 +39,11 @@ def pretrained_card(model,cfg,verify_weights=False):
 
 def source_files(method):
     files=list(Path(__file__).parent.glob('*.py'))+[ROOT/f'configs/{method}/training.yaml',ROOT/'configs/experiment_v3.yaml',
-        ROOT/'configs/baselines/models.yaml',ROOT/'src/gridpath/v2/prompts.py',ROOT/'src/gridpath/planning/events.py',
+        ROOT/'configs/baselines/models.yaml',ROOT/'src/gridpath/task_prompts.py',ROOT/'src/gridpath/planning/events.py',
         ROOT/'src/gridpath/planning/protocol.py',ROOT/'src/gridpath/baselines/feedback.py',ROOT/'src/gridpath/baselines/layout.py']
     files += [ROOT/f'src/gridpath/{n}.py' for n in ('training_helpers','training_config','inference','evaluation','metrics',
-        'executor','types','data_schema','bfs','prompts','corruptions','resources')]
+        'executor','types','data_schema','bfs','prompts','corruptions','resources',
+        'experiments/config','experiments/training','experiments/evaluation','experiments/verifiers')]
     script='phase4_v3'
     files += [ROOT/f'scripts/{script}.py',ROOT/f'scripts/run_{script}.sh',ROOT/'scripts/internal/run_phase4_v3.sh']
     return sorted(set(files + data_sources()))
@@ -58,10 +59,6 @@ def binding_for(method,model,role='verify',verify_weights=False):
 
 
 def completed_model(method,model,role='verify'):
-    source=weight_source()
-    if source=='v2':
-        from ..experiments.config import completed_model as baseline_model
-        return baseline_model('v2',model,role)
     cfg,_,_,binding=binding_for(method,model,role)
     run=ROOT/cfg['run_directory']
     if not (run/'completed.json').exists():raise FileNotFoundError(f'尚未完成 {method}/{model}/{role}；请按文档从头训练')
@@ -83,21 +80,12 @@ def budget(method,model,stage):
 
 
 def weight_source():
-    path=ROOT/'configs/v3/weight_sources.json'
-    if not path.exists():raise FileNotFoundError('先运行 weights --source v2（复用）或 --source fresh（独立训练）')
-    source=read_json(path)['source']
-    if source not in ('v2','fresh'):raise ValueError('未知权重来源')
-    return source
-
+    return 'fresh'
 
 def set_weight_source(source,models):
-    if source not in ('v2','fresh'):raise ValueError('未知权重来源')
+    if source!='fresh':raise ValueError('公开实现只支持当前v3独立初始化训练')
+    value={'method':'v3','source':'fresh','training_records':4000,'max_epochs':3}
     path=ROOT/'configs/v3/weight_sources.json'
-    value={'method':'v3','source':source,'training_records':4000,'max_epochs':3}
-    if path.exists() and read_json(path)!=value:raise ValueError('已冻结的v3权重来源不能静默切换；请使用独立复现目录')
-    if source=='v2':
-        from ..experiments.config import completed_model as baseline_model
-        for model in models:
-            for role in ('generate','verify'):baseline_model('v2',model,role)
+    if path.exists() and read_json(path)!=value:raise ValueError('权重来源身份不符')
     write_json(path,value)
     return {**value,'models':list(models),'new_training_updates':0}

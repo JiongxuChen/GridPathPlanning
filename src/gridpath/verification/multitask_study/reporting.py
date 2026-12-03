@@ -14,26 +14,16 @@ def index(variants, models):
     for key in variants:
         v = variant_for(key)
         target = ROOT / 'results' / v.backend
-        link = STUDY / 'variants' / key
-        link.parent.mkdir(parents=True, exist_ok=True)
-        relative = os.path.relpath(target, link.parent)
-        if link.is_symlink():
-            if os.readlink(link) != relative:
-                raise ValueError('已有导航指向不同后端')
-        elif link.exists():
-            raise ValueError('研究导航不得覆盖真实目录')
-        else:
-            link.symlink_to(relative, target_is_directory=True)
         entries[key] = {'method': v.name, 'backend_method': v.backend, 'source_method': v.source,
             'tracker': v.tracker, 'calibrated': v.calibrated, 'coordinate_weight': v.coordinate_weight,
             'result_directory': str(target.relative_to(ROOT)),
             'source_checkpoints': {model: str(ROOT.joinpath('checkpoints',
-                'improvement_verify_multitask_v2' if not v.tracker else v.source, model, 'verify').relative_to(ROOT))
+                v.source, model, 'verify').relative_to(ROOT))
                 for model in models}}
     p = STUDY / 'index.json'
     old = read_json(p).get('variants', {}) if p.exists() else {}
     write_json(p, {'method': METHOD, 'baseline': 'v3', 'variants': {**old, **entries},
-        'identity_policy': '统一展示名称；冻结后端的源码/训练/评价指纹不改写，兼容v2路径不挪用'})
+        'identity_policy': '统一展示名称；冻结后端的源码/训练/评价指纹不改写，源证据与研究汇总分别保存'})
     return entries
 
 

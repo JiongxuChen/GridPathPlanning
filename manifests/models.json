@@ -1,7 +1,7 @@
 {
   "endpoint": "https://hf-mirror.com",
   "recorded_at": "2026-10-29T15:29:38.579546+00:00",
-  "decision": "用户已确认使用原始 T5-small/base，不使用 Flan-T5",
+  "decision": "原始T5-small/base的固定预训练资源；Flan-T5-small/base资源见flan_models.json。",
   "models": [
     {
       "repo_id": "google-t5/t5-small",

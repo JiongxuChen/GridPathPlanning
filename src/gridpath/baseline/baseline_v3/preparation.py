@@ -30,7 +30,7 @@ def prepare(method,selected=None):
                 if method!='v3':structured=max(structured,len(feature(tok,grid_from_record(row),row['candidate_plan'],cfg['verify_source_tokens'])['input_ids']))
                 elif len(tok(row['input_text'],truncation=False)['input_ids'])>cfg['max_source_tokens']:raise ValueError('固定测试输入超长')
         models[model]={'max_plain_tokens':plain_inputs,'max_target_tokens':plain_targets,'max_structured_tokens':structured,
-                       'new_G_training':'仅显式选择fresh时','V_updates':750,'G_updates':2250 if method=='v3' else 0}
+                       'new_G_training':'固定当前v3独立训练','V_updates':750,'G_updates':2250 if method=='v3' else 0}
     entries=read_json(LEDGER)['entries'];hours=sum(e.get('wall_seconds',0) for e in entries)/3600
     if any(e['status']=='running' for e in entries) or hours>=20:raise ValueError('GPU会话未结账或累计预算已用尽')
     # baseline: G+V各四个完整seq2seq；改进: 四个编码器头，latest+原子写临时空间。
@@ -39,9 +39,8 @@ def prepare(method,selected=None):
     required=sum(params)*12*(2 if method=='v3' else 1)+max(params)*12+1_000_000_000
     existing=sum(p.stat().st_size for p in (ROOT/f'checkpoints/{method}').rglob('*') if p.is_file() and not p.is_symlink())
     free=shutil.disk_usage(ROOT).free
-    if (ROOT/'configs/v3/weight_sources.json').exists() and read_json(ROOT/'configs/v3/weight_sources.json')['source']=='v2':required=1_000_000_000
     if free+existing<required and (ROOT/'configs/v3/weight_sources.json').exists():raise ValueError(f'可用空间不足，需约{required/1e9:.2f}GB（含原子快照）；归档仍占同一磁盘空间')
     result={'method':method,'status':'passed','models':models,'data':checked,'gpu_calls':0,
        'gpu_hours_used':hours,'gpu_hours_remaining':20-hours,'free_bytes':free,'storage_reserve_bytes':required,
-       'dependency':'v3冻结数据；weights明确选择复用v2 G/V或fresh独立训练','fresh_training_storage_reserve_bytes':sum(params)*24+max(params)*12+1_000_000_000}
+       'dependency':'v3冻结数据；冻结数据与当前v3独立训练','fresh_training_storage_reserve_bytes':sum(params)*24+max(params)*12+1_000_000_000}
     write_json(ROOT/f'manifests/preflight_{method}.json',result);return result

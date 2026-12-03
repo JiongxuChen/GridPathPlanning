@@ -9,7 +9,7 @@ from ..verify_multitask_calibrated.calibration import fit
 from . import METHOD, DEFAULT_VARIANTS, variant_for, is_new
 
 RECIPE = ROOT / 'configs/improvement_verify_multitask.yaml'
-STUDY = ROOT / 'results/improvements' / METHOD
+STUDY = ROOT / 'results' / METHOD
 LEDGER = ROOT / 'manifests/gpu_budget_total.json'
 
 

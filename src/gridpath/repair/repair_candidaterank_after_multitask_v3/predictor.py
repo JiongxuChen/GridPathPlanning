@@ -4,7 +4,7 @@ import time
 
 from ..inference import Prediction, autocast_context, decode_prediction, BudgetStoppingCriteria
 from ..training_config import digest, read_json, write_json
-from ..repair_first_action.constraints import ActionGrammar
+from ..repair_first_action_v3.constraints import ActionGrammar
 
 
 class RepairPredictor:
@@ -23,7 +23,7 @@ class RepairPredictor:
         from transformers import StoppingCriteriaList
 
         request = {
-            'schema': 'gridpath.repair_candidaterank_after_multitask.inference.v2', 'identity': self.identity,
+            'schema': 'gridpath.repair_candidaterank_after_multitask_v3.inference.v2', 'identity': self.identity,
             'prompt': prompt, 'constrained': constrained, 'forbidden_first': forbidden_first,
             'num_beams':3,'num_return_sequences':3,'length_penalty':1.,'early_stopping':True,
             'max_actions': max_actions, 'source_tokens': self.source_tokens,

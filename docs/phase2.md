@@ -17,7 +17,7 @@
 | --- | --- |
 | Conda | `conda` |
 | 环境 | `gridpath`；Python 3.10.22 |
-| 后续基线 | 原始 `google-t5/t5-small` 与 `google-t5/t5-base` |
+| 后续基线 | `google-t5/t5-small`、`google-t5/t5-base`及对应Flan-T5-small/base |
 | 随机检查种子 | 42，使用局部随机数生成器 |
 | 网格范围 | 正式基准仍为 6×6；单元检查额外覆盖矩形和单行单列边界 |
 | 执行协议版本 | `gridpath.execution.v1` |
@@ -221,7 +221,7 @@ print(reference.distance, reference.actions)
 - `logs/phase2/pytest.log`（运行设备记录，不随发布包上传）、`logs/phase2/pytest.xml`（运行设备记录，不随发布包上传）：完整单元检查结果。
 - `logs/phase2/check.log`（运行设备记录，不随发布包上传）：差分检查摘要。
 - [phase2_checks.json](../manifests/phase2_checks.json)：源码哈希、随机种子、官方版本、预期差异、轨迹和评分接口样例。
-- [phase1_recheck.json](../manifests/phase1_recheck.json)：阶段 1 权重和文件复核证据。
+- `manifests/models.json`与`manifests/flan_models.json`：阶段 1 权重和文件复核证据。
 
 `phase2_checks.json` 中的人工预测和人工修复只用于确认计数接口，没有调用训练后的模型，不可写入正式实验结果表。
 
@@ -266,7 +266,7 @@ Conda 启动、文件读取和人工审阅没有合并成精确 CPU 总耗时，
 - [x] 86 项测试及 1,030 次官方差分全部通过。
 - [x] 全部工作仅用 CPU，无下载、训练或长时间运行。
 
-**阶段 2 已完成。** 下一阶段是按布局隔离构造三任务数据、单错误 ID 与双错误 OOD，并实施样本配额、哈希及编辑日志审计；说明将写入 `docs/phase3.md`。实际运行前会按任务时长提供用户执行命令。
+**阶段 2 已完成。** 下一阶段是按布局隔离构造三任务数据、单错误 ID 与双错误 OOD，并实施样本配额、哈希及编辑日志审计；说明将写入 [阶段三](phase3_v3.md)。实际运行前会按任务时长提供用户执行命令。
 
 
 公开文件布局：逐例cases／verification_cases以同级JSONL.GZ保存，原权重、推理缓存、运行绑定及恢复锁不公开。本文出现的运行产出路径描述的是独立复现后的布局；查阅已发表证据请见[结果说明](reproduce.md)，从零顺序见[复现指南](reproduce.md)。

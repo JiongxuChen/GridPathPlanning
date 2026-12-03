@@ -23,7 +23,7 @@ manifests/models.json及flan_models.json记录文件大小与SHA256；configs/ba
 
 按[复现指南](reproduce.md)创建独立目录和环境，然后运行`bash scripts/run_baseline_v3.sh resources`下载并核验四个原始模型。默认使用配置中的镜像地址，允许下载工具按文件续传；下载不会训练模型。
 
-如需上游一致性审阅，可克隆固定代码到third_party/ppnl_upstream并核对commit，再运行inspect_upstream.py。check_phase1.py --require-models会主动执行CUDA和模型加载检查，仅在资源准备后运行。
+如需上游一致性审阅，可克隆固定代码到third_party/ppnl_upstream并核对commit，再运行scripts/resources/inspect_upstream.py。资源下载完成后，baseline的prepare检查文件哈希和分词长度；模型加载与CUDA实际兼容性由正式训练入口检查。
 
 ## 5. 检查内容
 

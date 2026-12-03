@@ -1,4 +1,4 @@
-"""CPU检查v3数据/长度、v2训练来源与baseline v3 G；不运行神经模型。"""
+"""CPU检查v3数据、长度、训练来源与baseline v3 G；不运行神经模型。"""
 import shutil
 import time
 from ..baseline_v3.data import ROOT,MANIFEST,audit,load
@@ -52,7 +52,7 @@ def prepare(methods,models):
                     lengths[key]={'count':len(rows),'max_tokens':max(counts),'mean_tokens':sum(counts)/len(counts)}
             # 相同记录内的辅助标签只作离线审计，不交给无标签预测feature。
             if item.family=='multitask':
-                from ..verify_multitask.targets import coordinate_targets
+                from ..coordinate_verifier.targets import coordinate_targets
                 for rows in groups.values():
                     for row in rows:coordinate_targets(grid_from_record(row),row['candidate_plan'],row['trace_labels'])
             result['methods'][item.name][model]={'weights':source,'lengths':lengths,'baseline_G':gb['fingerprint'],

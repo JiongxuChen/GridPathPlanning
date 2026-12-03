@@ -1,7 +1,0 @@
-method,model,panel,col_accuracy,col_correct,count,decisive_pair_accuracy,decisive_pair_correct,decisive_positions,missing_coordinate_prediction_count,pair_accuracy,pair_correct,row_accuracy,row_correct,supervised_positions,truth_used_only_offline
-improvement_verify_multitask,t5_base,fixed_V80,0.28860759493670884,114,80,0.05714285714285714,4,70,0,0.06582278481012659,26,0.2683544303797468,106,395,True
-improvement_verify_multitask,t5_base,generated_G60,0.26222222222222225,59,60,0.05,3,60,0,0.08444444444444445,19,0.30666666666666664,69,225,True
-improvement_verify_multitask,t5_base,controlled_R60,0.27467811158798283,64,60,0.0,0,45,0,0.060085836909871244,14,0.2832618025751073,66,233,True
-improvement_verify_multitask_no_aux,t5_base,fixed_V80,0.18227848101265823,72,80,0.02857142857142857,2,70,0,0.043037974683544304,17,0.2379746835443038,94,395,True
-improvement_verify_multitask_no_aux,t5_base,generated_G60,0.1288888888888889,29,60,0.016666666666666666,1,60,0,0.02666666666666667,6,0.27555555555555555,62,225,True
-improvement_verify_multitask_no_aux,t5_base,controlled_R60,0.19313304721030042,45,60,0.022222222222222223,1,45,0,0.030042918454935622,7,0.19313304721030042,45,233,True

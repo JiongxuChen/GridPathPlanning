@@ -3,8 +3,8 @@
 import sys
 from pathlib import Path
 sys.path.insert(0,str(next(p for p in Path(__file__).resolve().parents if (p/'pyproject.toml').is_file())/'src'))
-from gridpath.repair_candidaterank_after_relationset import experiment as rel
-from gridpath.repair_candidaterank_after_multitask import experiment as multi
+from gridpath.repair_candidaterank_after_relationset_v3 import experiment as rel
+from gridpath.repair_candidaterank_after_multitask_v3 import experiment as multi
 from gridpath.training_config import read_json,write_json
 
 

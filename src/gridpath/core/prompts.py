@@ -1,4 +1,4 @@
-"""v1固定boundary表示；不读取参考动作、标签或最短距离。"""
+"""固定boundary表示；不读取参考动作、标签或最短距离。"""
 from .types import Grid
 from .executor import normalize_actions
 from .metrics import parse_verification_label

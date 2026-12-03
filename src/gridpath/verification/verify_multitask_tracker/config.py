@@ -31,10 +31,10 @@ def config_for(method,model,role='verify'):
 
 def source_files():
     from ..experiments.config import source_files as training_sources
-    files=baseline.source_files('v3')+training_sources('v2')+list(Path(__file__).parent.glob('*.py'))
+    files=baseline.source_files('v3')+training_sources('v3')+list(Path(__file__).parent.glob('*.py'))
     files += [RECIPE,ROOT/'scripts/internal/verify_multitask_tracker_v3.py',ROOT/'scripts/internal/run_verify_multitask_tracker_v3.sh']
     files += [ROOT/f'src/gridpath/{name}.py' for name in (
-        'planning/model','planning/verification','verify_multitask/targets','verify_multitask/objective',
+        'planning/model','planning/verification','coordinate_verifier/targets','coordinate_verifier/objective',
         'verify_levels/representation','verify_levels/__init__','verify_v3/reporting')]
     return sorted(set(files))
 

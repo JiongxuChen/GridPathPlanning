@@ -8,18 +8,8 @@ _CODE_LAYOUT = json.loads((PROJECT/'src/gridpath/layout.json').read_text())
 _SOURCE_GROUPS = _CODE_LAYOUT['source_groups']
 _SCRIPT_PATHS = _CODE_LAYOUT['script_paths']
 
-RECEIPT = PROJECT / 'manifests/baselines/v1_runtime_compatibility.json'
-
-
-@lru_cache(maxsize=2)
-def _read_layout(mtime, size):
-    return json.loads(RECEIPT.read_text())
-
-
 def layout():
-    if not RECEIPT.exists():return {'path_mappings':{},'source_files':{}}
-    stat=RECEIPT.stat()
-    return _read_layout(stat.st_mtime_ns,stat.st_size)
+    return {'path_mappings':{},'source_files':{}}
 
 
 def _translate(key, pairs):

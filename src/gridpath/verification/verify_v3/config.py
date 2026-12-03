@@ -1,4 +1,4 @@
-"""v3只改变评价协议；训练来源保留v2的身份与三遍上限。"""
+"""固定v3评价协议与三遍末源网络。"""
 from pathlib import Path
 import yaml
 from ..baseline_v3 import config as baseline
@@ -14,7 +14,7 @@ def source_module(method):
     if item.family=='4level':
         from ..verify_levels import config
     else:
-        from ..verify_multitask import config
+        from ..coordinate_verifier import config
     return config
 
 
@@ -23,7 +23,7 @@ def recipe_for(family):
     recipe=yaml.safe_load(path.read_text())
     expected={'version':f'gridpath.verify_{"4level" if family=="4level" else "multitask"}.v3',
               'baseline':'v3','primary_model':'t5_base','methods':[m.key for m in family_methods(family)],
-              'training_policy':'inherit_v2_fixed_final','generator_source':'baseline_v3',
+              'training_policy':'fixed_final_v3','generator_source':'baseline_v3',
               'evaluation_protocol':'G60_C140_shared_invalid80','new_training_records':0,'new_epochs_on_completed_weights':0}
     if recipe!=expected:raise ValueError('v3继承方法/训练方案，仅切换评价协议，不按测试调配置')
     return path,recipe
@@ -71,7 +71,7 @@ def evaluation_binding(method,model,split):
     payload={'method':item.name,'model':model,'split':split,'G':gb['fingerprint'],'V':vb['fingerprint'],
              'G_files':files(gpath),'V_files':files(vpath),'dataset':sha256(MANIFEST),
              'baseline_evaluation':base['fingerprint'],'baseline_G_source':baseline.weight_source(),
-             'source_training_method':item.source,'training_policy':'inherit_v2_fixed_final',
+             'source_training_method':item.source,'training_policy':'fixed_final_v3',
              'sources':{str(p.relative_to(ROOT)):sha256(p) for p in source_files(item.name)},
              'protocol':'G60_C140_shared_invalid80_four_routes_one_attempt'}
     return cfg,vcfg,{'fingerprint':digest(payload),**payload},gpath,vpath
@@ -84,7 +84,7 @@ def budget(method,model,stage):
 
 
 def train(method,model,pilot=False):
-    """需要新模型时执行继承的v2训练；已完成权重只读复用，绝不追加三遍。"""
+    """需要新模型时执行固定三遍训练；已完成权重只读复用，绝不追加三遍。"""
     item=method_for(method);module=source_module(item.name);cfg=module.config_for(item.source,model)
     directory=ROOT/cfg['run_directory']
     if (directory/'completed.json').exists():
@@ -95,6 +95,6 @@ def train(method,model,pilot=False):
     if item.family=='4level':
         from ..verify_levels.runtime import train as inherited_train
     else:
-        from ..verify_multitask.runtime import train as inherited_train
+        from ..coordinate_verifier.runtime import train as inherited_train
     result=inherited_train(item.source,model,pilot=pilot)
     return {**result,'evaluation_method':item.name,'source_training_method':item.source}

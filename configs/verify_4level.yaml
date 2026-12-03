@@ -1,1 +1,12 @@
-verify_4level_v2.yaml
+version: gridpath.verify_4level.1
+primary_model: t5_base
+levels: [format, state, relation, rule_facts]
+model_family: t5
+verifier: structured_step_tagger
+verification_target_tokens: 64
+path_target_tokens: 256
+generator_source: v3
+roles: [verify]
+stage: Part 2
+representation_design: cumulative_information
+checkpoint_policy: fixed_final_epoch_latest

@@ -1,4 +1,4 @@
-"""作用域适配v3评分与台账；不改写baseline和v2方法的源码。"""
+"""作用域适配v3评分与台账；不改写基线源码。"""
 from contextlib import contextmanager
 from dataclasses import asdict
 import time

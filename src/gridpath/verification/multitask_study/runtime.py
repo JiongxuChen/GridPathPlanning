@@ -9,7 +9,7 @@ from ..experiments.verifiers import validate as validate_structured
 from ..planning import protocol
 from ..planning.verification import metrics
 from ..verify_levels.representation import render
-from ..verify_multitask.targets import coordinate_metrics
+from ..coordinate_verifier.targets import coordinate_metrics
 from . import variant_for
 from . import config
 
@@ -140,7 +140,7 @@ def run(method, model, split='dev'):
         if v.tracker:
             from ..verify_multitask_tracker.model import TrackerVerifier as Network
         else:
-            from ..verify_multitask.model import MultitaskVerifier as Network
+            from ..coordinate_verifier.model import MultitaskVerifier as Network
         vn = FrozenCalibratedNetwork(Network.from_pretrained(vpath, local_files_only=True).to('cuda'),
             vcfg['calibration_biases']).eval()
         g = Predictor(gn, gt, cfg, resource, directory / 'generate_cache')

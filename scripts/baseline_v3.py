@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """v3主线统一入口：固定共享训练后端，评价只采用G60+C140。"""
-import argparse,subprocess
+import argparse,subprocess,sys
 from pathlib import Path
 ROOT=next(p for p in Path(__file__).resolve().parents if (p/'pyproject.toml').is_file())
 MODELS=('t5_base','t5_small','flan_t5_base','flan_t5_small')
@@ -9,9 +9,9 @@ def commands(mode,models,split='dev'):
     if not models or any(m not in MODELS for m in models) or len(set(models))!=len(models):
         raise ValueError('模型集合必须非空、有效且不重复')
     prefix=['bash','scripts/internal/run_phase4_v3.sh']
-    if mode=='resources':return [['bash','scripts/internal/run_phase4_v1.sh','prepare',m] for m in models]
-    if mode=='prepare':return [['bash','scripts/internal/run_phase4_v2.sh','prepare',*models],prefix+['prepare','--models',*models]]
-    if mode=='train':return [['bash','scripts/internal/run_phase4_v2.sh','train',*models],prefix+['weights','--source','v2','--models',*models]]
+    if mode=='resources':return [[sys.executable,'scripts/resources/fetch_pinned_models.py','--model',m] for m in models]
+    if mode=='prepare':return [prefix+['prepare','--models',*models]]
+    if mode=='train':return [prefix+['weights','--source','fresh','--models',*models],prefix+['train','--models',*models]]
     if mode in ('evaluate','test'):return [prefix+[mode,'--models',*models]]
     if mode=='review':return [prefix+[mode,'--split',split,'--models',*models]]
     raise ValueError('未知操作')

@@ -1,0 +1,19 @@
+version: gridpath.pathwise_study.v3.1
+method: improvement_verify_multitask_pathwise_v3
+baseline: v3
+primary_model: t5_base
+variants: [main, no_tracker, no_calibration, no_tracker_no_calibration]
+training_records: {generate: 3000, verify: 1000, repair: 0}
+max_epochs: 3
+seed: 42
+diagnostic_loss: pathwise_equal_decision_and_hard_clean
+hard_clean_weight: 0.25
+coordinate_auxiliary_weight: 0.5
+tracker_spatial_auxiliary_weight: 0.5
+no_tracker_spatial_auxiliary_weight: 0.0
+representation: format_only
+calibration: four_development_biases_or_zero
+development_records: 200
+development_diagnostic_folds: 5
+evaluation_panels: [C140, G60]
+repair_evaluation: false

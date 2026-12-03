@@ -1,28 +1,47 @@
 {
   "status": "passed",
   "gpu_calls": 0,
+  "network_requests": 0,
   "formal_training_started": false,
-  "software_tests": 247,
-  "prediction_records_checked": 21500,
-  "path_scores_replayed": 61980,
-  "verification_records_replayed": 9120,
-  "regenerated_data_files": 34,
-  "data_file_differences": 0,
+  "formal_model_inference_started": false,
+  "software_tests": 338,
+  "archive_checks": {
+    "status": "passed",
+    "records_checked": 19560,
+    "path_scores_replayed": 47880,
+    "verification_records_replayed": 9120,
+    "candidate_paths_replayed": 13665,
+    "round_inputs_replayed": 3695,
+    "pathwise_panels_checked": 24,
+    "iterative_route_summaries_checked": 72,
+    "gpu_calls": 0,
+    "scope": "核对压缩证据哈希和执行评分；不重新运行神经网络或声称验证训练来源。"
+  },
+  "fresh_run_checks": {
+    "status": "passed",
+    "data_jsonl_files_checked": 17,
+    "data_file_differences": 0,
+    "source_registries": "complete",
+    "gpu_calls": 0,
+    "weights_copied": false,
+    "checkpoints_copied": false,
+    "results_copied": false
+  },
+  "entrypoint_checks": {
+    "status": "passed",
+    "entry_help_commands": 11,
+    "shell_syntax_checks": 15,
+    "gpu_calls": 0,
+    "downloads": 0
+  },
+  "retained_prediction_archives": 132,
+  "prediction_archive_bytes_changed": 0,
+  "frozen_v3_data_files": 17,
+  "frozen_data_bytes_changed": 0,
   "privacy_findings": 0,
   "broken_document_links": 0,
+  "results_symlink_aliases": 0,
+  "legacy_baseline_directories": 0,
   "weights_included": false,
-  "checkpoints_included": false,
-  "current_protocol_checks": {
-    "records_checked": 14700,
-    "path_scores_replayed": 41580,
-    "verification_records_replayed": 6720
-  },
-  "archive_checks": {
-    "records_checked": 21500,
-    "path_scores_replayed": 61980,
-    "verification_records_replayed": 9120
-  },
-  "public_entry_help_checks": 7,
-  "grouped_layout_verified": true,
-  "unchanged_regenerated_data_files": 34
+  "checkpoints_included": false
 }

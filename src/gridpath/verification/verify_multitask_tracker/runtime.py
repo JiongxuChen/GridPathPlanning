@@ -1,4 +1,4 @@
-"""作用域适配v3评分与台账；不改写baseline和v2方法的源码。"""
+"""作用域适配v3评分与台账；不改写基线源码。"""
 from contextlib import contextmanager
 from dataclasses import asdict
 import time
@@ -51,7 +51,7 @@ def enrich_report(base_report,model,cfg,data,split,cases,fixed,binding,ledger):
                  for name,(rows,selected) in panels.items()}
     report['structured_verifier_diagnostics']=diagnostics['fixed_C140']
     report['derived_verifier_diagnostics']={k:v for k,v in diagnostics.items() if k!='fixed_C140'}
-    from ..verify_multitask.targets import coordinate_metrics
+    from ..coordinate_verifier.targets import coordinate_metrics
     report['multitask_model']={'representation':'raw_grid_numbered_actions_and_typed_static_copies',
         'auxiliary_weight':cfg['auxiliary_weight'],'spatial_auxiliary_weight':cfg['spatial_auxiliary_weight'],
         'coordinate_source_in_prediction':'learned_displacement_recurrence',
@@ -127,7 +127,7 @@ def run(method,model,split='dev'):
 
 def state_metrics(rows,cases):
     """只在离线评分计算漂移；不回填任何神经预测。"""
-    from ..verify_multitask.targets import coordinate_targets
+    from ..coordinate_verifier.targets import coordinate_targets
     from ..data_schema import grid_from_record
     by_id={c['sample_id']:c for c in cases};errors=[];decisive=[];missing=0;learned=None
     for row in rows:
@@ -151,7 +151,7 @@ def state_metrics(rows,cases):
 def evaluate_dev(network,tokenizer,rows,cfg,resource):
     from ..planning.verification import metrics
     from ..data_schema import grid_from_record
-    from ..verify_multitask.targets import coordinate_metrics
+    from ..coordinate_verifier.targets import coordinate_metrics
     verifier=Verifier(network,tokenizer,cfg,resource);predictions=[];cases=[]
     for row in rows:
         p,detail=verifier(grid_from_record(row),row['candidate_plan'])
@@ -172,7 +172,7 @@ def train(method,model,pilot=False):
 
 def spatial_metrics(rows,cases):
     """空间头0.5阈值仅作离线诊断，最终判定仍为六类logits贪心首错。"""
-    from ..verify_multitask.targets import coordinate_targets
+    from ..coordinate_verifier.targets import coordinate_targets
     from ..data_schema import grid_from_record
     by_id={c['sample_id']:c for c in cases}
     counts={k:dict(positive=0,negative=0,true_positive=0,true_negative=0,false_positive=0,false_negative=0,missing=0)

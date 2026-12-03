@@ -31,7 +31,7 @@ def main(family):
     if args.mode in ('pilot','train'):
         for method in methods:
             for model in models:
-                print(f'{method}/{model}: 继承v2源训练，已完成权重只读复用',flush=True)
+                print(f'{method}/{model}: 当前v3独立训练，已完成权重只读复用',flush=True)
                 result=config.train(method,model,pilot=True)
                 if result.get('status')=='stopped':raise SystemExit(130)
                 if args.mode=='train':result=config.train(method,model)

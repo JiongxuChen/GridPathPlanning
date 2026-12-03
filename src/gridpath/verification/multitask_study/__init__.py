@@ -21,13 +21,13 @@ class Variant:
 VARIANTS = (
     Variant('main', 'improvement_verify_multitask_calibrated_v3',
             'improvement_verify_multitask_tracker_v3', True, True),
-    Variant('no_tracker', 'improvement_verify_multitask_no_tracker_calibrated',
-            'improvement_verify_multitask_v3', False, True),
+    Variant('no_tracker', 'improvement_verify_multitask_no_tracker_calibrated_v3',
+            'improvement_verify_multitask_no_tracker_v3', False, True),
     Variant('no_calibration', 'improvement_verify_multitask_zero_bias_v3',
             'improvement_verify_multitask_tracker_v3', True, False),
-    Variant('no_tracker_no_calibration', 'improvement_verify_multitask_v3',
-            'improvement_verify_multitask_v3', False, False),
-    Variant('no_coordinate', 'improvement_verify_multitask_no_coordinate_calibrated',
+    Variant('no_tracker_no_calibration', 'improvement_verify_multitask_no_tracker_v3',
+            'improvement_verify_multitask_no_tracker_v3', False, False),
+    Variant('no_coordinate', 'improvement_verify_multitask_no_coordinate_calibrated_v3',
             'improvement_verify_multitask_tracker_no_coordinate_v3', True, True, 0.),
 )
 DEFAULT_VARIANTS = tuple(v.key for v in VARIANTS[:4])

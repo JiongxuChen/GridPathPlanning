@@ -52,7 +52,7 @@ def compare(methods,models,split):
     result={'baseline':'v3','methods':[i.name for i in items],'requested_models':list(models),'split':split,
             'same_G_and_executor_outputs':True,'model_or_variant_selected_on_test':False,
             'test_status':'开发评价' if split=='dev' else '固定已使用测试的配对评价，不宣称新盲测',
-            'weight_policy':'继承v2同方法三遍末权重，v3独立重新评价','reports':reports,'optional_format_reference':optional}
+            'weight_policy':'固定同方法三遍末权重，v3独立重新评价','reports':reports,'optional_format_reference':optional}
     if family=='multitask':result['ablation']='相同结构和主损失，分别三遍训练，辅助坐标权重0.5与0；只评所选消融，不用测试选赢家'
     out=ROOT/('results/verify_4level_v3' if family=='4level' else 'results/improvement_verify_multitask_v3')
     write_json(out/f'comparison_{split}.json',result)

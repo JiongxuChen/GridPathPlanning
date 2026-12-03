@@ -7,7 +7,7 @@ while [[ ! -f "$script_root/pyproject.toml" ]]; do
 done
 cd -- "$script_root"
 if [[ $# -eq 0 ]]; then
- echo '用法：prepare|weights|pilot|train|evaluate|test|summarize|review [--models all|t5_base t5_small flan_t5_base flan_t5_small] [--source v2|fresh] [--split dev|test_id|test_ood]'; exit 2
+ echo '用法：prepare|weights|pilot|train|evaluate|test|summarize|review [--models all|t5_base t5_small flan_t5_base flan_t5_small] [--source fresh] [--split dev|test_id|test_ood]'; exit 2
 fi
 mkdir -p logs/v3
 log="logs/v3/${1}_$(date +%Y%m%d_%H%M%S)_$$.log"

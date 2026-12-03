@@ -1,7 +1,7 @@
 {
   "completed_runs": [
     {
-      "run": "improvement_verify_state_v2/t5_base/verify",
+      "component": "improvement_verify_state_v3/t5_base/verify",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -15,7 +15,7 @@
       "seconds": 75.78752740599157
     },
     {
-      "run": "improvement_verify_format_v2/t5_base/verify",
+      "component": "improvement_verify_format_v3/t5_base/verify",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -29,7 +29,7 @@
       "seconds": 73.91353671299294
     },
     {
-      "run": "improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/verify",
+      "component": "improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/verify",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -43,7 +43,7 @@
       "seconds": 81.38656625896692
     },
     {
-      "run": "improvement_verify_multitask_v2/t5_base/verify",
+      "component": "improvement_verify_multitask_no_tracker_v3/t5_base/verify",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -57,83 +57,7 @@
       "seconds": 75.51148715299496
     },
     {
-      "run": "v1/t5_small",
-      "state": {
-        "global_step": 3000,
-        "consumed_examples": 12000,
-        "evaluated_steps": [
-          1000,
-          2000,
-          3000
-        ],
-        "best_score": [
-          0.23,
-          0.23,
-          -0.582195951267091
-        ],
-        "best_step": 3000
-      },
-      "seconds": null
-    },
-    {
-      "run": "v1/flan_t5_small",
-      "state": {
-        "global_step": 3000,
-        "consumed_examples": 12000,
-        "evaluated_steps": [
-          1000,
-          2000,
-          3000
-        ],
-        "best_score": [
-          0.27,
-          0.27,
-          -0.5459727957591217
-        ],
-        "best_step": 3000
-      },
-      "seconds": null
-    },
-    {
-      "run": "v1/t5_base",
-      "state": {
-        "global_step": 3000,
-        "consumed_examples": 12000,
-        "evaluated_steps": [
-          1000,
-          2000,
-          3000
-        ],
-        "best_score": [
-          0.6,
-          0.6,
-          -0.3616666268479847
-        ],
-        "best_step": 3000
-      },
-      "seconds": null
-    },
-    {
-      "run": "v1/flan_t5_base",
-      "state": {
-        "global_step": 3000,
-        "consumed_examples": 12000,
-        "evaluated_steps": [
-          1000,
-          2000,
-          3000
-        ],
-        "best_score": [
-          0.56,
-          0.56,
-          -0.41419038886383935
-        ],
-        "best_step": 3000
-      },
-      "seconds": null
-    },
-    {
-      "run": "v2/flan_t5_base/generate",
+      "component": "baseline_v3_shared/flan_t5_base/generate",
       "state": {
         "global_step": 2250,
         "consumed_examples": 9000,
@@ -147,7 +71,7 @@
       "seconds": 525.3802849692293
     },
     {
-      "run": "v2/flan_t5_base/verify",
+      "component": "baseline_v3_shared/flan_t5_base/verify",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -161,7 +85,7 @@
       "seconds": 214.8494327017106
     },
     {
-      "run": "v2/t5_base/generate",
+      "component": "baseline_v3_shared/t5_base/generate",
       "state": {
         "global_step": 2250,
         "consumed_examples": 9000,
@@ -175,7 +99,7 @@
       "seconds": 315.8465609960258
     },
     {
-      "run": "v2/t5_base/verify",
+      "component": "baseline_v3_shared/t5_base/verify",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -189,7 +113,7 @@
       "seconds": 190.93274520384148
     },
     {
-      "run": "v2/flan_t5_small/generate",
+      "component": "baseline_v3_shared/flan_t5_small/generate",
       "state": {
         "global_step": 2250,
         "consumed_examples": 9000,
@@ -203,7 +127,7 @@
       "seconds": 226.75159705011174
     },
     {
-      "run": "v2/flan_t5_small/verify",
+      "component": "baseline_v3_shared/flan_t5_small/verify",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -217,7 +141,7 @@
       "seconds": 97.46844954276457
     },
     {
-      "run": "v2/t5_small/generate",
+      "component": "baseline_v3_shared/t5_small/generate",
       "state": {
         "global_step": 2250,
         "consumed_examples": 9000,
@@ -231,7 +155,7 @@
       "seconds": 167.7156293587759
     },
     {
-      "run": "v2/t5_small/verify",
+      "component": "baseline_v3_shared/t5_small/verify",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -245,7 +169,7 @@
       "seconds": 66.2374109509401
     },
     {
-      "run": "improvement_verify_relation_set_v3/t5_base/verify",
+      "component": "improvement_verify_relation_set_v3/t5_base/verify",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -259,7 +183,7 @@
       "seconds": 125.20655262400396
     },
     {
-      "run": "improvement_verify_multitask_tracker_v3/t5_base/verify",
+      "component": "improvement_verify_multitask_tracker_v3/t5_base/verify",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -273,7 +197,7 @@
       "seconds": 82.93336455494864
     },
     {
-      "run": "improvement_verify_multitask_no_aux_v2/t5_base/verify",
+      "component": "improvement_verify_multitask_no_aux_v3/t5_base/verify",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -287,7 +211,7 @@
       "seconds": 74.66320905300381
     },
     {
-      "run": "improvement_verify_relation_v2/t5_base/verify",
+      "component": "improvement_verify_relation_v3/t5_base/verify",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -301,7 +225,7 @@
       "seconds": 120.9514665530005
     },
     {
-      "run": "improvement_verify_rule_facts_v2/t5_base/verify",
+      "component": "improvement_verify_rule_facts_v3/t5_base/verify",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -313,8 +237,36 @@
         "role": "verify"
       },
       "seconds": 171.75893398499466
+    },
+    {
+      "component": "improvement_verify_multitask_pathwise_v3/t5_base/verify",
+      "state": {
+        "global_step": 750,
+        "consumed_examples": 3000,
+        "evaluated_steps": [
+          250,
+          500,
+          750
+        ],
+        "role": "verify"
+      },
+      "seconds": 88.20858705102
+    },
+    {
+      "component": "improvement_verify_multitask_pathwise_v3/t5_base/no_tracker/verify",
+      "state": {
+        "global_step": 750,
+        "consumed_examples": 3000,
+        "evaluated_steps": [
+          250,
+          500,
+          750
+        ],
+        "role": "verify"
+      },
+      "seconds": 104.77372604398988
     }
   ],
-  "recorded_project_gpu_hours": 5.15212247369131,
-  "note": "保留真实历史累计；设备身份不公开，耗时不是跨设备速度比较。"
+  "recorded_project_gpu_hours": 5.320572416443828,
+  "note": "当前方法所用冻结训练组件的真实计时与状态；不是本次清理重新训练的记录。共享组件不重复计费；累计GPU小时保留全部历史探索成本，未因公开范围缩减而清零。设备身份不公开，耗时不能作跨设备速度比较。"
 }

@@ -2,7 +2,7 @@
 
 ## 1. 目标与环境
 
-本指南覆盖四模型baseline v3，以及T5-base的五等级验证、多任务验证和三种反馈修复研究。通用入口只展示当前主线；各方法的网络、损失、输入边界和详细结果见专属文档。Python3.10、PyTorch2.5.1、Transformers4.40.1，安装步骤见[README](../README.md)。正式训练需要满足精度和显存要求的CUDA设备，型号不限。
+本指南覆盖四模型baseline v3，以及T5-base的五等级验证、多任务验证、路径级多任务验证及反馈修复研究。通用入口只展示当前主线；各方法的网络、损失、输入边界和详细结果见专属文档。Python3.10、PyTorch2.5.1、Transformers4.40.1，安装步骤见[README](../README.md)。正式训练需要满足精度和显存要求的CUDA设备，型号不限。
 
 ## 2. 建立独立运行目录
 
@@ -27,11 +27,11 @@ bash scripts/run_baseline_v3.sh test
 
 prepare构造并审计数据、检查本地模型资源，不运行神经前向。train通过固定共享训练后端完成G3000、V1000，每个子集最多三遍，再冻结供v3使用的权重来源；不会重复训练两套生成器。evaluate使用G60＋C140开发评价并自动选模与CPU复核，test对单错／双错两个固定面板评价并复核。
 
-共享后端的内部目录保留来源名称，属于实现依赖，不是本指南额外要求的一套历史评价。v3的所有主表和改进比较始终使用相同G60＋C140协议。训练细节、750／2250更新上限、固定第三遍末权重及结果见[阶段四v3](phase4_v3.md)。
+检查点只写入当前`checkpoints/v3/`，无需任何历史版本目录。v3的所有主表和改进比较始终使用相同G60＋C140协议。训练细节、750／2250更新上限、固定第三遍末权重及结果见[阶段四v3](phase4_v3.md)。
 
 ## 4. 验证路线A：状态提示（5level）
 
-以下两条验证路线地位相同，分别只依赖baseline，不依赖另一条验证路线。按研究目标选择一条或两条；修复对比则分别完成对应来源。
+验证路线各自只依赖baseline及同方法的共享实现，不依赖其他验证方法完成。按研究目标运行；修复须先完成所选验证来源。
 
 完成baseline后依次运行：
 
@@ -75,19 +75,63 @@ bash scripts/run_repair_candidaterank_after_relationset_v3.sh test
 
 均不重训G/V。multitask后的候选排序读取首步禁向实验的冻结参照；relation_set路线只需要自身源评价，不依赖multitask已完成。两路线都固定beam3生成grammar／hard候选，G60使用model_keep、invalid80使用model，不按开发或测试搜索策略。
 
-## 7. 数据蓝图、记录与资源
+## 7. 路径级多任务验证：pathwise
 
-`data/specs`是确定性构造的冻结输入蓝图，共4000训练记录及200开发候选蓝图，不是额外训练预算。构造器复用其中的环境和参考路径，执行硬负例配额处理并构造当前评价面板；v3使用的最终开发／测试始终G60＋C140。详细字段及数量见[data/specs/README](../data/specs/README.md)。
+完成baseline v3的开发和两套测试输出后，在同一独立运行目录依次执行：
+
+```bash
+bash scripts/run_pathwise_improvement_v3.sh prepare
+bash scripts/run_pathwise_improvement_v3.sh train
+bash scripts/run_pathwise_improvement_v3.sh source-dev
+bash scripts/run_pathwise_improvement_v3.sh calibrate
+bash scripts/run_pathwise_improvement_v3.sh evaluate
+bash scripts/run_pathwise_improvement_v3.sh test
+```
+
+默认T5-base与main、no_tracker、no_calibration、no_tracker_no_calibration四组。两份验证网络分别从固定预训练编码器初始化，V1000各三遍，校准开／关共享神经权重；不会训练四份网络。G保持冻结，不要求先运行multitask或5level。开发分数用于四个全局偏置及五折留出诊断；最终测试只用完整开发集冻结的偏置。
+
+`--models t5_base flan_t5_base`选择具备自身baseline输出的模型；`--variants main no_calibration`选择预先固定配置子集。训练、source-dev和test支持`--device cuda:0 --min-free-gib 4`。模型／配置集合应在evaluate和test之间保持一致。所有四组完成后，结果位于`results/improvement_verify_multitask_pathwise_v3/`；tracker未校准源分数存于同方法后端目录，属于实现依赖。
+
+完整损失、静态数值输入、神经空间头、校准方式、12组正式结果及局限见[pathwise方法文档](improvement_verify_multitask_pathwise_v3.md)。
+
+## 8. pathwise验证后的有限轮候选修复
+
+只需baseline v3 G及pathwise main的开发、单错、双错完整结果；不重训生成器或验证器：
+
+```bash
+bash scripts/run_repair_iterative_after_multitask_pathwise_v3.sh prepare
+bash scripts/run_repair_iterative_after_multitask_pathwise_v3.sh evaluate
+bash scripts/run_repair_iterative_after_multitask_pathwise_v3.sh test
+```
+
+默认单轮三候选single3、单轮六候选single6、两轮各三候选iterative3，三配置均运行self／executor×grammar／hard。可通过`--models`、`--variants`、`--device`和`--min-free-gib`拆分任务，例如：
+
+```bash
+bash scripts/run_repair_iterative_after_multitask_pathwise_v3.sh evaluate \
+  --models t5_base --variants single3 single6 iterative3 --device cuda:0
+bash scripts/run_repair_iterative_after_multitask_pathwise_v3.sh test \
+  --models t5_base --split test_id --variants iterative3
+bash scripts/run_repair_iterative_after_multitask_pathwise_v3.sh test \
+  --models t5_base --split test_ood --variants iterative3
+```
+
+single3可以正式测量成本；也可以在同方法iterative3完成后用`import-single3`精确复用其真实第一轮。后者不新增GPU推理，但不能把single3自身计算成本计为零。已发表的single3是正式运行结果。主流程不需要先跑首步禁向或另一候选排序实验。
+
+结果包括每分区metrics、verification、by_error、candidate_verification、pool_diagnostics、rounds、costs七类CSV，以及完整逐例和配对增损。停止规则、固定选择器、空后缀、工作／最终路径分离及全部结果见[有限轮修复文档](improvement_repair_iterative_after_multitask_pathwise_v3.md)。
+
+## 9. 数据蓝图、记录与资源
+
+`data/v3/shared/`提供固定G3000／V1000训练记录、三套G60及C140评价记录。CPU构造器从冻结G、训练输入及`data/construction/context.json`的环境预留ID重建C140，并逐字节核对结果；预留ID不含额外模型输入—输出记录。详细配额与隔离规则见[阶段三](phase3_v3.md)。
 
 原始模型固定ID、revision、大小及哈希见manifests/models.json与flan_models.json。微调权重没有公开下载地址，需按配方训练。上游语义审阅是可选准备步骤：将固定commit的llms-as-path-planners代码放到third_party/ppnl_upstream后运行inspect_upstream.py、check_phase2.py。完整执行器语义见[阶段二](phase2.md)。
 
-## 8. 续跑与预算
+## 10. 续跑与预算
 
 相同命令按当前源码、数据、权重身份续跑；不借用其他方法或已发表结果作为缓存。身份不符时建立新的独立运行，不删除锁来伪装同一次实验。pilot计入训练上限，正式模型固定第三遍末；项目累计20 GPU-hours，不因命名或新目录而把同一研究的真实消耗归零。
 
 新运行完成后，方法入口的review重放其完整运行身份；下面的公开证据检查无需权重，两者适用范围不同。不同设备耗时不作为公平速度比较。
 
-## 9. 公开结果与无权重复核
+## 11. 公开结果与无权重复核
 
 
 ### 内容
@@ -113,11 +157,14 @@ print(case['sample_id'], case['outcomes'])
 
 ```bash
 python scripts/review_published_results.py
+# 校验发布文件、隐私和链接
+python scripts/audit_release.py
 # 仅复核一个方法
-python scripts/review_published_results.py --methods improvement_repair_candidaterank_after_relationset_v3
+python scripts/review_published_results.py --methods improvement_repair_iterative_after_multitask_pathwise_v3
+python scripts/review_published_results.py --methods improvement_verify_multitask_pathwise_v3
 ```
 
-脚本默认检查当前协议的公开结果，核验压缩证据哈希、记录数，以及全部原始与最终路径的执行轨迹、成功和可行评分；对独立验证记录重算真值及分类／首错指标；不加载权重、不调用GPU，不等同于重新产生神经预测或重新验证历史训练身份。复核器不覆盖已发表数据。
+脚本默认检查当前协议的公开结果，核验压缩证据哈希、记录数，以及全部原始与最终路径的执行轨迹、成功和可行评分；对独立验证记录重算真值及分类／首错指标。pathwise按C140／G60重算四组指标；有限轮修复还逐例重放候选请求、工作路径、停止和最终选择，核验候选路径、每轮反馈及72组路线汇总；不加载权重、不调用GPU，不等同于重新产生神经预测或重新验证历史训练身份。公开化仅删除设备身份、空闲显存等运行环境字段，科学指标及路径／概率数值保留。复核器不覆盖已发表数据。
 
 ### 运行来源与公开化
 

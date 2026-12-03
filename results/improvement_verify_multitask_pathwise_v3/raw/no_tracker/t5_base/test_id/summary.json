@@ -1,0 +1,11 @@
+{
+  "fingerprint": "122a1e4668c76b115e65d76c2b9147ee6355f917d2acd8fddd9c4e9c7fb57078",
+  "network": "no_tracker",
+  "count": 200,
+  "seconds_this_session": 3.4586229029810056,
+  "actual_verify_calls_this_session": 200,
+  "peak_allocated_bytes": 670290944,
+  "generate_calls": 0,
+  "repair_calls": 0,
+  "GPU_cost_source": "shared_project_ledger_includes_resumed_sessions"
+}

@@ -1,0 +1,20 @@
+version: gridpath.verify_multitask_pathwise.v3.2
+method: improvement_verify_multitask_pathwise_v3
+baseline: v3
+primary_model: t5_base
+training_records: {generate: 3000, verify: 1000, repair: 0}
+max_epochs: 3
+seed: 42
+variants: [original_local, balanced_local]
+architecture: unchanged_learned_tracker_and_T5_residual
+prompt: unchanged_format_only_and_static_input_copies
+decision_weight: 1.0
+hard_clean_weight: 0.25
+auxiliary_coordinate_weight: 0.5
+auxiliary_spatial_weight: 0.5
+calibration_records: 200
+local_calibration: original_four_independent_balanced_biases
+development_diagnostic_folds: 5
+evaluation_panels: [C140, G60]
+repair_evaluation: false
+

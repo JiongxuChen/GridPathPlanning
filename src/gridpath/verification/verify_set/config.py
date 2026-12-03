@@ -24,7 +24,7 @@ def config_for(method, model, role='verify'):
                     training_records=1000, epochs=3, seed=42, calibration='none', training_overlay='none')
     if recipe != expected:
         raise ValueError('固定原始V1000、三遍、关系文本、集合注意力与原始argmax')
-    base = original.config_for('v2', model, 'verify')
+    base = original.config_for('v3', model, 'verify')
     return {**base, **recipe, 'method': METHOD, 'structured': True,
             'stage': 'Part 2', 'verifier': 'relation_set_step_tagger', 'generator_source': 'baseline_v3',
             'representation_level': 'relation', 'level_number': 5,
@@ -34,11 +34,11 @@ def config_for(method, model, role='verify'):
 
 
 def source_files():
-    return sorted(set(baseline.source_files('v3') + original.source_files('v2') +
+    return sorted(set(baseline.source_files('v3') + original.source_files('v3') +
                       list(Path(__file__).parent.glob('*.py')) +
                       [ROOT/'src/gridpath/planning/model.py', ROOT/'src/gridpath/planning/verification.py',
-                       ROOT/'src/gridpath/verify_levels_v2/representation.py',
-                       ROOT/'src/gridpath/verify_levels_v2/__init__.py', RECIPE,
+                       ROOT/'src/gridpath/verify_levels/representation.py',
+                       ROOT/'src/gridpath/verify_levels/__init__.py', RECIPE,
                        ROOT/'scripts/internal/verify_5level_v3.py', ROOT/'scripts/run_verify_5level_v3.sh']))
 
 

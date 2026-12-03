@@ -17,7 +17,7 @@
 | 项目 | 固定设置 |
 | --- | --- |
 | 训练记录 | 原G3000＋V1000＝4000；本实验新增训练记录0、梯度更新0 |
-| G与修复模型 | baseline v3绑定的同模型第三遍末G；当前复用v2 G |
+| G与修复模型 | baseline v3绑定的同模型第三遍末G |
 | 模型验证器 | `improvement_verify_multitask_v3`主线：multitask＋tracker＋calibrated |
 | 冻结验证后端 | `improvement_verify_multitask_calibrated_v3`，沿用已完成校准及原预测 |
 | 开发／单错／双错 | 每套G60＋C140；C140为60有效＋80无效，每错误类型20条 |

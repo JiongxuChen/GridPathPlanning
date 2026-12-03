@@ -1,4 +1,4 @@
-"""作用域适配v3评分与台账；不改写baseline和v2方法的源码。"""
+"""作用域适配v3评分与台账；不改写基线源码。"""
 from contextlib import contextmanager
 from dataclasses import asdict
 import time
@@ -36,9 +36,9 @@ def enrich_report(base_report,model,cfg,data,split,cases,fixed,binding,ledger):
     from ..planning.verification import metrics
     item=method_for(cfg['method'])
     report=base_report(model,cfg,data,split,cases,fixed,binding,ledger)
-    report['weight_lineage']={'source_training_method':item.source,'source_protocol':'v2',
+    report['weight_lineage']={'source_training_method':item.source,'source_protocol':'v3',
                               'evaluation_baseline':'v3','V_training_fingerprint':binding.get('V'),
-                              'training_policy':'inherit_v2_fixed_final','new_training_records':0}
+                              'training_policy':'fixed_final_v3','new_training_records':0}
     by_id={c['sample_id']:c for c in cases}
     panels={'fixed_C140':(data[split+'_verify'],fixed)}
     for panel,key in [('generated_G60','generate'),('controlled_C_invalid80','repair_seeds')]:
@@ -62,7 +62,7 @@ def enrich_report(base_report,model,cfg,data,split,cases,fixed,binding,ledger):
                 'max_tokens':max(lengths,default=None),'mean_tokens':sum(lengths)/len(lengths) if lengths else None,
                 'interface_failure_count':sum(c['self_verification']['prediction']['failure'] is not None for c in selected)}
     else:
-        from ..verify_multitask.targets import coordinate_metrics
+        from ..coordinate_verifier.targets import coordinate_metrics
         report['multitask_model']={'representation':'raw_grid_numbered_actions','auxiliary_weight':cfg['auxiliary_weight'],
             'coordinate_source_in_prediction':'neural_heads','computed_state_in_input':False,
             'executor_used_in_model_prediction':False,'new_training_records':0,'decoder':'local_greedy'}
@@ -122,8 +122,8 @@ def run(method,model,split='dev'):
             from ..planning.verification import Verifier
             vn=StepVerifier.from_pretrained(vpath,local_files_only=True).to('cuda').eval()
         else:
-            from ..verify_multitask.model import MultitaskVerifier
-            from ..verify_multitask.verification import Verifier
+            from ..coordinate_verifier.model import MultitaskVerifier
+            from ..coordinate_verifier.verification import Verifier
             vn=MultitaskVerifier.from_pretrained(vpath,local_files_only=True).to('cuda').eval()
         v=Verifier(vn,vt,vcfg,resource,directory/'verify_cache')
         g=Predictor(gn,gt,cfg,resource,directory/'generate_cache')

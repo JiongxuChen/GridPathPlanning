@@ -2,35 +2,10 @@
   "status": "passed",
   "gpu_model_calls": 0,
   "reviewed_model_split_groups": 12,
-  "sources": {
-    "results/v3/summary_dev.json": "72a5c4b8b5c3f16e1200a803021fd064b7448df3f64c5e4f074ed843c038f4ce",
-    "results/v3/summary_test_id.json": "e9e5af575aa814960da24883d1eae6303a2e3dfddd839304f5a0196f602d8c7b",
-    "results/v3/summary_test_ood.json": "286f82a1e021529700efb499e4ee21982756883c831d975f3040b83b28a1d31e",
-    "manifests/dataset_v3.json": "556b3e61aa78a3f00faced9e7e89b1aee82111673d27b59d75e5703cefcd4036",
-    "configs/v3/weight_sources.json": "48cab6b0b2d61304e4f228de5d9d2f46122e71d35f9f7cc18b9f9f9d3ae48745",
-    "configs/v3/primary_model.json": "e0b63b10d1b18ddf36b56eb1ea1623db75bb0fbb517d169b32296d2ac53bedd8",
-    "results/v2/summary_dev.json": "d6766a5cf21517b233696c7b6e9268236a5e2e724dc0fc5afa6596796af5728f",
-    "results/v2/summary_test_id.json": "a56e09db59a4a822776873e694466dc5e9252938941be7997891ad03d20ad747",
-    "results/v2/summary_test_ood.json": "6e5dcd62f56ac7b42752b53f04d340ecf9eeee648d91966be15db226c2fe3f79"
-  },
   "audit_counts": {
     "unique_verification_predictions": 2400,
     "shared_C_invalid_verification_matches": 960,
     "path_scores_replayed": 8400
-  },
-  "G_panels_exactly_equal_to_v2": {
-    "dev/t5_base": true,
-    "dev/t5_small": true,
-    "dev/flan_t5_base": true,
-    "dev/flan_t5_small": true,
-    "test_id/t5_base": true,
-    "test_id/t5_small": true,
-    "test_id/flan_t5_base": true,
-    "test_id/flan_t5_small": true,
-    "test_ood/t5_base": true,
-    "test_ood/t5_small": true,
-    "test_ood/flan_t5_base": true,
-    "test_ood/flan_t5_small": true
   },
   "data_statistics": {
     "dev": {
@@ -10229,5 +10204,14 @@
       "gpu_calls": 0,
       "independent_samples_per_model": 200
     }
-  }
+  },
+  "historical_source_fingerprints": {
+    "results/v3/summary_dev.json": "72a5c4b8b5c3f16e1200a803021fd064b7448df3f64c5e4f074ed843c038f4ce",
+    "results/v3/summary_test_id.json": "e9e5af575aa814960da24883d1eae6303a2e3dfddd839304f5a0196f602d8c7b",
+    "results/v3/summary_test_ood.json": "286f82a1e021529700efb499e4ee21982756883c831d975f3040b83b28a1d31e",
+    "manifests/dataset_v3.json": "556b3e61aa78a3f00faced9e7e89b1aee82111673d27b59d75e5703cefcd4036",
+    "configs/v3/weight_sources.json": "48cab6b0b2d61304e4f228de5d9d2f46122e71d35f9f7cc18b9f9f9d3ae48745",
+    "configs/v3/primary_model.json": "e0b63b10d1b18ddf36b56eb1ea1623db75bb0fbb517d169b32296d2ac53bedd8"
+  },
+  "provenance_note": "来源指纹记录原评价身份；公开构造清单已单独重建，不以历史来源哈希核验新源码。当前逐例和指标核验见release_checks.json。"
 }

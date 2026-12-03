@@ -10,7 +10,9 @@
   },
   "models": [
     "google-t5/t5-small",
-    "google-t5/t5-base"
+    "google-t5/t5-base",
+    "google/flan-t5-small",
+    "google/flan-t5-base"
   ],
   "hf_endpoint": "https://hf-mirror.com",
   "upstream_mirror": "https://ghfast.top/https://github.com/MohamedAghzal/llms-as-path-planners.git",

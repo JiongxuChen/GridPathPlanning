@@ -1,6 +1,6 @@
 """朴素序列到序列验证；不使用逐步结构化改进或执行器预测。"""
 from ..experiments.verifiers import PlainVerifier
-from ..v2.prompts import render_verification
+from ..task_prompts import render_verification
 
 
 def prompt(method,grid,candidate):

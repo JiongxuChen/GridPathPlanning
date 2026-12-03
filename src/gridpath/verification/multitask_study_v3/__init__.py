@@ -6,7 +6,7 @@ from ..training_config import read_json
 
 METHOD = 'improvement_verify_multitask_v3'
 ROOT = next(p for p in Path(__file__).resolve().parents if (p/'pyproject.toml').is_file())
-STUDY = ROOT/'results/improvements'/METHOD
+STUDY = ROOT/'results'/METHOD
 RECIPE = ROOT/f'configs/{METHOD}.yaml'
 
 

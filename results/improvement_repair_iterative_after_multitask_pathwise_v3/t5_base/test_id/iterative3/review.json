@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "method": "improvement_repair_iterative_after_multitask_pathwise_v3",
+  "model": "t5_base",
+  "split": "test_id",
+  "variant": "iterative3",
+  "gpu_calls": 0,
+  "checked_cases": 140,
+  "checked_routes": 560,
+  "independent_samples": 200
+}

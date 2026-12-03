@@ -4,7 +4,7 @@ from itertools import product
 
 import pytest
 
-from gridpath.repair_first_action.constraints import ACTIONS, ActionGrammar
+from gridpath.repair_first_action_v3.constraints import ACTIONS, ActionGrammar
 
 
 class FakeTokenizer:

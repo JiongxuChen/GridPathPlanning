@@ -8,8 +8,8 @@ entry=importlib.util.module_from_spec(spec);spec.loader.exec_module(entry)
 def test_training_is_single_shared_training_then_frozen_source():
     commands=entry.commands('train',['t5_base','flan_t5_base'])
     assert len(commands)==2
-    assert commands[0]==['bash','scripts/internal/run_phase4_v2.sh','train','t5_base','flan_t5_base']
-    assert commands[1]==['bash','scripts/internal/run_phase4_v3.sh','weights','--source','v2','--models','t5_base','flan_t5_base']
+    assert commands[0]==['bash','scripts/internal/run_phase4_v3.sh','weights','--source','fresh','--models','t5_base','flan_t5_base']
+    assert commands[1]==['bash','scripts/internal/run_phase4_v3.sh','train','--models','t5_base','flan_t5_base']
     assert not any('evaluate' in c or 'test' in c for c in commands)
 
 def test_evaluation_and_tests_only_use_current_protocol():

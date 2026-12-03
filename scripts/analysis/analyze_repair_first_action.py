@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 sys.path.insert(0,str(next(p for p in Path(__file__).resolve().parents if (p/'pyproject.toml').is_file())/'src'))
-from gridpath.repair_first_action.experiment import inputs, review, RESULTS
+from gridpath.repair_first_action_v3.experiment import inputs, review, RESULTS
 from gridpath.training_config import read_json,write_json
 
 DELTAS={'up':(-1,0),'down':(1,0),'left':(0,-1),'right':(0,1)}
@@ -24,7 +24,7 @@ def independent_walk(row,text):
 
 
 def main():
-    value=dict(method='improvement_repair_first_action',model='t5_base',gpu_calls=0,
+    value=dict(method='improvement_repair_first_action_v3',model='t5_base',gpu_calls=0,
         analysis_type='saved_predictions_only',splits={})
     total=0
     for split in ('dev','test_id','test_ood'):

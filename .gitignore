@@ -16,3 +16,8 @@ __pycache__/
 results/**/cache/
 results/**/generate_cache/
 results/**/verify_cache/
+
+# Python构建与安装产物
+*.egg-info/
+build/
+dist/

@@ -9,7 +9,7 @@ import json
 import time
 import yaml
 from . import METHOD, SOURCE, VARIANTS, FEEDBACK, STRATEGIES, K, selector_for
-from ..repair_first_action.policy import repair_prefix
+from ..repair_first_action_v3.policy import repair_prefix
 from .selection import choose
 from ..baseline_v3.data import ROOT, MANIFEST, SPLITS, load
 from ..verify_set.config import evaluation_binding as source_binding
@@ -40,11 +40,11 @@ def recipe():
 
 def sources():
     files = sorted(Path(__file__).parent.glob('*.py')) + [RECIPE,
-        ROOT/'scripts/internal/repair_candidaterank_after_relationset.py', ROOT/'scripts/internal/run_repair_candidaterank_after_relationset.sh']
-    files += sorted((ROOT/'src/gridpath/repair_candidaterank_after_multitask').glob('*.py'))
+        ROOT/'scripts/internal/repair_candidaterank_after_relationset_v3.py', ROOT/'scripts/run_repair_candidaterank_after_relationset_v3.sh']
+    files += sorted((ROOT/'src/gridpath/repair_candidaterank_after_multitask_v3').glob('*.py'))
     from ..verify_set.config import source_files
     files += source_files()
-    from ..repair_first_action.experiment import sources as prefix_sources
+    from ..repair_first_action_v3.experiment import sources as prefix_sources
     files += [ROOT/p for p in prefix_sources()]
     return {str(p.relative_to(ROOT)): sha256(p) for p in files}
 
@@ -239,7 +239,7 @@ def report_for(model, split, cfg, binding, G, R, cases, original_summary):
         selected = [c for r,c in zip(G,generated_cases) if c['initial_scoring']['execution']['error_reason']=='obstacle_collision'
             and (name!='endpoint_at_goal_collisions' or _endpoint_goal(r,c))]
         metrics['repairs'] = {s+'_'+v:sum(c['outcomes'][s+'_'+v]['success'] for c in selected) for s in FEEDBACK for v in variants}
-    return dict(version='gridpath.repair_candidaterank_after_relationset.v2',method=METHOD,model=model,split=split,
+    return dict(version='gridpath.repair_candidaterank_after_relationset_v3.v2',method=METHOD,model=model,split=split,
         fingerprint=binding['fingerprint'],panels=panels,panel_sizes=dict(generation=60,fixed_verification=140,controlled_repair_candidates=80),
         fixed_verification=original_summary['fixed_verification'],
         verification_all_candidates=original_summary['verification_all_candidates'],
@@ -407,7 +407,7 @@ def main():
             if args.command=='prepare':
                 _,binding,gpath,G,R,originals,_=inputs(model,split)
                 from transformers import AutoTokenizer
-                from ..repair_first_action.constraints import ActionGrammar
+                from ..repair_first_action_v3.constraints import ActionGrammar
                 tokenizer=AutoTokenizer.from_pretrained(gpath,local_files_only=True)
                 for banned in (None,'up','down','left','right'):
                     ActionGrammar(tokenizer,72,banned)

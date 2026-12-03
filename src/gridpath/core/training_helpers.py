@@ -1,4 +1,4 @@
-"""阶段四v1的通用训练与原子快照工具。"""
+"""通用训练与原子快照工具。"""
 import os
 import random
 import shutil

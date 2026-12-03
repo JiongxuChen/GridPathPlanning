@@ -1,4 +1,4 @@
-"""阶段四v1：执行器验证、单次提示修复与前缀续写，以及细粒度指标。"""
+"""通用路径评价：执行器验证、单次提示修复与前缀续写，以及细粒度指标。"""
 from collections import Counter
 from dataclasses import asdict
 import time
@@ -61,7 +61,7 @@ def repair_once(grid,original,method,predict):
         prompt=render_repair(grid,original.text,diagnosis.verification_label)
         output=predict(prompt)
         return output,{**detail,"status":"prompt_repair","model_calls":1,"prompt":prompt,"output":asdict(output)}
-    if method!="prefix":raise ValueError("v1仅允许prompt/prefix")
+    if method!="prefix":raise ValueError("仅允许prompt/prefix")
     # 首错前动作已由执行器实际成功执行；不搜索可行后缀。
     prefix=diagnosis.actions[:diagnosis.executed_steps]
     subgrid=Grid(grid.rows,grid.cols,grid.obstacles,diagnosis.final_position,grid.goal)

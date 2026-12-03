@@ -13,4 +13,4 @@
 | improvement_repair_candidaterank_after_multitask_v3.yaml | multitask后grammar／hard三候选 |
 | improvement_repair_candidaterank_after_relationset_v3.yaml | relation_set后相同三候选协议 |
 
-没有版本后缀的少量文件是共用训练配方或相对兼容链接，不是额外研究方向。不要仅为改文件名而复制权重、修改内部方法ID或改变三遍预算。开发选模锁与校准参数由独立运行生成，不作为公开配置复制。
+没有版本后缀的少量文件是共用训练配方，不是额外研究方向。配置中的格式版本号与实验版本分别解释。开发选模锁与校准参数由独立运行生成，不作为公开配置复制。

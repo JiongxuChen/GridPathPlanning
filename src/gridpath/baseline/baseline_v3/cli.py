@@ -9,7 +9,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode',choices=('prepare','weights','pilot','train','evaluate','test','summarize','select','review'))
     parser.add_argument('--models',nargs='+',choices=('all',*model_keys()),default=['all'])
-    parser.add_argument('--source',choices=('v2','fresh'),default='v2',help='仅weights使用；默认复用相同训练的v2 G/V')
+    parser.add_argument('--source',choices=('fresh',),default='fresh',help='仅weights使用；当前v3独立初始化')
     parser.add_argument('--split',choices=SPLITS)
     args=parser.parse_args()
     if len(set(args.models))!=len(args.models) or ('all' in args.models and len(args.models)>1):parser.error('模型不可重复，all不能混用')

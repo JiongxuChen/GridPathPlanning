@@ -3,7 +3,7 @@
 import pytest
 
 from gridpath.inference import Prediction
-from gridpath.repair_first_action.policy import repair_prefix
+from gridpath.repair_first_action_v3.policy import repair_prefix
 from gridpath.types import Grid
 
 

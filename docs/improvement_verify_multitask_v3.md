@@ -4,7 +4,7 @@
 
 `improvement_verify_multitask_v3`以**多任务监督＋可学习状态递推（tracker）＋开发集分数校准（calibrated）**为完整主线，改善碰撞／越界诊断和自然生成G60的首错联合诊断。基于baseline v3，生成与修复复用同一冻结G，只改变模型验证器；默认T5-base，预留其他三个基线模型接口。
 
-本页统一方法、消融、完整运行顺序及结果。现有baseline v1／v2／v3、结构化状态提示和基于v2的多任务探索均保留。多任务、递推、校准的三份v3说明合并于本页；冻结网络后端仍保留原始ID和路径，便于核验权重、源码、数据与预测来源。
+本页统一方法、消融、完整运行顺序及结果。网络、递推与校准共享冻结数据，使用独立的源网络目录和统一研究索引。报告中的原始训练／预测指纹保留作来源证据。
 
 ### 1.1 从基线问题到主线设计
 
@@ -28,7 +28,7 @@
 | 开发／单错测试／双错测试 | 每套G60＋C140＝200独立样本 |
 | C140 | 60 valid＋80 invalid；每类无效20；硬负例30（碰撞／越界／非法词各10） |
 | 修复 | 无效80条共享四路线；G派生验证／修复不增加独立样本 |
-| G来源 | baseline v3同模型冻结G；当前使用v2末遍G，不额外更新 |
+| G来源 | baseline v3同模型固定第三遍末G，不额外更新 |
 | 每个V训练配置 | 原始预训练编码器独立初始化，V1000最多三遍；batch4、750更新／3000次记录暴露 |
 | pilot与随机性 | tracker的10更新pilot计入750；seed42、严格确定性、BF16 |
 | tracker优化 | AdamW：编码器1e-4、普通头1e-3、位移参数1e-2；warmup12、clip1、weight decay0.01 |
@@ -106,19 +106,19 @@ L空间 = (L障碍匹配 + L逐边界越界) / 2
 | `src/gridpath/verification/multitask_study/` | 保持源码指纹的配置注册、训练调度、校准及评价后端 |
 | `configs/improvement_verify_multitask_v3.yaml` | 研究级固定方案、默认及可选消融 |
 | `scripts/run_multitask_improvement_v3.sh` | 日常唯一运行入口 |
-| `results/improvements/improvement_verify_multitask_v3/index.json` | 对外名称、冻结后端及权重目录映射 |
+| `results/improvement_verify_multitask_v3/index.json` | 对外名称、冻结后端及权重目录映射 |
 | 同目录`variants/<选项>/` | 指向原始逐例、指标、缓存的相对导航链接，不复制大型数据 |
 | 同目录`summary_<分区>.json` | 所选消融的完整标准报告及原报告SHA256；未运行配置明确pending |
 | 同目录`metrics_*.csv`、`verification_*.csv`、`coordinates_*.csv` | 统一方法名的路径／验证／坐标对照 |
 | 同目录`preparation.json`、`software_checks.json` | CPU准备及软件证据 |
 | `configs/<新消融后端>/<模型>/calibration.json` | 各自开发偏置与不可变来源身份 |
-| `logs/improvements/improvement_verify_multitask_v3/` | 统一入口日志 |
+| `logs/improvement_verify_multitask_v3/` | 统一入口日志 |
 | `tests/test_multitask_study.py` | 架构分离、开发隔离、校准身份和820任务位完整协议检查 |
 | `tests/test_multitask_study_v3.py` | v3命名／路径切换不改变原始训练配置及偏置身份 |
 
-原始网络位于`verify_multitask_v2`、`verify_multitask_tracker`及`verify_multitask_calibrated`；`verify_v3`负责继承源权重的C140评价。这些是共享或冻结后端，不再作为三个v3研究方向分别维护文档。旧脚本／配方文件和必要的相对别名保留供源码指纹核验；不直接改其ID或覆盖原JSON。
+源网络实现位于`coordinate_verifier`、`verify_multitask_tracker`及`verify_multitask_calibrated`；`verify_v3`负责C140与G60评价。无tracker源网络保存在`results/improvement_verify_multitask_no_tracker_v3/`，tracker源网络保存在`results/improvement_verify_multitask_tracker_v3/`；它们是同一研究的消融证据。
 
-尤其是根目录`results/improvement_verify_multitask`、`checkpoints/improvement_verify_multitask`及同名配置别名，仍指向已有v2实验，不能改指新主线，否则会破坏v2权重身份。**本研究日常查阅从`results/improvements/improvement_verify_multitask_v3/`进入。** 新索引是轻量研究视图，原JSON的method和fingerprint仍如实保留在报告内。
+**本研究从`results/improvement_verify_multitask_v3/`进入。** 统一索引保存主线与消融映射；各源目录保存逐例证据，不建立无版本结果别名。原JSON的method和fingerprint如实保留，不因目录整理而改写。
 
 根目录`results/improvement_verify_multitask_v3/`是无tracker、无校准的冻结坐标模型后端，也不是完整主线汇总。主线入口、对外方法名和统一CSV／JSON均使用本页的v3名称；`configs/improvement_verify_multitask.yaml`及旧启动脚本只为已有训练／校准哈希保留，日常请用本页带`_v3`的入口。改名没有重写偏置、模型权重或原始逐例。
 
@@ -164,7 +164,7 @@ bash scripts/run_multitask_improvement_v3.sh compare --variants main no_tracker 
 
 ### 4.3 新机器从零复现与选择模型
 
-先按[阶段一](phase1.md)、[阶段二](phase2.md)、[基线v2](archive/v2/phase4_v2.md)准备环境、原始模型并完成所选模型的G／V，再按[阶段三v3](phase3_v3.md)与[阶段四v3](phase4_v3.md)完成baseline v3。此统一流程的独立坐标后端保留v2训练身份，baseline v3采用`weights --source v2`复用同一G／V，不重复训练。随后在同一独立复现目录执行：
+先按[阶段一](phase1.md)、[阶段二](phase2.md)准备环境与原始模型，并按[阶段三v3](phase3_v3.md)和[阶段四v3](phase4_v3.md)完成所选模型的基线。随后在同一独立复现目录执行：
 
 ```bash
 conda env config vars set --name gridpath CUBLAS_WORKSPACE_CONFIG=:4096:8
@@ -198,9 +198,9 @@ T5-base默认2×2四配置的开发、单错、双错共12组评价全部完成�
 
 默认四配置12组`review`均通过，每组200独立样本、820预留任务位，接口失败0。与baseline配对检查确认：G候选、执行器反馈及其两路修复逐例相同。no_calibration的600次验证与全部四路修复逐例复现冻结tracker源网络，不能将新初始化或不同G输出解释成校准收益。
 
-统一CPU审计重算2400个验证预测、8400个初始／修复路径评分；新no_tracker的600组原始分数、坐标概率及提示逐例复现未校准源网络。仅重放原有200条开发记录，拟合偏置与冻结文件完全一致；71份既有绑定、120个源码路径完整性核验通过。证据见`results/improvements/improvement_verify_multitask_v3/analysis.json`，入口为`python scripts/analysis/analyze_multitask_study_v3.py`，不运行神经网络。主线的状态／空间头未改变证据同时保留于原始后端分析。
+统一CPU审计重算2400个验证预测、8400个初始／修复路径评分；新no_tracker的600组原始分数、坐标概率及提示逐例复现未校准源网络。仅重放原有200条开发记录，拟合偏置与冻结文件完全一致；71份既有绑定、120个源码路径完整性核验通过。证据见`results/improvement_verify_multitask_v3/analysis.json`，入口为`python scripts/analysis/analyze_multitask_study_v3.py`，不运行神经网络。主线的状态／空间头未改变证据同时保留于原始后端分析。
 
-校准后端实现时的474项回归与26项定向检查已通过；本次统一流程全量496项回归通过，随后补充BF16偏置精度检查，最终50项定向回归通过（24项统一流程＋26项校准后端）。检查覆盖无tracker架构分离、禁用执行器、开发限定拟合、不可变身份、三分区820任务位及v2别名保留。软件证据见统一结果目录`software_checks.json`；这些合成检查不代替正式性能。
+校准后端实现时的474项回归与26项定向检查已通过；本次统一流程全量496项回归通过，随后补充BF16偏置精度检查，最终50项定向回归通过（24项统一流程＋26项校准后端）。检查覆盖无tracker架构分离、禁用执行器、开发限定拟合、不可变身份和三分区820任务位。当前公开代码检查见`results/release_checks.json`；这些软件检查不代替正式性能。
 
 ### 5.2 实际偏置与收益来源
 
@@ -423,7 +423,7 @@ CPU准备核对4000训练记录、各分区200独立样本、820任务位及66�
 ## 8. 验收与下一阶段
 
 - [x] 以improvement_verify_multitask_v3统一主线、目录索引、运行入口和完整说明。
-- [x] 保留全部基线、状态提示、基于v2探索及原始权重／结果身份。
+- [x] 固定基线、状态提示与多任务方法分别保存，预测来源可核验。
 - [x] 默认四配置完整开发、单错和双错共12组评价、CPU重放及同候选配对通过。
 - [x] 实现no_tracker四偏置消融和可选no_coordinate，同一C140／G60／无效80协议及四路线。
 - [x] 软件检查与统一CPU审计完成；2400验证、8400路径评分、600原始分数核验通过。

@@ -14,7 +14,7 @@ from gridpath.planning.protocol import actions_of,aggregate
 from gridpath.metrics import aggregate_verification_metrics,parse_verification_label
 from gridpath.data_schema import grid_from_record
 from gridpath.inference import Prediction,score_path
-from gridpath.verify_multitask.targets import coordinate_metrics,coordinate_targets
+from gridpath.coordinate_verifier.targets import coordinate_metrics,coordinate_targets
 from gridpath.verify_v3.reporting import verify_pair
 from gridpath.verify_multitask_tracker import METHOD,ABLATION,config
 from gridpath.verify_multitask_tracker.preparation import source_integrity

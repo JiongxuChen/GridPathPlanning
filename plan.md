@@ -12,13 +12,13 @@
 
 phase1固定原始模型revision、依赖和下载哈希；phase2实现严格执行器、BFS与指标。baseline v3比较四模型的生成、朴素语言模型验证及反馈修复，固定第三遍末G/V。
 
-## 4. 两条并列的验证研究
+## 4. 验证研究
 
-五等级验证在相同C140协议比较格式、状态、关系、规则事实及关系集合注意力融合。多任务验证整合模型内部tracker与开发校准，提供tracker×校准2×2消融。两条路线并行研究，均以baseline v3为直接对照；不将任何一条作为另一条的附属消融。所有细节、正反向结果及程序辅助边界见对应方法文档。
+五等级验证在相同C140协议比较格式、状态、关系、规则事实及关系集合注意力融合。多任务验证整合模型内部tracker与开发校准，提供tracker×校准2×2消融。另外，pathwise将决定位置与路径内最危险合法位置纳入诊断损失，独立训练tracker／无tracker两份网络，提供tracker×校准2×2及五折开发留出诊断。三条路线各自成项，均以相同v3数据为基础，不将其中一条作为另一条的附属消融。所有细节、正反向结果及程序辅助边界见对应方法文档。
 
 ## 5. 修复研究
 
-先用首错反馈进行单候选首步禁向对照，再固定beam3候选池和神经排序。分别在multitask和relation_set后运行grammar／hard；G60固定model_keep、invalid80固定model，均无参数搜索或按测试选策略。生成和修复模型冻结。
+先用首错反馈进行单候选首步禁向对照，再固定beam3候选池和神经排序。分别在multitask和relation_set后运行grammar／hard；G60固定model_keep、invalid80固定model，均无参数搜索或按测试选策略。生成和修复模型冻结。进一步在[pathwise验证后](docs/improvement_repair_iterative_after_multitask_pathwise_v3.md)比较单轮三候选、单轮六候选、两轮各三候选；G固定model_keep、无效80固定model，每轮重新诊断，完整报告两反馈×两策略、覆盖与漏选、逐轮新增／丢失及成本。
 
 ## 6. 分析原则
 

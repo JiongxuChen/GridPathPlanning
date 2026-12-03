@@ -2,7 +2,7 @@
 import torch
 import torch.nn.functional as F
 from ..planning.model import path_loss
-from ..verify_multitask.objective import coordinate_loss
+from ..coordinate_verifier.objective import coordinate_loss
 from ..inference import autocast_context
 from .features import collate
 

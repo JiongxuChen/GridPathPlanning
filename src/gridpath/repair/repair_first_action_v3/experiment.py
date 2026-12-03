@@ -36,7 +36,7 @@ def recipe():
 
 def sources():
     files = sorted(Path(__file__).parent.glob('*.py')) + [RECIPE,
-        ROOT/'scripts/internal/repair_first_action.py', ROOT/'scripts/internal/run_repair_first_action.sh']
+        ROOT/'scripts/internal/repair_first_action_v3.py', ROOT/'scripts/run_repair_first_action_v3.sh']
     return {str(p.relative_to(ROOT)): sha256(p) for p in files}
 
 
@@ -176,7 +176,7 @@ def report_for(model, split, cfg, binding, G, R, cases, original_summary):
         selected = [c for r,c in zip(G,generated_cases) if c['initial_scoring']['execution']['error_reason']=='obstacle_collision'
             and (name!='endpoint_at_goal_collisions' or _endpoint_goal(r,c))]
         metrics['repairs'] = {s+'_'+v:sum(c['outcomes'][s+'_'+v]['success'] for c in selected) for s in FEEDBACK for v in VARIANTS}
-    return dict(version='gridpath.repair_first_action.v1',method=METHOD,model=model,split=split,
+    return dict(version='gridpath.repair_first_action_v3.v1',method=METHOD,model=model,split=split,
         fingerprint=binding['fingerprint'],panels=panels,panel_sizes=dict(generation=60,fixed_verification=140,controlled_repair_candidates=80),
         fixed_verification=original_summary['fixed_verification'],
         verification_all_candidates=original_summary['verification_all_candidates'],

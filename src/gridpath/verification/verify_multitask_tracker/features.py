@@ -3,7 +3,7 @@ import torch
 from ..planning.protocol import ACTION_MARKER, END_MARKER, actions_of
 from ..planning.model import collate as text_collate
 from ..verify_levels.representation import render
-from ..verify_multitask.targets import coordinate_targets
+from ..coordinate_verifier.targets import coordinate_targets
 
 ACTIONS = ('up', 'down', 'left', 'right', '<unknown>')
 
