@@ -1,180 +1,129 @@
-# v3主线复现指南
+# 复现与公开证据使用
 
-## 1. 目标与环境
+## 1. 环境与安装
 
-本指南覆盖四模型baseline v3，以及T5-base的五等级验证、多任务验证、路径级多任务验证及反馈修复研究。通用入口只展示当前主线；各方法的网络、损失、输入边界和详细结果见专属文档。Python3.10、PyTorch2.5.1、Transformers4.40.1，安装步骤见[README](../README.md)。正式训练需要满足精度和显存要求的CUDA设备，型号不限。
+推荐Python3.10，固定依赖为PyTorch2.5.1、Transformers4.40.1及requirements文件。正式训练需支持BF16且显存充足的CUDA设备；设备型号不限。以下在克隆后的仓库根目录执行：
 
-## 2. 建立独立运行目录
+```bash
+conda create -n gridpath python=3.10 pip -y
+conda activate gridpath
+# 根据CUDA兼容性选择构建，以下以CUDA12.1为例。
+python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
+python -m pip install -r requirements.txt safetensors==0.8.0
+python -m pip install --no-deps --no-build-isolation -e .
+```
 
-在公开仓库根目录运行：
+脚本默认使用PATH中的conda和gridpath环境。可通过GRIDPATH_CONDA、GRIDPATH_ENV指定自己的路径及环境名；仓库不假设作者的主机、用户名或GPU型号。
+
+## 2. 不用权重查阅与核验
+
+```bash
+python -m pytest -q
+python scripts/review_published_results.py
+python scripts/audit_release.py
+```
+
+软件测试使用CPU小型随机网络；结果核验只重放保存的神经预测，检查执行轨迹、原候选验证指标、修复候选与轮次决策，不加载预训练／微调权重，不启动神经推理。它不能证明已经重新训练出同样的权重。
+
+results中的CSV／JSON保存全部指标及分母。逐例目录压缩为同级cases.jsonl.gz、verification_cases.jsonl.gz，单行即一条完整JSON记录；保留动作、模型预测、概率、反馈、候选及真实执行评分。manifests/result_archives.json给出压缩文件的记录数和SHA256。
+
+例如读取测试集的一条基线记录：
+
+```bash
+python - <<'PYCASE'
+import gzip,json
+with gzip.open('results/baseline/t5_base/test_id/cases.jsonl.gz','rt') as stream:
+    case=json.loads(next(stream))
+print(json.dumps(case,ensure_ascii=False,indent=2))
+PYCASE
+```
+
+[案例册](case_studies.md)给出具体sample_id、地图及修复前后逐步轨迹；链接指向相应压缩文件，可按sample_id查找。python scripts/analyze_cases.py支持压缩证据和普通运行目录。全流程对照见[pipeline_results.md](pipeline_results.md)，python scripts/summarize_pipeline.py可从保存的CSV重新汇总。
+
+## 3. 创建干净的独立运行
+
+已发表结果不是新训练的缓存。先创建仓库外新目录：
 
 ```bash
 python scripts/create_run.py --output ../GridPathPlanning-run
 cd ../GridPathPlanning-run
-bash scripts/run_baseline_v3.sh resources
+python -m pip install --no-deps --no-build-isolation -e .
 ```
 
-工具不复制已发表结果、权重、运行锁、校准参数或历史成本。resources只按固定revision下载并校验四个原始模型，不训练。模型键为t5_base、t5_small、flan_t5_base、flan_t5_small；命令均可用`--models t5_base flan_t5_base`指定子集。当前Part 2默认T5-base。
+该命令只复制源码、固定配方、文档和输入，不复制已发表结果、权重、校准锁、模型选择结果或已用会话成本。新运行使用自己的源码／数据／权重绑定；不要将发表的fingerprint或结果JSON改成新训练缓存。
 
-## 3. baseline v3：训练与完整评价
+## 4. 资源准备和数据
+
+在独立目录中逐个下载固定模型。工具默认使用清单中的镜像，固定revision、文件大小与SHA256，不随main更新：
 
 ```bash
-bash scripts/run_baseline_v3.sh prepare
-bash scripts/run_baseline_v3.sh train
-bash scripts/run_baseline_v3.sh evaluate
-bash scripts/run_baseline_v3.sh test
+for model in t5_base t5_small flan_t5_base flan_t5_small; do
+  python scripts/resources/fetch_pinned_models.py --model "$model"
+done
+python scripts/prepare_data.py
 ```
 
-prepare构造并审计数据、检查本地模型资源，不运行神经前向。train通过固定共享训练后端完成G3000、V1000，每个子集最多三遍，再冻结供v3使用的权重来源；不会重复训练两套生成器。evaluate使用G60＋C140开发评价并自动选模与CPU复核，test对单错／双错两个固定面板评价并复核。
+原始预训练模型下载到models；微调权重没有公开下载地址，下一步从预训练检查点训练。单目标6×6、G3000＋V1000及各G60＋C140的构造、事件和分母见[数据说明](phase3.md)。CPU数据构造不加载模型。
 
-检查点只写入当前`checkpoints/v3/`，无需任何历史版本目录。v3的所有主表和改进比较始终使用相同G60＋C140协议。训练细节、750／2250更新上限、固定第三遍末权重及结果见[阶段四v3](phase4_v3.md)。
-
-## 4. 验证路线A：状态提示（5level）
-
-验证路线各自只依赖baseline及同方法的共享实现，不依赖其他验证方法完成。按研究目标运行；修复须先完成所选验证来源。
-
-完成baseline后依次运行：
+如需复核上游一致性，单独获取固定源码，不运行其顶层批处理：
 
 ```bash
-bash scripts/run_verify_5level_v3.sh prepare
-bash scripts/run_verify_5level_v3.sh train
-bash scripts/run_verify_5level_v3.sh evaluate
-bash scripts/run_verify_5level_v3.sh test
+git clone https://ghfast.top/https://github.com/MohamedAghzal/llms-as-path-planners.git third_party/ppnl_upstream
+git -C third_party/ppnl_upstream checkout 5fd0376fc50ae9860bc986085165ebac5675fd44
+python scripts/resources/inspect_upstream.py
+python scripts/resources/check_phase2.py
 ```
 
-默认T5-base、format／state／relation／rule_facts／relation_set五配置。可用`--levels relation_set`只运行集合融合；可用`--models`选择其他已完成自身基线的模型。每配置的V1000各最多三遍，已有完整权重只读复用，G不重训。分类、定位、类型、联合诊断及四种反馈修复全部评价；架构与信息边界见[五等级方法](improvement_verify_5level_v3.md)。
-
-## 5. 多任务验证路线及消融
+## 5. 四模型基线
 
 ```bash
-bash scripts/run_multitask_improvement_v3.sh prepare
-bash scripts/run_multitask_improvement_v3.sh train
-bash scripts/run_multitask_improvement_v3.sh source-dev
-bash scripts/run_multitask_improvement_v3.sh calibrate
-bash scripts/run_multitask_improvement_v3.sh evaluate
-bash scripts/run_multitask_improvement_v3.sh test
+bash scripts/run_baseline.sh prepare --models all
+bash scripts/run_baseline.sh train --models all
+bash scripts/run_baseline.sh evaluate --models all
+bash scripts/run_baseline.sh test --models all
 ```
 
-默认main、no_tracker、no_calibration、no_tracker_no_calibration，形成tracker×校准2×2消融。`--variants main`可只复现主线。source-dev保存冻结网络开发预测；calibrate只依据开发记录拟合各自全局偏置，不使用测试标签。不同消融共享源网络时按源方法去重，不追加三遍。可选no_coordinate仍以方法文档中的实际完成状态为准。
+--models t5_base或--models t5_base flan_t5_base可只运行指定模型。G3000、V1000各最多三遍，seed42、末遍latest；pilot计入训练预算。主要模型按开发结果选择，不使用测试成绩。配置与详细指标见[阶段四](phase4.md)。
 
-## 6. 首步禁向与候选排序修复
+## 6. 验证及修复改进
 
-先完成baseline及对应验证方法的开发、两测试评价，再运行：
+默认T5-base，先完成基线，再依次运行：
 
 ```bash
-bash scripts/run_repair_first_action_v3.sh prepare
-bash scripts/run_repair_first_action_v3.sh evaluate
-bash scripts/run_repair_first_action_v3.sh test
-bash scripts/run_repair_candidaterank_after_multitask_v3.sh prepare
-bash scripts/run_repair_candidaterank_after_multitask_v3.sh evaluate
-bash scripts/run_repair_candidaterank_after_multitask_v3.sh test
-bash scripts/run_repair_candidaterank_after_relationset_v3.sh prepare
-bash scripts/run_repair_candidaterank_after_relationset_v3.sh evaluate
-bash scripts/run_repair_candidaterank_after_relationset_v3.sh test
+bash scripts/run_improvement_verify_multitask_pathwise.sh prepare --models t5_base
+bash scripts/run_improvement_verify_multitask_pathwise.sh train --models t5_base
+bash scripts/run_improvement_verify_multitask_pathwise.sh source-dev --models t5_base
+bash scripts/run_improvement_verify_multitask_pathwise.sh calibrate --models t5_base
+bash scripts/run_improvement_verify_multitask_pathwise.sh evaluate --models t5_base
+bash scripts/run_improvement_verify_multitask_pathwise.sh test --models t5_base
+bash scripts/run_improvement_repair_iterative_after_multitask_pathwise.sh prepare --models t5_base
+bash scripts/run_improvement_repair_iterative_after_multitask_pathwise.sh evaluate --models t5_base
+bash scripts/run_improvement_repair_iterative_after_multitask_pathwise.sh test --models t5_base
+python scripts/summarize_pipeline.py
 ```
 
-均不重训G/V。multitask后的候选排序读取首步禁向实验的冻结参照；relation_set路线只需要自身源评价，不依赖multitask已完成。两路线都固定beam3生成grammar／hard候选，G60使用model_keep、invalid80使用model，不按开发或测试搜索策略。
+验证默认完整tracker×calibration的2×2；修复默认单轮三候选、单轮六候选、两轮各三候选，两反馈×两策略。--variants可选固定配置子集，--models保留其他模型接口；正式CUDA命令支持--device cuda:0 --min-free-gib 4。生成／修复不新增训练。详细架构、损失、校准及候选选择见[验证](improvement_verify_multitask_pathwise.md)、[修复](improvement_repair_iterative_after_multitask_pathwise.md)。
 
-## 7. 路径级多任务验证：pathwise
+## 7. 结果与身份边界
 
-完成baseline v3的开发和两套测试输出后，在同一独立运行目录依次执行：
+运行完成后，baseline及两个改进脚本的review --split dev／test_id／test_ood可核对本次运行的完整权重与绑定；它们需要本次训练产物，与第2节无需权重的公开结果评分核验不同。普通运行会产生cases目录、恢复锁、权重与运行日志；公开版本压缩逐例，排除了这些本地恢复文件。
+
+公开结果保留科学数值和历史fingerprint，但不包含本地源码迁移兼容清单，不能恢复原始训练身份。新运行从当前公开源码产生新身份。results/training_summary.json提供训练步数、暴露、pilot和累计会话时长摘要；成本含缓存和调度差异，不作硬件无关速度承诺。manifests/public_repository.json记录公开文件清单与SHA256。
+
+## 8. 评价范围
+
+仅使用当前冻结输入协议；每套200独立记录中无效80共享验证和修复，G派生任务不增加独立样本。单／双错的G60和有效C共用，不能累计为两个独立生成实验。测试已经查看，属于固定测试集评价；开发拟合、开发留出与测试成绩分开。结论限定稀疏短路径6×6和当前样本规模。
+
+
+## 9. 7×7额外尺寸迁移测试
+
+先完成前述6×6基线和改进验证的训练、开发校准，再在同一独立运行目录执行：
 
 ```bash
-bash scripts/run_pathwise_improvement_v3.sh prepare
-bash scripts/run_pathwise_improvement_v3.sh train
-bash scripts/run_pathwise_improvement_v3.sh source-dev
-bash scripts/run_pathwise_improvement_v3.sh calibrate
-bash scripts/run_pathwise_improvement_v3.sh evaluate
-bash scripts/run_pathwise_improvement_v3.sh test
+bash scripts/run_test_7x7.sh prepare
+bash scripts/run_test_7x7.sh all --device cuda:0 --min-free-gib 4
+bash scripts/run_test_7x7.sh summarize
+bash scripts/run_test_7x7.sh review
 ```
 
-默认T5-base与main、no_tracker、no_calibration、no_tracker_no_calibration四组。两份验证网络分别从固定预训练编码器初始化，V1000各三遍，校准开／关共享神经权重；不会训练四份网络。G保持冻结，不要求先运行multitask或5level。开发分数用于四个全局偏置及五折留出诊断；最终测试只用完整开发集冻结的偏置。
-
-`--models t5_base flan_t5_base`选择具备自身baseline输出的模型；`--variants main no_calibration`选择预先固定配置子集。训练、source-dev和test支持`--device cuda:0 --min-free-gib 4`。模型／配置集合应在evaluate和test之间保持一致。所有四组完成后，结果位于`results/improvement_verify_multitask_pathwise_v3/`；tracker未校准源分数存于同方法后端目录，属于实现依赖。
-
-完整损失、静态数值输入、神经空间头、校准方式、12组正式结果及局限见[pathwise方法文档](improvement_verify_multitask_pathwise_v3.md)。
-
-## 8. pathwise验证后的有限轮候选修复
-
-只需baseline v3 G及pathwise main的开发、单错、双错完整结果；不重训生成器或验证器：
-
-```bash
-bash scripts/run_repair_iterative_after_multitask_pathwise_v3.sh prepare
-bash scripts/run_repair_iterative_after_multitask_pathwise_v3.sh evaluate
-bash scripts/run_repair_iterative_after_multitask_pathwise_v3.sh test
-```
-
-默认单轮三候选single3、单轮六候选single6、两轮各三候选iterative3，三配置均运行self／executor×grammar／hard。可通过`--models`、`--variants`、`--device`和`--min-free-gib`拆分任务，例如：
-
-```bash
-bash scripts/run_repair_iterative_after_multitask_pathwise_v3.sh evaluate \
-  --models t5_base --variants single3 single6 iterative3 --device cuda:0
-bash scripts/run_repair_iterative_after_multitask_pathwise_v3.sh test \
-  --models t5_base --split test_id --variants iterative3
-bash scripts/run_repair_iterative_after_multitask_pathwise_v3.sh test \
-  --models t5_base --split test_ood --variants iterative3
-```
-
-single3可以正式测量成本；也可以在同方法iterative3完成后用`import-single3`精确复用其真实第一轮。后者不新增GPU推理，但不能把single3自身计算成本计为零。已发表的single3是正式运行结果。主流程不需要先跑首步禁向或另一候选排序实验。
-
-结果包括每分区metrics、verification、by_error、candidate_verification、pool_diagnostics、rounds、costs七类CSV，以及完整逐例和配对增损。停止规则、固定选择器、空后缀、工作／最终路径分离及全部结果见[有限轮修复文档](improvement_repair_iterative_after_multitask_pathwise_v3.md)。
-
-## 9. 数据蓝图、记录与资源
-
-`data/v3/shared/`提供固定G3000／V1000训练记录、三套G60及C140评价记录。CPU构造器从冻结G、训练输入及`data/construction/context.json`的环境预留ID重建C140，并逐字节核对结果；预留ID不含额外模型输入—输出记录。详细配额与隔离规则见[阶段三](phase3_v3.md)。
-
-原始模型固定ID、revision、大小及哈希见manifests/models.json与flan_models.json。微调权重没有公开下载地址，需按配方训练。上游语义审阅是可选准备步骤：将固定commit的llms-as-path-planners代码放到third_party/ppnl_upstream后运行inspect_upstream.py、check_phase2.py。完整执行器语义见[阶段二](phase2.md)。
-
-## 10. 续跑与预算
-
-相同命令按当前源码、数据、权重身份续跑；不借用其他方法或已发表结果作为缓存。身份不符时建立新的独立运行，不删除锁来伪装同一次实验。pilot计入训练上限，正式模型固定第三遍末；项目累计20 GPU-hours，不因命名或新目录而把同一研究的真实消耗归零。
-
-新运行完成后，方法入口的review重放其完整运行身份；下面的公开证据检查无需权重，两者适用范围不同。不同设备耗时不作为公平速度比较。
-
-## 11. 公开结果与无权重复核
-
-
-### 内容
-
-results保留每方法、模型、分区的完整summary.json和方法根目录CSV／JSON，以及逐例预测、模型反馈、概率和候选池的压缩证据。排除推理缓存、训练权重、优化器、终端日志和执行任务缓存。
-
-### 指标文件
-
-metrics记录路径成功／可行／最优与修复；verification记录原候选验证；by_error记录原错误分组；candidate_verification记录新候选V；pool_diagnostics记录候选数量、重复、成功覆盖及漏选。各方法具体列定义见对应文档，缺失文件表示该方法没有该种导出，不填造指标。
-
-### 逐例压缩格式
-
-原cases和verification_cases目录分别转为同级cases.jsonl.gz、verification_cases.jsonl.gz。每行是一条完整原始JSON记录，数值及sample_id保留。manifests/result_archives.json记录条数与压缩文件SHA256。标准gzip工具或Python gzip均可读取。
-
-```python
-import gzip, json
-with gzip.open('results/improvement_repair_candidaterank_after_relationset_v3/t5_base/test_id/cases.jsonl.gz', 'rt') as f:
-    case = json.loads(next(f))
-print(case['sample_id'], case['outcomes'])
-```
-
-### 无权重复核
-
-```bash
-python scripts/review_published_results.py
-# 校验发布文件、隐私和链接
-python scripts/audit_release.py
-# 仅复核一个方法
-python scripts/review_published_results.py --methods improvement_repair_iterative_after_multitask_pathwise_v3
-python scripts/review_published_results.py --methods improvement_verify_multitask_pathwise_v3
-```
-
-脚本默认检查当前协议的公开结果，核验压缩证据哈希、记录数，以及全部原始与最终路径的执行轨迹、成功和可行评分；对独立验证记录重算真值及分类／首错指标。pathwise按C140／G60重算四组指标；有限轮修复还逐例重放候选请求、工作路径、停止和最终选择，核验候选路径、每轮反馈及72组路线汇总；不加载权重、不调用GPU，不等同于重新产生神经预测或重新验证历史训练身份。公开化仅删除设备身份、空闲显存等运行环境字段，科学指标及路径／概率数值保留。复核器不覆盖已发表数据。
-
-### 运行来源与公开化
-
-原始报告的fingerprint用于历史来源追踪，公开化移除了已弃用的独立验证调度分支，并将路径与配置通用化；公开源码有自己的哈希。公开副本不包含原训练恢复状态，因此不运行需要原权重的历史binding检查来声称已复现训练。manifests/public_repository.json披露公开化范围与发布文件清单。
-
-### 权重与预算
-
-原始模型固定revision与哈希位于模型清单，可通过镜像下载。微调权重没有公开下载地址，必须按复现步骤生成。results/training_summary.json只记录轻量更新／暴露及累计成本摘要，不包含设备身份或作者环境。
-
-### 独立复现
-
-使用create_run.py复制通用代码、配方和输入蓝图，新运行的results与checkpoints从空状态开始。公开结果用于对照，不当作缓存或权重。完整顺序见[复现指南](reproduce.md)。
-
+不训练7×7模型、不重新拟合偏置。默认四模型基线、T5-base验证2×2和三种修复预算，共22组；选择模型、分区与显存参数见[test_7x7](test_7x7.md)。已发表的压缩证据使用`python scripts/review_published_results.py --methods test_7x7`核验，不需要权重。逐例辅助坐标已按每位置一次修正，主要指标未改动。7×7是额外评价，结论限定为冻结权重与静态尺寸接口适配下的部分迁移能力。

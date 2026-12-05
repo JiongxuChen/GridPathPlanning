@@ -1,0 +1,15 @@
+actual_model_calls,cache_hits,geometry,model,peak_allocated_bytes,scope,seconds_this_session,split,stage,variant
+240,362,not_applicable,flan_t5_base,2540011008,当前会话；含跨单错/双错可复用缓存，全成本另见项目账本,22.18268381501548,test_double,baseline,baseline
+552,22,not_applicable,flan_t5_base,2539092480,当前会话；含跨单错/双错可复用缓存，全成本另见项目账本,36.768734615063295,test_single,baseline,baseline
+237,372,not_applicable,flan_t5_small,775073792,当前会话；含跨单错/双错可复用缓存，全成本另见项目账本,13.55943309806753,test_double,baseline,baseline
+555,25,not_applicable,flan_t5_small,775034880,当前会话；含跨单错/双错可复用缓存，全成本另见项目账本,23.222289975965396,test_single,baseline,baseline
+239,311,not_applicable,t5_base,2367574528,当前会话；含跨单错/双错可复用缓存，全成本另见项目账本,17.454489071969874,test_double,baseline,baseline
+492,25,not_applicable,t5_base,2367015424,当前会话；含跨单错/双错可复用缓存，全成本另见项目账本,25.26263437489979,test_single,baseline,baseline
+241,358,not_applicable,t5_small,644264960,当前会话；含跨单错/双错可复用缓存，全成本另见项目账本,10.38948495592922,test_double,baseline,baseline
+540,19,not_applicable,t5_small,644264960,当前会话；含跨单错/双错可复用缓存，全成本另见项目账本,16.24060415290296,test_single,baseline,baseline
+105,2689,size_aware,t5_base,1922368000,当前会话；含跨单错/双错可复用缓存，全成本另见项目账本,5.506875646999106,test_double,repair,iterative3
+202,1508,size_aware,t5_base,1923290112,当前会话；含跨单错/双错可复用缓存，全成本另见项目账本,7.215921674971469,test_double,repair,single3
+207,2775,size_aware,t5_base,1969042944,当前会话；含跨单错/双错可复用缓存，全成本另见项目账本,8.358464480028488,test_double,repair,single6
+263,2397,size_aware,t5_base,1922589184,当前会话；含跨单错/双错可复用缓存，全成本另见项目账本,8.717074307030998,test_single,repair,iterative3
+512,1148,size_aware,t5_base,1922294272,当前会话；含跨单错/双错可复用缓存，全成本另见项目账本,14.048777965013869,test_single,repair,single3
+510,2374,size_aware,t5_base,1969041408,当前会话；含跨单错/双错可复用缓存，全成本另见项目账本,15.343003693036735,test_single,repair,single6

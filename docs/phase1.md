@@ -21,7 +21,7 @@ manifests/models.json及flan_models.json记录文件大小与SHA256；configs/ba
 
 ## 4. 执行顺序
 
-按[复现指南](reproduce.md)创建独立目录和环境，然后运行`bash scripts/run_baseline_v3.sh resources`下载并核验四个原始模型。默认使用配置中的镜像地址，允许下载工具按文件续传；下载不会训练模型。
+按[复现指南](reproduce.md)创建独立目录和环境，然后运行复现指南中的四模型下载循环逐个下载并核验原始模型。默认使用配置中的镜像地址，允许下载工具按文件续传；下载不会训练模型。
 
 如需上游一致性审阅，可克隆固定代码到third_party/ppnl_upstream并核对commit，再运行scripts/resources/inspect_upstream.py。资源下载完成后，baseline的prepare检查文件哈希和分词长度；模型加载与CUDA实际兼容性由正式训练入口检查。
 
@@ -38,4 +38,4 @@ manifests/models.json及flan_models.json记录文件大小与SHA256；configs/ba
 [阶段二](phase2.md)定义严格执行器和BFS，再按阶段三构造数据、按阶段四训练与评价。软件测试、数据审计和正式模型性能分别记录。
 
 
-公开文件布局：逐例cases／verification_cases以同级JSONL.GZ保存，原权重、推理缓存、运行绑定及恢复锁不公开。本文出现的运行产出路径描述的是独立复现后的布局；查阅已发表证据请见[结果说明](reproduce.md)，从零顺序见[复现指南](reproduce.md)。
+公开逐例证据压缩为cases.jsonl.gz／verification_cases.jsonl.gz；独立复现后会产生普通cases目录。文件读取与两种复现方式见[复现指南](reproduce.md)。

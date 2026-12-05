@@ -18,5 +18,6 @@
   "upstream_mirror": "https://ghfast.top/https://github.com/MohamedAghzal/llms-as-path-planners.git",
   "upstream_commit": "5fd0376fc50ae9860bc986085165ebac5675fd44",
   "phase_document_pattern": "docs/phase{number}.md",
-  "conda_executable": "conda"
+  "conda_executable": "conda",
+  "gpu": "CUDA-compatible GPU"
 }

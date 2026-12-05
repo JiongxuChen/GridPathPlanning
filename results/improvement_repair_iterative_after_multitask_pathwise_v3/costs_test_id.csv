@@ -1,4 +1,0 @@
-actual_generate_calls,actual_verify_calls,cache_hits,device,generated_tokens,model,peak_allocated_bytes,scope,seconds,variant
-130,313,917,cuda:0,1817,t5_base,1919160320,当前会话，含共享GPU干扰及缓存；完整历史消耗见共享账本,20.01164423604496,single3
-130,622,1598,cuda:0,3682,t5_base,1955041280,当前会话，含共享GPU干扰及缓存；完整历史消耗见共享账本,27.54745432699565,single6
-153,368,1145,cuda:0,2109,t5_base,1919160320,当前会话，含共享GPU干扰及缓存；完整历史消耗见共享账本,23.553680229000747,iterative3

@@ -13,7 +13,7 @@ def create(output):
  for name in ['README.md','plan.md','.gitignore','pyproject.toml','requirements.txt','requirements-lock.txt']:
   shutil.copy2(ROOT/name,output/name)
  (output/'manifests').mkdir()
- for name in ['models.json','flan_models.json','upstream_probe.json']:
+ for name in ['models.json','flan_models.json','upstream_probe.json','runtime_paths.json']:
   shutil.copy2(ROOT/'manifests'/name,output/'manifests'/name)
  (output/'manifests/gpu_budget_total.json').write_text(json.dumps({'schema_version':'gridpath.gpu_budget.v1','entries':[]})+'\n')
  print('独立运行目录创建完成；未训练、下载或复制已发表结果。')

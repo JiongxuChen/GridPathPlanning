@@ -1,7 +1,0 @@
-{
-  "status": "passed",
-  "method": "improvement_verify_relation_v3",
-  "split": "dev",
-  "gpu_calls": 0,
-  "independent_samples_per_model": 200
-}

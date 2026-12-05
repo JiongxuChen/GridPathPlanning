@@ -1,0 +1,3344 @@
+{
+  "method": "improvement_verify_multitask_pathwise_v3",
+  "model": "t5_base",
+  "variant": "no_calibration",
+  "split": "dev",
+  "fingerprint": "5b0ba34d6e1023efd5df7faf145f142c7470519ce0c99df50ac9375711097887",
+  "count": 200,
+  "independent_records": 200,
+  "tracker": true,
+  "calibrated": false,
+  "panels": {
+    "C140": {
+      "count": 140,
+      "valid_count": 60,
+      "invalid_count": 80,
+      "correct_classification_count": 89,
+      "classification_accuracy": 0.6357142857142857,
+      "format_error_count": 0,
+      "format_error_rate": 0.0,
+      "macro_f1": 0.6169322388540157,
+      "first_error_localization_count": 28,
+      "first_error_localization_accuracy": 0.35,
+      "error_type_count": 28,
+      "error_type_accuracy": 0.35,
+      "joint_diagnosis_count": 28,
+      "joint_diagnosis_accuracy": 0.35,
+      "classes": {
+        "valid": {
+          "tp": 60,
+          "fp": 51,
+          "fn": 0,
+          "support": 60,
+          "f1": 0.7017543859649122
+        },
+        "invalid": {
+          "tp": 29,
+          "fp": 0,
+          "fn": 51,
+          "support": 80,
+          "f1": 0.5321100917431193
+        }
+      },
+      "by_reason": {
+        "obstacle_collision": {
+          "count": 20,
+          "first_error_localization_count": 0,
+          "error_type_count": 0,
+          "joint_diagnosis_count": 0,
+          "first_error_localization_accuracy": 0.0,
+          "error_type_accuracy": 0.0,
+          "joint_diagnosis_accuracy": 0.0
+        },
+        "out_of_bounds": {
+          "count": 20,
+          "first_error_localization_count": 0,
+          "error_type_count": 0,
+          "joint_diagnosis_count": 0,
+          "first_error_localization_accuracy": 0.0,
+          "error_type_accuracy": 0.0,
+          "joint_diagnosis_accuracy": 0.0
+        },
+        "invalid_action_token": {
+          "count": 20,
+          "first_error_localization_count": 20,
+          "error_type_count": 20,
+          "joint_diagnosis_count": 20,
+          "first_error_localization_accuracy": 1.0,
+          "error_type_accuracy": 1.0,
+          "joint_diagnosis_accuracy": 1.0
+        },
+        "goal_not_reached": {
+          "count": 20,
+          "first_error_localization_count": 8,
+          "error_type_count": 8,
+          "joint_diagnosis_count": 8,
+          "first_error_localization_accuracy": 0.4,
+          "error_type_accuracy": 0.4,
+          "joint_diagnosis_accuracy": 0.4
+        }
+      },
+      "predicted_error_steps": {
+        "1": 8,
+        "2": 8,
+        "3": 5,
+        "4": 2,
+        "5": 2,
+        "6": 2,
+        "8": 2
+      },
+      "predicted_error_types": {
+        "invalid_action_token": 20,
+        "goal_not_reached": 9
+      },
+      "tag_confusion": {
+        "continue->continue": 527,
+        "valid_end->valid_end": 60,
+        "out_of_bounds->continue": 20,
+        "obstacle_collision->continue": 20,
+        "goal_not_reached->valid_end": 12,
+        "invalid_action_token->invalid_action_token": 20,
+        "goal_not_reached->goal_not_reached": 8
+      },
+      "constant_step1_reference": {
+        "invalid_count": 80,
+        "unconditional_accuracy": 0.275,
+        "classification_conditioned_accuracy": 0.1125
+      },
+      "later_error_localization": {
+        "count": 58,
+        "correct_count": 20
+      },
+      "interface_failure_count": 0,
+      "by_candidate_length": {
+        "0-4": {
+          "count": 49,
+          "valid_count": 19,
+          "invalid_count": 30,
+          "correct_classification_count": 36,
+          "classification_accuracy": 0.7346938775510204,
+          "format_error_count": 0,
+          "format_error_rate": 0.0,
+          "macro_f1": 0.7342511472674176,
+          "first_error_localization_count": 17,
+          "first_error_localization_accuracy": 0.5666666666666667,
+          "error_type_count": 17,
+          "error_type_accuracy": 0.5666666666666667,
+          "joint_diagnosis_count": 17,
+          "joint_diagnosis_accuracy": 0.5666666666666667,
+          "classes": {
+            "valid": {
+              "tp": 19,
+              "fp": 13,
+              "fn": 0,
+              "support": 19,
+              "f1": 0.7450980392156863
+            },
+            "invalid": {
+              "tp": 17,
+              "fp": 0,
+              "fn": 13,
+              "support": 30,
+              "f1": 0.723404255319149
+            }
+          },
+          "by_reason": {
+            "obstacle_collision": {
+              "count": 4,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "out_of_bounds": {
+              "count": 7,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "invalid_action_token": {
+              "count": 10,
+              "first_error_localization_count": 10,
+              "error_type_count": 10,
+              "joint_diagnosis_count": 10,
+              "first_error_localization_accuracy": 1.0,
+              "error_type_accuracy": 1.0,
+              "joint_diagnosis_accuracy": 1.0
+            },
+            "goal_not_reached": {
+              "count": 9,
+              "first_error_localization_count": 7,
+              "error_type_count": 7,
+              "joint_diagnosis_count": 7,
+              "first_error_localization_accuracy": 0.7777777777777778,
+              "error_type_accuracy": 0.7777777777777778,
+              "joint_diagnosis_accuracy": 0.7777777777777778
+            }
+          }
+        },
+        "5-7": {
+          "count": 72,
+          "valid_count": 29,
+          "invalid_count": 43,
+          "correct_classification_count": 40,
+          "classification_accuracy": 0.5555555555555556,
+          "format_error_count": 0,
+          "format_error_rate": 0.0,
+          "macro_f1": 0.5259259259259259,
+          "first_error_localization_count": 10,
+          "first_error_localization_accuracy": 0.23255813953488372,
+          "error_type_count": 10,
+          "error_type_accuracy": 0.23255813953488372,
+          "joint_diagnosis_count": 10,
+          "joint_diagnosis_accuracy": 0.23255813953488372,
+          "classes": {
+            "valid": {
+              "tp": 29,
+              "fp": 32,
+              "fn": 0,
+              "support": 29,
+              "f1": 0.6444444444444445
+            },
+            "invalid": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 32,
+              "support": 43,
+              "f1": 0.4074074074074074
+            }
+          },
+          "by_reason": {
+            "obstacle_collision": {
+              "count": 13,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "out_of_bounds": {
+              "count": 11,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "invalid_action_token": {
+              "count": 9,
+              "first_error_localization_count": 9,
+              "error_type_count": 9,
+              "joint_diagnosis_count": 9,
+              "first_error_localization_accuracy": 1.0,
+              "error_type_accuracy": 1.0,
+              "joint_diagnosis_accuracy": 1.0
+            },
+            "goal_not_reached": {
+              "count": 10,
+              "first_error_localization_count": 1,
+              "error_type_count": 1,
+              "joint_diagnosis_count": 1,
+              "first_error_localization_accuracy": 0.1,
+              "error_type_accuracy": 0.1,
+              "joint_diagnosis_accuracy": 0.1
+            }
+          }
+        },
+        "8+": {
+          "count": 19,
+          "valid_count": 12,
+          "invalid_count": 7,
+          "correct_classification_count": 13,
+          "classification_accuracy": 0.6842105263157895,
+          "format_error_count": 0,
+          "format_error_rate": 0.0,
+          "macro_f1": 0.525,
+          "first_error_localization_count": 1,
+          "first_error_localization_accuracy": 0.14285714285714285,
+          "error_type_count": 1,
+          "error_type_accuracy": 0.14285714285714285,
+          "joint_diagnosis_count": 1,
+          "joint_diagnosis_accuracy": 0.14285714285714285,
+          "classes": {
+            "valid": {
+              "tp": 12,
+              "fp": 6,
+              "fn": 0,
+              "support": 12,
+              "f1": 0.8
+            },
+            "invalid": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 6,
+              "support": 7,
+              "f1": 0.25
+            }
+          },
+          "by_reason": {
+            "obstacle_collision": {
+              "count": 3,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "out_of_bounds": {
+              "count": 2,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "invalid_action_token": {
+              "count": 1,
+              "first_error_localization_count": 1,
+              "error_type_count": 1,
+              "joint_diagnosis_count": 1,
+              "first_error_localization_accuracy": 1.0,
+              "error_type_accuracy": 1.0,
+              "joint_diagnosis_accuracy": 1.0
+            },
+            "goal_not_reached": {
+              "count": 1,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            }
+          }
+        }
+      },
+      "valid_false_invalid_count": 0,
+      "valid_false_invalid_rate": 0.0,
+      "valid_false_invalid_by_reason": {},
+      "invalid_detected_count": 29,
+      "invalid_detection_recall": 0.3625,
+      "invalid_diagnosis_outcomes": {
+        "missed_invalid": 51,
+        "joint_correct": 28,
+        "late_error": 1
+      },
+      "hard_invalid": {
+        "count": 30,
+        "valid_count": 0,
+        "invalid_count": 30,
+        "correct_classification_count": 10,
+        "classification_accuracy": 0.3333333333333333,
+        "format_error_count": 0,
+        "format_error_rate": 0.0,
+        "macro_f1": 0.25,
+        "first_error_localization_count": 10,
+        "first_error_localization_accuracy": 0.3333333333333333,
+        "error_type_count": 10,
+        "error_type_accuracy": 0.3333333333333333,
+        "joint_diagnosis_count": 10,
+        "joint_diagnosis_accuracy": 0.3333333333333333,
+        "classes": {
+          "valid": {
+            "tp": 0,
+            "fp": 20,
+            "fn": 0,
+            "support": 0,
+            "f1": 0.0
+          },
+          "invalid": {
+            "tp": 10,
+            "fp": 0,
+            "fn": 20,
+            "support": 30,
+            "f1": 0.5
+          }
+        },
+        "by_reason": {
+          "obstacle_collision": {
+            "count": 10,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": 0.0,
+            "error_type_accuracy": 0.0,
+            "joint_diagnosis_accuracy": 0.0
+          },
+          "out_of_bounds": {
+            "count": 10,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": 0.0,
+            "error_type_accuracy": 0.0,
+            "joint_diagnosis_accuracy": 0.0
+          },
+          "invalid_action_token": {
+            "count": 10,
+            "first_error_localization_count": 10,
+            "error_type_count": 10,
+            "joint_diagnosis_count": 10,
+            "first_error_localization_accuracy": 1.0,
+            "error_type_accuracy": 1.0,
+            "joint_diagnosis_accuracy": 1.0
+          },
+          "goal_not_reached": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          }
+        },
+        "predicted_error_steps": {
+          "1": 3,
+          "2": 2,
+          "3": 2,
+          "5": 1,
+          "6": 2
+        },
+        "predicted_error_types": {
+          "invalid_action_token": 10
+        },
+        "tag_confusion": {
+          "continue->continue": 57,
+          "out_of_bounds->continue": 10,
+          "obstacle_collision->continue": 10,
+          "invalid_action_token->invalid_action_token": 10
+        },
+        "constant_step1_reference": {
+          "invalid_count": 30,
+          "unconditional_accuracy": 0.36666666666666664,
+          "classification_conditioned_accuracy": 0.1
+        },
+        "later_error_localization": {
+          "count": 19,
+          "correct_count": 7
+        },
+        "interface_failure_count": 0,
+        "by_candidate_length": {
+          "0-4": {
+            "count": 7,
+            "valid_count": 0,
+            "invalid_count": 7,
+            "correct_classification_count": 3,
+            "classification_accuracy": 0.42857142857142855,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.3,
+            "first_error_localization_count": 3,
+            "first_error_localization_accuracy": 0.42857142857142855,
+            "error_type_count": 3,
+            "error_type_accuracy": 0.42857142857142855,
+            "joint_diagnosis_count": 3,
+            "joint_diagnosis_accuracy": 0.42857142857142855,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 4,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 3,
+                "fp": 0,
+                "fn": 4,
+                "support": 7,
+                "f1": 0.6
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 4,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "invalid_action_token": {
+                "count": 3,
+                "first_error_localization_count": 3,
+                "error_type_count": 3,
+                "joint_diagnosis_count": 3,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "5-7": {
+            "count": 18,
+            "valid_count": 0,
+            "invalid_count": 18,
+            "correct_classification_count": 6,
+            "classification_accuracy": 0.3333333333333333,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.25,
+            "first_error_localization_count": 6,
+            "first_error_localization_accuracy": 0.3333333333333333,
+            "error_type_count": 6,
+            "error_type_accuracy": 0.3333333333333333,
+            "joint_diagnosis_count": 6,
+            "joint_diagnosis_accuracy": 0.3333333333333333,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 12,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 6,
+                "fp": 0,
+                "fn": 12,
+                "support": 18,
+                "f1": 0.5
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 8,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 4,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "invalid_action_token": {
+                "count": 6,
+                "first_error_localization_count": 6,
+                "error_type_count": 6,
+                "joint_diagnosis_count": 6,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "8+": {
+            "count": 5,
+            "valid_count": 0,
+            "invalid_count": 5,
+            "correct_classification_count": 1,
+            "classification_accuracy": 0.2,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.16666666666666666,
+            "first_error_localization_count": 1,
+            "first_error_localization_accuracy": 0.2,
+            "error_type_count": 1,
+            "error_type_accuracy": 0.2,
+            "joint_diagnosis_count": 1,
+            "joint_diagnosis_accuracy": 0.2,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 4,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 4,
+                "support": 5,
+                "f1": 0.3333333333333333
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 2,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 2,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "invalid_action_token": {
+                "count": 1,
+                "first_error_localization_count": 1,
+                "error_type_count": 1,
+                "joint_diagnosis_count": 1,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          }
+        }
+      },
+      "ordinary_invalid": {
+        "count": 50,
+        "valid_count": 0,
+        "invalid_count": 50,
+        "correct_classification_count": 19,
+        "classification_accuracy": 0.38,
+        "format_error_count": 0,
+        "format_error_rate": 0.0,
+        "macro_f1": 0.2753623188405797,
+        "first_error_localization_count": 18,
+        "first_error_localization_accuracy": 0.36,
+        "error_type_count": 18,
+        "error_type_accuracy": 0.36,
+        "joint_diagnosis_count": 18,
+        "joint_diagnosis_accuracy": 0.36,
+        "classes": {
+          "valid": {
+            "tp": 0,
+            "fp": 31,
+            "fn": 0,
+            "support": 0,
+            "f1": 0.0
+          },
+          "invalid": {
+            "tp": 19,
+            "fp": 0,
+            "fn": 31,
+            "support": 50,
+            "f1": 0.5507246376811594
+          }
+        },
+        "by_reason": {
+          "obstacle_collision": {
+            "count": 10,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": 0.0,
+            "error_type_accuracy": 0.0,
+            "joint_diagnosis_accuracy": 0.0
+          },
+          "out_of_bounds": {
+            "count": 10,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": 0.0,
+            "error_type_accuracy": 0.0,
+            "joint_diagnosis_accuracy": 0.0
+          },
+          "invalid_action_token": {
+            "count": 10,
+            "first_error_localization_count": 10,
+            "error_type_count": 10,
+            "joint_diagnosis_count": 10,
+            "first_error_localization_accuracy": 1.0,
+            "error_type_accuracy": 1.0,
+            "joint_diagnosis_accuracy": 1.0
+          },
+          "goal_not_reached": {
+            "count": 20,
+            "first_error_localization_count": 8,
+            "error_type_count": 8,
+            "joint_diagnosis_count": 8,
+            "first_error_localization_accuracy": 0.4,
+            "error_type_accuracy": 0.4,
+            "joint_diagnosis_accuracy": 0.4
+          }
+        },
+        "predicted_error_steps": {
+          "1": 5,
+          "2": 6,
+          "3": 3,
+          "4": 2,
+          "5": 1,
+          "8": 2
+        },
+        "predicted_error_types": {
+          "invalid_action_token": 10,
+          "goal_not_reached": 9
+        },
+        "tag_confusion": {
+          "continue->continue": 144,
+          "obstacle_collision->continue": 10,
+          "goal_not_reached->valid_end": 12,
+          "invalid_action_token->invalid_action_token": 10,
+          "out_of_bounds->continue": 10,
+          "goal_not_reached->goal_not_reached": 8
+        },
+        "constant_step1_reference": {
+          "invalid_count": 50,
+          "unconditional_accuracy": 0.22,
+          "classification_conditioned_accuracy": 0.12
+        },
+        "later_error_localization": {
+          "count": 39,
+          "correct_count": 13
+        },
+        "interface_failure_count": 0,
+        "by_candidate_length": {
+          "0-4": {
+            "count": 23,
+            "valid_count": 0,
+            "invalid_count": 23,
+            "correct_classification_count": 14,
+            "classification_accuracy": 0.6086956521739131,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.3783783783783784,
+            "first_error_localization_count": 14,
+            "first_error_localization_accuracy": 0.6086956521739131,
+            "error_type_count": 14,
+            "error_type_accuracy": 0.6086956521739131,
+            "joint_diagnosis_count": 14,
+            "joint_diagnosis_accuracy": 0.6086956521739131,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 9,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 14,
+                "fp": 0,
+                "fn": 9,
+                "support": 23,
+                "f1": 0.7567567567567568
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 4,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 3,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "invalid_action_token": {
+                "count": 7,
+                "first_error_localization_count": 7,
+                "error_type_count": 7,
+                "joint_diagnosis_count": 7,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 9,
+                "first_error_localization_count": 7,
+                "error_type_count": 7,
+                "joint_diagnosis_count": 7,
+                "first_error_localization_accuracy": 0.7777777777777778,
+                "error_type_accuracy": 0.7777777777777778,
+                "joint_diagnosis_accuracy": 0.7777777777777778
+              }
+            }
+          },
+          "5-7": {
+            "count": 25,
+            "valid_count": 0,
+            "invalid_count": 25,
+            "correct_classification_count": 5,
+            "classification_accuracy": 0.2,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.16666666666666666,
+            "first_error_localization_count": 4,
+            "first_error_localization_accuracy": 0.16,
+            "error_type_count": 4,
+            "error_type_accuracy": 0.16,
+            "joint_diagnosis_count": 4,
+            "joint_diagnosis_accuracy": 0.16,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 20,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 20,
+                "support": 25,
+                "f1": 0.3333333333333333
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 5,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 7,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "invalid_action_token": {
+                "count": 3,
+                "first_error_localization_count": 3,
+                "error_type_count": 3,
+                "joint_diagnosis_count": 3,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 10,
+                "first_error_localization_count": 1,
+                "error_type_count": 1,
+                "joint_diagnosis_count": 1,
+                "first_error_localization_accuracy": 0.1,
+                "error_type_accuracy": 0.1,
+                "joint_diagnosis_accuracy": 0.1
+              }
+            }
+          },
+          "8+": {
+            "count": 2,
+            "valid_count": 0,
+            "invalid_count": 2,
+            "correct_classification_count": 0,
+            "classification_accuracy": 0.0,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.0,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": 0.0,
+            "error_type_count": 0,
+            "error_type_accuracy": 0.0,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": 0.0,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 2,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 2,
+                "support": 2,
+                "f1": 0.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 1,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 1,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              }
+            }
+          }
+        }
+      },
+      "valid_shortest": {
+        "count": 36,
+        "valid_count": 36,
+        "invalid_count": 0,
+        "correct_classification_count": 36,
+        "classification_accuracy": 1.0,
+        "format_error_count": 0,
+        "format_error_rate": 0.0,
+        "macro_f1": 0.5,
+        "first_error_localization_count": 0,
+        "first_error_localization_accuracy": null,
+        "error_type_count": 0,
+        "error_type_accuracy": null,
+        "joint_diagnosis_count": 0,
+        "joint_diagnosis_accuracy": null,
+        "classes": {
+          "valid": {
+            "tp": 36,
+            "fp": 0,
+            "fn": 0,
+            "support": 36,
+            "f1": 1.0
+          },
+          "invalid": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "support": 0,
+            "f1": 0.0
+          }
+        },
+        "by_reason": {
+          "obstacle_collision": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          },
+          "out_of_bounds": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          },
+          "invalid_action_token": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          },
+          "goal_not_reached": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          }
+        },
+        "predicted_error_steps": {},
+        "predicted_error_types": {},
+        "tag_confusion": {
+          "continue->continue": 172,
+          "valid_end->valid_end": 36
+        },
+        "constant_step1_reference": {
+          "invalid_count": 0,
+          "unconditional_accuracy": null,
+          "classification_conditioned_accuracy": null
+        },
+        "later_error_localization": {
+          "count": 0,
+          "correct_count": 0
+        },
+        "interface_failure_count": 0,
+        "by_candidate_length": {
+          "0-4": {
+            "count": 16,
+            "valid_count": 16,
+            "invalid_count": 0,
+            "correct_classification_count": 16,
+            "classification_accuracy": 1.0,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.5,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_count": 0,
+            "error_type_accuracy": null,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": null,
+            "classes": {
+              "valid": {
+                "tp": 16,
+                "fp": 0,
+                "fn": 0,
+                "support": 16,
+                "f1": 1.0
+              },
+              "invalid": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "5-7": {
+            "count": 15,
+            "valid_count": 15,
+            "invalid_count": 0,
+            "correct_classification_count": 15,
+            "classification_accuracy": 1.0,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.5,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_count": 0,
+            "error_type_accuracy": null,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": null,
+            "classes": {
+              "valid": {
+                "tp": 15,
+                "fp": 0,
+                "fn": 0,
+                "support": 15,
+                "f1": 1.0
+              },
+              "invalid": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "8+": {
+            "count": 5,
+            "valid_count": 5,
+            "invalid_count": 0,
+            "correct_classification_count": 5,
+            "classification_accuracy": 1.0,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.5,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_count": 0,
+            "error_type_accuracy": null,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": null,
+            "classes": {
+              "valid": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 0,
+                "support": 5,
+                "f1": 1.0
+              },
+              "invalid": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          }
+        }
+      },
+      "valid_nonoptimal": {
+        "count": 24,
+        "valid_count": 24,
+        "invalid_count": 0,
+        "correct_classification_count": 24,
+        "classification_accuracy": 1.0,
+        "format_error_count": 0,
+        "format_error_rate": 0.0,
+        "macro_f1": 0.5,
+        "first_error_localization_count": 0,
+        "first_error_localization_accuracy": null,
+        "error_type_count": 0,
+        "error_type_accuracy": null,
+        "joint_diagnosis_count": 0,
+        "joint_diagnosis_accuracy": null,
+        "classes": {
+          "valid": {
+            "tp": 24,
+            "fp": 0,
+            "fn": 0,
+            "support": 24,
+            "f1": 1.0
+          },
+          "invalid": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "support": 0,
+            "f1": 0.0
+          }
+        },
+        "by_reason": {
+          "obstacle_collision": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          },
+          "out_of_bounds": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          },
+          "invalid_action_token": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          },
+          "goal_not_reached": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          }
+        },
+        "predicted_error_steps": {},
+        "predicted_error_types": {},
+        "tag_confusion": {
+          "continue->continue": 154,
+          "valid_end->valid_end": 24
+        },
+        "constant_step1_reference": {
+          "invalid_count": 0,
+          "unconditional_accuracy": null,
+          "classification_conditioned_accuracy": null
+        },
+        "later_error_localization": {
+          "count": 0,
+          "correct_count": 0
+        },
+        "interface_failure_count": 0,
+        "by_candidate_length": {
+          "0-4": {
+            "count": 3,
+            "valid_count": 3,
+            "invalid_count": 0,
+            "correct_classification_count": 3,
+            "classification_accuracy": 1.0,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.5,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_count": 0,
+            "error_type_accuracy": null,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": null,
+            "classes": {
+              "valid": {
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "support": 3,
+                "f1": 1.0
+              },
+              "invalid": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "5-7": {
+            "count": 14,
+            "valid_count": 14,
+            "invalid_count": 0,
+            "correct_classification_count": 14,
+            "classification_accuracy": 1.0,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.5,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_count": 0,
+            "error_type_accuracy": null,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": null,
+            "classes": {
+              "valid": {
+                "tp": 14,
+                "fp": 0,
+                "fn": 0,
+                "support": 14,
+                "f1": 1.0
+              },
+              "invalid": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "8+": {
+            "count": 7,
+            "valid_count": 7,
+            "invalid_count": 0,
+            "correct_classification_count": 7,
+            "classification_accuracy": 1.0,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.5,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_count": 0,
+            "error_type_accuracy": null,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": null,
+            "classes": {
+              "valid": {
+                "tp": 7,
+                "fp": 0,
+                "fn": 0,
+                "support": 7,
+                "f1": 1.0
+              },
+              "invalid": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "G60": {
+      "count": 60,
+      "valid_count": 42,
+      "invalid_count": 18,
+      "correct_classification_count": 43,
+      "classification_accuracy": 0.7166666666666667,
+      "format_error_count": 0,
+      "format_error_rate": 0.0,
+      "macro_f1": 0.46847316310578424,
+      "first_error_localization_count": 0,
+      "first_error_localization_accuracy": 0.0,
+      "error_type_count": 0,
+      "error_type_accuracy": 0.0,
+      "joint_diagnosis_count": 0,
+      "joint_diagnosis_accuracy": 0.0,
+      "classes": {
+        "valid": {
+          "tp": 42,
+          "fp": 17,
+          "fn": 0,
+          "support": 42,
+          "f1": 0.8316831683168316
+        },
+        "invalid": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 17,
+          "support": 18,
+          "f1": 0.10526315789473684
+        }
+      },
+      "by_reason": {
+        "obstacle_collision": {
+          "count": 17,
+          "first_error_localization_count": 0,
+          "error_type_count": 0,
+          "joint_diagnosis_count": 0,
+          "first_error_localization_accuracy": 0.0,
+          "error_type_accuracy": 0.0,
+          "joint_diagnosis_accuracy": 0.0
+        },
+        "out_of_bounds": {
+          "count": 0,
+          "first_error_localization_count": 0,
+          "error_type_count": 0,
+          "joint_diagnosis_count": 0,
+          "first_error_localization_accuracy": null,
+          "error_type_accuracy": null,
+          "joint_diagnosis_accuracy": null
+        },
+        "invalid_action_token": {
+          "count": 0,
+          "first_error_localization_count": 0,
+          "error_type_count": 0,
+          "joint_diagnosis_count": 0,
+          "first_error_localization_accuracy": null,
+          "error_type_accuracy": null,
+          "joint_diagnosis_accuracy": null
+        },
+        "goal_not_reached": {
+          "count": 1,
+          "first_error_localization_count": 0,
+          "error_type_count": 0,
+          "joint_diagnosis_count": 0,
+          "first_error_localization_accuracy": 0.0,
+          "error_type_accuracy": 0.0,
+          "joint_diagnosis_accuracy": 0.0
+        }
+      },
+      "predicted_error_steps": {
+        "9": 1
+      },
+      "predicted_error_types": {
+        "goal_not_reached": 1
+      },
+      "tag_confusion": {
+        "continue->continue": 165,
+        "valid_end->valid_end": 42,
+        "obstacle_collision->continue": 17,
+        "goal_not_reached->valid_end": 1
+      },
+      "constant_step1_reference": {
+        "invalid_count": 18,
+        "unconditional_accuracy": 0.2777777777777778,
+        "classification_conditioned_accuracy": 0.0
+      },
+      "later_error_localization": {
+        "count": 13,
+        "correct_count": 0
+      },
+      "interface_failure_count": 0,
+      "by_candidate_length": {
+        "0-4": {
+          "count": 45,
+          "valid_count": 35,
+          "invalid_count": 10,
+          "correct_classification_count": 35,
+          "classification_accuracy": 0.7777777777777778,
+          "format_error_count": 0,
+          "format_error_rate": 0.0,
+          "macro_f1": 0.4375,
+          "first_error_localization_count": 0,
+          "first_error_localization_accuracy": 0.0,
+          "error_type_count": 0,
+          "error_type_accuracy": 0.0,
+          "joint_diagnosis_count": 0,
+          "joint_diagnosis_accuracy": 0.0,
+          "classes": {
+            "valid": {
+              "tp": 35,
+              "fp": 10,
+              "fn": 0,
+              "support": 35,
+              "f1": 0.875
+            },
+            "invalid": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 10,
+              "support": 10,
+              "f1": 0.0
+            }
+          },
+          "by_reason": {
+            "obstacle_collision": {
+              "count": 9,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "out_of_bounds": {
+              "count": 0,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": null,
+              "error_type_accuracy": null,
+              "joint_diagnosis_accuracy": null
+            },
+            "invalid_action_token": {
+              "count": 0,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": null,
+              "error_type_accuracy": null,
+              "joint_diagnosis_accuracy": null
+            },
+            "goal_not_reached": {
+              "count": 1,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            }
+          }
+        },
+        "5-7": {
+          "count": 14,
+          "valid_count": 7,
+          "invalid_count": 7,
+          "correct_classification_count": 7,
+          "classification_accuracy": 0.5,
+          "format_error_count": 0,
+          "format_error_rate": 0.0,
+          "macro_f1": 0.3333333333333333,
+          "first_error_localization_count": 0,
+          "first_error_localization_accuracy": 0.0,
+          "error_type_count": 0,
+          "error_type_accuracy": 0.0,
+          "joint_diagnosis_count": 0,
+          "joint_diagnosis_accuracy": 0.0,
+          "classes": {
+            "valid": {
+              "tp": 7,
+              "fp": 7,
+              "fn": 0,
+              "support": 7,
+              "f1": 0.6666666666666666
+            },
+            "invalid": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 7,
+              "support": 7,
+              "f1": 0.0
+            }
+          },
+          "by_reason": {
+            "obstacle_collision": {
+              "count": 7,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "out_of_bounds": {
+              "count": 0,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": null,
+              "error_type_accuracy": null,
+              "joint_diagnosis_accuracy": null
+            },
+            "invalid_action_token": {
+              "count": 0,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": null,
+              "error_type_accuracy": null,
+              "joint_diagnosis_accuracy": null
+            },
+            "goal_not_reached": {
+              "count": 0,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": null,
+              "error_type_accuracy": null,
+              "joint_diagnosis_accuracy": null
+            }
+          }
+        },
+        "8+": {
+          "count": 1,
+          "valid_count": 0,
+          "invalid_count": 1,
+          "correct_classification_count": 1,
+          "classification_accuracy": 1.0,
+          "format_error_count": 0,
+          "format_error_rate": 0.0,
+          "macro_f1": 0.5,
+          "first_error_localization_count": 0,
+          "first_error_localization_accuracy": 0.0,
+          "error_type_count": 0,
+          "error_type_accuracy": 0.0,
+          "joint_diagnosis_count": 0,
+          "joint_diagnosis_accuracy": 0.0,
+          "classes": {
+            "valid": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "support": 0,
+              "f1": 0.0
+            },
+            "invalid": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "support": 1,
+              "f1": 1.0
+            }
+          },
+          "by_reason": {
+            "obstacle_collision": {
+              "count": 1,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "out_of_bounds": {
+              "count": 0,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": null,
+              "error_type_accuracy": null,
+              "joint_diagnosis_accuracy": null
+            },
+            "invalid_action_token": {
+              "count": 0,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": null,
+              "error_type_accuracy": null,
+              "joint_diagnosis_accuracy": null
+            },
+            "goal_not_reached": {
+              "count": 0,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": null,
+              "error_type_accuracy": null,
+              "joint_diagnosis_accuracy": null
+            }
+          }
+        }
+      },
+      "valid_false_invalid_count": 0,
+      "valid_false_invalid_rate": 0.0,
+      "valid_false_invalid_by_reason": {},
+      "invalid_detected_count": 1,
+      "invalid_detection_recall": 0.05555555555555555,
+      "invalid_diagnosis_outcomes": {
+        "missed_invalid": 17,
+        "late_error": 1
+      },
+      "hard_invalid": {
+        "count": 0,
+        "applicable": false,
+        "reason": "原G候选没有受控扰动硬度标签"
+      },
+      "ordinary_invalid": {
+        "count": 0,
+        "applicable": false,
+        "reason": "原G候选没有受控扰动硬度标签"
+      },
+      "valid_shortest": {
+        "count": 42,
+        "valid_count": 42,
+        "invalid_count": 0,
+        "correct_classification_count": 42,
+        "classification_accuracy": 1.0,
+        "format_error_count": 0,
+        "format_error_rate": 0.0,
+        "macro_f1": 0.5,
+        "first_error_localization_count": 0,
+        "first_error_localization_accuracy": null,
+        "error_type_count": 0,
+        "error_type_accuracy": null,
+        "joint_diagnosis_count": 0,
+        "joint_diagnosis_accuracy": null,
+        "classes": {
+          "valid": {
+            "tp": 42,
+            "fp": 0,
+            "fn": 0,
+            "support": 42,
+            "f1": 1.0
+          },
+          "invalid": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "support": 0,
+            "f1": 0.0
+          }
+        },
+        "by_reason": {
+          "obstacle_collision": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          },
+          "out_of_bounds": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          },
+          "invalid_action_token": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          },
+          "goal_not_reached": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          }
+        },
+        "predicted_error_steps": {},
+        "predicted_error_types": {},
+        "tag_confusion": {
+          "continue->continue": 143,
+          "valid_end->valid_end": 42
+        },
+        "constant_step1_reference": {
+          "invalid_count": 0,
+          "unconditional_accuracy": null,
+          "classification_conditioned_accuracy": null
+        },
+        "later_error_localization": {
+          "count": 0,
+          "correct_count": 0
+        },
+        "interface_failure_count": 0,
+        "by_candidate_length": {
+          "0-4": {
+            "count": 35,
+            "valid_count": 35,
+            "invalid_count": 0,
+            "correct_classification_count": 35,
+            "classification_accuracy": 1.0,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.5,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_count": 0,
+            "error_type_accuracy": null,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": null,
+            "classes": {
+              "valid": {
+                "tp": 35,
+                "fp": 0,
+                "fn": 0,
+                "support": 35,
+                "f1": 1.0
+              },
+              "invalid": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "5-7": {
+            "count": 7,
+            "valid_count": 7,
+            "invalid_count": 0,
+            "correct_classification_count": 7,
+            "classification_accuracy": 1.0,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.5,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_count": 0,
+            "error_type_accuracy": null,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": null,
+            "classes": {
+              "valid": {
+                "tp": 7,
+                "fp": 0,
+                "fn": 0,
+                "support": 7,
+                "f1": 1.0
+              },
+              "invalid": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          }
+        }
+      },
+      "valid_nonoptimal": {
+        "count": 0
+      }
+    },
+    "C_invalid80": {
+      "count": 80,
+      "valid_count": 0,
+      "invalid_count": 80,
+      "correct_classification_count": 29,
+      "classification_accuracy": 0.3625,
+      "format_error_count": 0,
+      "format_error_rate": 0.0,
+      "macro_f1": 0.26605504587155965,
+      "first_error_localization_count": 28,
+      "first_error_localization_accuracy": 0.35,
+      "error_type_count": 28,
+      "error_type_accuracy": 0.35,
+      "joint_diagnosis_count": 28,
+      "joint_diagnosis_accuracy": 0.35,
+      "classes": {
+        "valid": {
+          "tp": 0,
+          "fp": 51,
+          "fn": 0,
+          "support": 0,
+          "f1": 0.0
+        },
+        "invalid": {
+          "tp": 29,
+          "fp": 0,
+          "fn": 51,
+          "support": 80,
+          "f1": 0.5321100917431193
+        }
+      },
+      "by_reason": {
+        "obstacle_collision": {
+          "count": 20,
+          "first_error_localization_count": 0,
+          "error_type_count": 0,
+          "joint_diagnosis_count": 0,
+          "first_error_localization_accuracy": 0.0,
+          "error_type_accuracy": 0.0,
+          "joint_diagnosis_accuracy": 0.0
+        },
+        "out_of_bounds": {
+          "count": 20,
+          "first_error_localization_count": 0,
+          "error_type_count": 0,
+          "joint_diagnosis_count": 0,
+          "first_error_localization_accuracy": 0.0,
+          "error_type_accuracy": 0.0,
+          "joint_diagnosis_accuracy": 0.0
+        },
+        "invalid_action_token": {
+          "count": 20,
+          "first_error_localization_count": 20,
+          "error_type_count": 20,
+          "joint_diagnosis_count": 20,
+          "first_error_localization_accuracy": 1.0,
+          "error_type_accuracy": 1.0,
+          "joint_diagnosis_accuracy": 1.0
+        },
+        "goal_not_reached": {
+          "count": 20,
+          "first_error_localization_count": 8,
+          "error_type_count": 8,
+          "joint_diagnosis_count": 8,
+          "first_error_localization_accuracy": 0.4,
+          "error_type_accuracy": 0.4,
+          "joint_diagnosis_accuracy": 0.4
+        }
+      },
+      "predicted_error_steps": {
+        "1": 8,
+        "2": 8,
+        "3": 5,
+        "4": 2,
+        "5": 2,
+        "6": 2,
+        "8": 2
+      },
+      "predicted_error_types": {
+        "invalid_action_token": 20,
+        "goal_not_reached": 9
+      },
+      "tag_confusion": {
+        "continue->continue": 201,
+        "out_of_bounds->continue": 20,
+        "obstacle_collision->continue": 20,
+        "goal_not_reached->valid_end": 12,
+        "invalid_action_token->invalid_action_token": 20,
+        "goal_not_reached->goal_not_reached": 8
+      },
+      "constant_step1_reference": {
+        "invalid_count": 80,
+        "unconditional_accuracy": 0.275,
+        "classification_conditioned_accuracy": 0.1125
+      },
+      "later_error_localization": {
+        "count": 58,
+        "correct_count": 20
+      },
+      "interface_failure_count": 0,
+      "by_candidate_length": {
+        "0-4": {
+          "count": 30,
+          "valid_count": 0,
+          "invalid_count": 30,
+          "correct_classification_count": 17,
+          "classification_accuracy": 0.5666666666666667,
+          "format_error_count": 0,
+          "format_error_rate": 0.0,
+          "macro_f1": 0.3617021276595745,
+          "first_error_localization_count": 17,
+          "first_error_localization_accuracy": 0.5666666666666667,
+          "error_type_count": 17,
+          "error_type_accuracy": 0.5666666666666667,
+          "joint_diagnosis_count": 17,
+          "joint_diagnosis_accuracy": 0.5666666666666667,
+          "classes": {
+            "valid": {
+              "tp": 0,
+              "fp": 13,
+              "fn": 0,
+              "support": 0,
+              "f1": 0.0
+            },
+            "invalid": {
+              "tp": 17,
+              "fp": 0,
+              "fn": 13,
+              "support": 30,
+              "f1": 0.723404255319149
+            }
+          },
+          "by_reason": {
+            "obstacle_collision": {
+              "count": 4,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "out_of_bounds": {
+              "count": 7,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "invalid_action_token": {
+              "count": 10,
+              "first_error_localization_count": 10,
+              "error_type_count": 10,
+              "joint_diagnosis_count": 10,
+              "first_error_localization_accuracy": 1.0,
+              "error_type_accuracy": 1.0,
+              "joint_diagnosis_accuracy": 1.0
+            },
+            "goal_not_reached": {
+              "count": 9,
+              "first_error_localization_count": 7,
+              "error_type_count": 7,
+              "joint_diagnosis_count": 7,
+              "first_error_localization_accuracy": 0.7777777777777778,
+              "error_type_accuracy": 0.7777777777777778,
+              "joint_diagnosis_accuracy": 0.7777777777777778
+            }
+          }
+        },
+        "5-7": {
+          "count": 43,
+          "valid_count": 0,
+          "invalid_count": 43,
+          "correct_classification_count": 11,
+          "classification_accuracy": 0.2558139534883721,
+          "format_error_count": 0,
+          "format_error_rate": 0.0,
+          "macro_f1": 0.2037037037037037,
+          "first_error_localization_count": 10,
+          "first_error_localization_accuracy": 0.23255813953488372,
+          "error_type_count": 10,
+          "error_type_accuracy": 0.23255813953488372,
+          "joint_diagnosis_count": 10,
+          "joint_diagnosis_accuracy": 0.23255813953488372,
+          "classes": {
+            "valid": {
+              "tp": 0,
+              "fp": 32,
+              "fn": 0,
+              "support": 0,
+              "f1": 0.0
+            },
+            "invalid": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 32,
+              "support": 43,
+              "f1": 0.4074074074074074
+            }
+          },
+          "by_reason": {
+            "obstacle_collision": {
+              "count": 13,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "out_of_bounds": {
+              "count": 11,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "invalid_action_token": {
+              "count": 9,
+              "first_error_localization_count": 9,
+              "error_type_count": 9,
+              "joint_diagnosis_count": 9,
+              "first_error_localization_accuracy": 1.0,
+              "error_type_accuracy": 1.0,
+              "joint_diagnosis_accuracy": 1.0
+            },
+            "goal_not_reached": {
+              "count": 10,
+              "first_error_localization_count": 1,
+              "error_type_count": 1,
+              "joint_diagnosis_count": 1,
+              "first_error_localization_accuracy": 0.1,
+              "error_type_accuracy": 0.1,
+              "joint_diagnosis_accuracy": 0.1
+            }
+          }
+        },
+        "8+": {
+          "count": 7,
+          "valid_count": 0,
+          "invalid_count": 7,
+          "correct_classification_count": 1,
+          "classification_accuracy": 0.14285714285714285,
+          "format_error_count": 0,
+          "format_error_rate": 0.0,
+          "macro_f1": 0.125,
+          "first_error_localization_count": 1,
+          "first_error_localization_accuracy": 0.14285714285714285,
+          "error_type_count": 1,
+          "error_type_accuracy": 0.14285714285714285,
+          "joint_diagnosis_count": 1,
+          "joint_diagnosis_accuracy": 0.14285714285714285,
+          "classes": {
+            "valid": {
+              "tp": 0,
+              "fp": 6,
+              "fn": 0,
+              "support": 0,
+              "f1": 0.0
+            },
+            "invalid": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 6,
+              "support": 7,
+              "f1": 0.25
+            }
+          },
+          "by_reason": {
+            "obstacle_collision": {
+              "count": 3,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "out_of_bounds": {
+              "count": 2,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "invalid_action_token": {
+              "count": 1,
+              "first_error_localization_count": 1,
+              "error_type_count": 1,
+              "joint_diagnosis_count": 1,
+              "first_error_localization_accuracy": 1.0,
+              "error_type_accuracy": 1.0,
+              "joint_diagnosis_accuracy": 1.0
+            },
+            "goal_not_reached": {
+              "count": 1,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            }
+          }
+        }
+      },
+      "valid_false_invalid_count": 0,
+      "valid_false_invalid_rate": null,
+      "valid_false_invalid_by_reason": {},
+      "invalid_detected_count": 29,
+      "invalid_detection_recall": 0.3625,
+      "invalid_diagnosis_outcomes": {
+        "missed_invalid": 51,
+        "joint_correct": 28,
+        "late_error": 1
+      },
+      "hard_invalid": {
+        "count": 30,
+        "valid_count": 0,
+        "invalid_count": 30,
+        "correct_classification_count": 10,
+        "classification_accuracy": 0.3333333333333333,
+        "format_error_count": 0,
+        "format_error_rate": 0.0,
+        "macro_f1": 0.25,
+        "first_error_localization_count": 10,
+        "first_error_localization_accuracy": 0.3333333333333333,
+        "error_type_count": 10,
+        "error_type_accuracy": 0.3333333333333333,
+        "joint_diagnosis_count": 10,
+        "joint_diagnosis_accuracy": 0.3333333333333333,
+        "classes": {
+          "valid": {
+            "tp": 0,
+            "fp": 20,
+            "fn": 0,
+            "support": 0,
+            "f1": 0.0
+          },
+          "invalid": {
+            "tp": 10,
+            "fp": 0,
+            "fn": 20,
+            "support": 30,
+            "f1": 0.5
+          }
+        },
+        "by_reason": {
+          "obstacle_collision": {
+            "count": 10,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": 0.0,
+            "error_type_accuracy": 0.0,
+            "joint_diagnosis_accuracy": 0.0
+          },
+          "out_of_bounds": {
+            "count": 10,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": 0.0,
+            "error_type_accuracy": 0.0,
+            "joint_diagnosis_accuracy": 0.0
+          },
+          "invalid_action_token": {
+            "count": 10,
+            "first_error_localization_count": 10,
+            "error_type_count": 10,
+            "joint_diagnosis_count": 10,
+            "first_error_localization_accuracy": 1.0,
+            "error_type_accuracy": 1.0,
+            "joint_diagnosis_accuracy": 1.0
+          },
+          "goal_not_reached": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          }
+        },
+        "predicted_error_steps": {
+          "1": 3,
+          "2": 2,
+          "3": 2,
+          "5": 1,
+          "6": 2
+        },
+        "predicted_error_types": {
+          "invalid_action_token": 10
+        },
+        "tag_confusion": {
+          "continue->continue": 57,
+          "out_of_bounds->continue": 10,
+          "obstacle_collision->continue": 10,
+          "invalid_action_token->invalid_action_token": 10
+        },
+        "constant_step1_reference": {
+          "invalid_count": 30,
+          "unconditional_accuracy": 0.36666666666666664,
+          "classification_conditioned_accuracy": 0.1
+        },
+        "later_error_localization": {
+          "count": 19,
+          "correct_count": 7
+        },
+        "interface_failure_count": 0,
+        "by_candidate_length": {
+          "0-4": {
+            "count": 7,
+            "valid_count": 0,
+            "invalid_count": 7,
+            "correct_classification_count": 3,
+            "classification_accuracy": 0.42857142857142855,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.3,
+            "first_error_localization_count": 3,
+            "first_error_localization_accuracy": 0.42857142857142855,
+            "error_type_count": 3,
+            "error_type_accuracy": 0.42857142857142855,
+            "joint_diagnosis_count": 3,
+            "joint_diagnosis_accuracy": 0.42857142857142855,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 4,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 3,
+                "fp": 0,
+                "fn": 4,
+                "support": 7,
+                "f1": 0.6
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 4,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "invalid_action_token": {
+                "count": 3,
+                "first_error_localization_count": 3,
+                "error_type_count": 3,
+                "joint_diagnosis_count": 3,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "5-7": {
+            "count": 18,
+            "valid_count": 0,
+            "invalid_count": 18,
+            "correct_classification_count": 6,
+            "classification_accuracy": 0.3333333333333333,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.25,
+            "first_error_localization_count": 6,
+            "first_error_localization_accuracy": 0.3333333333333333,
+            "error_type_count": 6,
+            "error_type_accuracy": 0.3333333333333333,
+            "joint_diagnosis_count": 6,
+            "joint_diagnosis_accuracy": 0.3333333333333333,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 12,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 6,
+                "fp": 0,
+                "fn": 12,
+                "support": 18,
+                "f1": 0.5
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 8,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 4,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "invalid_action_token": {
+                "count": 6,
+                "first_error_localization_count": 6,
+                "error_type_count": 6,
+                "joint_diagnosis_count": 6,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "8+": {
+            "count": 5,
+            "valid_count": 0,
+            "invalid_count": 5,
+            "correct_classification_count": 1,
+            "classification_accuracy": 0.2,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.16666666666666666,
+            "first_error_localization_count": 1,
+            "first_error_localization_accuracy": 0.2,
+            "error_type_count": 1,
+            "error_type_accuracy": 0.2,
+            "joint_diagnosis_count": 1,
+            "joint_diagnosis_accuracy": 0.2,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 4,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 4,
+                "support": 5,
+                "f1": 0.3333333333333333
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 2,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 2,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "invalid_action_token": {
+                "count": 1,
+                "first_error_localization_count": 1,
+                "error_type_count": 1,
+                "joint_diagnosis_count": 1,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          }
+        }
+      },
+      "ordinary_invalid": {
+        "count": 50,
+        "valid_count": 0,
+        "invalid_count": 50,
+        "correct_classification_count": 19,
+        "classification_accuracy": 0.38,
+        "format_error_count": 0,
+        "format_error_rate": 0.0,
+        "macro_f1": 0.2753623188405797,
+        "first_error_localization_count": 18,
+        "first_error_localization_accuracy": 0.36,
+        "error_type_count": 18,
+        "error_type_accuracy": 0.36,
+        "joint_diagnosis_count": 18,
+        "joint_diagnosis_accuracy": 0.36,
+        "classes": {
+          "valid": {
+            "tp": 0,
+            "fp": 31,
+            "fn": 0,
+            "support": 0,
+            "f1": 0.0
+          },
+          "invalid": {
+            "tp": 19,
+            "fp": 0,
+            "fn": 31,
+            "support": 50,
+            "f1": 0.5507246376811594
+          }
+        },
+        "by_reason": {
+          "obstacle_collision": {
+            "count": 10,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": 0.0,
+            "error_type_accuracy": 0.0,
+            "joint_diagnosis_accuracy": 0.0
+          },
+          "out_of_bounds": {
+            "count": 10,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": 0.0,
+            "error_type_accuracy": 0.0,
+            "joint_diagnosis_accuracy": 0.0
+          },
+          "invalid_action_token": {
+            "count": 10,
+            "first_error_localization_count": 10,
+            "error_type_count": 10,
+            "joint_diagnosis_count": 10,
+            "first_error_localization_accuracy": 1.0,
+            "error_type_accuracy": 1.0,
+            "joint_diagnosis_accuracy": 1.0
+          },
+          "goal_not_reached": {
+            "count": 20,
+            "first_error_localization_count": 8,
+            "error_type_count": 8,
+            "joint_diagnosis_count": 8,
+            "first_error_localization_accuracy": 0.4,
+            "error_type_accuracy": 0.4,
+            "joint_diagnosis_accuracy": 0.4
+          }
+        },
+        "predicted_error_steps": {
+          "1": 5,
+          "2": 6,
+          "3": 3,
+          "4": 2,
+          "5": 1,
+          "8": 2
+        },
+        "predicted_error_types": {
+          "invalid_action_token": 10,
+          "goal_not_reached": 9
+        },
+        "tag_confusion": {
+          "continue->continue": 144,
+          "obstacle_collision->continue": 10,
+          "goal_not_reached->valid_end": 12,
+          "invalid_action_token->invalid_action_token": 10,
+          "out_of_bounds->continue": 10,
+          "goal_not_reached->goal_not_reached": 8
+        },
+        "constant_step1_reference": {
+          "invalid_count": 50,
+          "unconditional_accuracy": 0.22,
+          "classification_conditioned_accuracy": 0.12
+        },
+        "later_error_localization": {
+          "count": 39,
+          "correct_count": 13
+        },
+        "interface_failure_count": 0,
+        "by_candidate_length": {
+          "0-4": {
+            "count": 23,
+            "valid_count": 0,
+            "invalid_count": 23,
+            "correct_classification_count": 14,
+            "classification_accuracy": 0.6086956521739131,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.3783783783783784,
+            "first_error_localization_count": 14,
+            "first_error_localization_accuracy": 0.6086956521739131,
+            "error_type_count": 14,
+            "error_type_accuracy": 0.6086956521739131,
+            "joint_diagnosis_count": 14,
+            "joint_diagnosis_accuracy": 0.6086956521739131,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 9,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 14,
+                "fp": 0,
+                "fn": 9,
+                "support": 23,
+                "f1": 0.7567567567567568
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 4,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 3,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "invalid_action_token": {
+                "count": 7,
+                "first_error_localization_count": 7,
+                "error_type_count": 7,
+                "joint_diagnosis_count": 7,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 9,
+                "first_error_localization_count": 7,
+                "error_type_count": 7,
+                "joint_diagnosis_count": 7,
+                "first_error_localization_accuracy": 0.7777777777777778,
+                "error_type_accuracy": 0.7777777777777778,
+                "joint_diagnosis_accuracy": 0.7777777777777778
+              }
+            }
+          },
+          "5-7": {
+            "count": 25,
+            "valid_count": 0,
+            "invalid_count": 25,
+            "correct_classification_count": 5,
+            "classification_accuracy": 0.2,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.16666666666666666,
+            "first_error_localization_count": 4,
+            "first_error_localization_accuracy": 0.16,
+            "error_type_count": 4,
+            "error_type_accuracy": 0.16,
+            "joint_diagnosis_count": 4,
+            "joint_diagnosis_accuracy": 0.16,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 20,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 20,
+                "support": 25,
+                "f1": 0.3333333333333333
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 5,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 7,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "invalid_action_token": {
+                "count": 3,
+                "first_error_localization_count": 3,
+                "error_type_count": 3,
+                "joint_diagnosis_count": 3,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 10,
+                "first_error_localization_count": 1,
+                "error_type_count": 1,
+                "joint_diagnosis_count": 1,
+                "first_error_localization_accuracy": 0.1,
+                "error_type_accuracy": 0.1,
+                "joint_diagnosis_accuracy": 0.1
+              }
+            }
+          },
+          "8+": {
+            "count": 2,
+            "valid_count": 0,
+            "invalid_count": 2,
+            "correct_classification_count": 0,
+            "classification_accuracy": 0.0,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.0,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": 0.0,
+            "error_type_count": 0,
+            "error_type_accuracy": 0.0,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": 0.0,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 2,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 2,
+                "support": 2,
+                "f1": 0.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 1,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 1,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              }
+            }
+          }
+        }
+      },
+      "valid_shortest": {
+        "count": 0
+      },
+      "valid_nonoptimal": {
+        "count": 0
+      }
+    }
+  },
+  "coordinate_diagnostics": {
+    "C140": {
+      "count": 140,
+      "missing_coordinate_prediction_count": 0,
+      "supervised_positions": 647,
+      "row_correct": 638,
+      "col_correct": 647,
+      "pair_correct": 638,
+      "row_accuracy": 0.9860896445131375,
+      "col_accuracy": 1.0,
+      "pair_accuracy": 0.9860896445131375,
+      "decisive_positions": 120,
+      "decisive_pair_correct": 116,
+      "decisive_pair_accuracy": 0.9666666666666667,
+      "truth_used_only_offline": true
+    },
+    "G60": {
+      "count": 60,
+      "missing_coordinate_prediction_count": 0,
+      "supervised_positions": 225,
+      "row_correct": 225,
+      "col_correct": 225,
+      "pair_correct": 225,
+      "row_accuracy": 1.0,
+      "col_accuracy": 1.0,
+      "pair_accuracy": 1.0,
+      "decisive_positions": 60,
+      "decisive_pair_correct": 60,
+      "decisive_pair_accuracy": 1.0,
+      "truth_used_only_offline": true
+    },
+    "C_invalid80": {
+      "count": 80,
+      "missing_coordinate_prediction_count": 0,
+      "supervised_positions": 261,
+      "row_correct": 261,
+      "col_correct": 261,
+      "pair_correct": 261,
+      "row_accuracy": 1.0,
+      "col_accuracy": 1.0,
+      "pair_accuracy": 1.0,
+      "decisive_positions": 60,
+      "decisive_pair_correct": 60,
+      "decisive_pair_accuracy": 1.0,
+      "truth_used_only_offline": true
+    }
+  },
+  "state_diagnostics": {
+    "C140": {
+      "supervised_positions": 647,
+      "mean_L1_coordinate_error": 0.15247237630522417,
+      "decisive_positions": 120,
+      "decisive_mean_L1_error": 0.20300864710782965,
+      "missing_cases": 0,
+      "action_order": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "unknown"
+      ],
+      "learned_displacement_vectors": [
+        [
+          -0.9688759446144104,
+          -0.027723295614123344
+        ],
+        [
+          1.0204660892486572,
+          -0.00795787200331688
+        ],
+        [
+          -0.06362828612327576,
+          -0.97365802526474
+        ],
+        [
+          0.10333655774593353,
+          0.9859240651130676
+        ],
+        [
+          0.147452712059021,
+          0.05278326943516731
+        ]
+      ],
+      "truth_used_only_offline": true
+    },
+    "G60": {
+      "supervised_positions": 225,
+      "mean_L1_coordinate_error": 0.12787088742686642,
+      "decisive_positions": 60,
+      "decisive_mean_L1_error": 0.16264020903035997,
+      "missing_cases": 0,
+      "action_order": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "unknown"
+      ],
+      "learned_displacement_vectors": [
+        [
+          -0.9688759446144104,
+          -0.027723295614123344
+        ],
+        [
+          1.0204660892486572,
+          -0.00795787200331688
+        ],
+        [
+          -0.06362828612327576,
+          -0.97365802526474
+        ],
+        [
+          0.10333655774593353,
+          0.9859240651130676
+        ],
+        [
+          0.147452712059021,
+          0.05278326943516731
+        ]
+      ],
+      "truth_used_only_offline": true
+    },
+    "C_invalid80": {
+      "supervised_positions": 261,
+      "mean_L1_coordinate_error": 0.12678187368330598,
+      "decisive_positions": 60,
+      "decisive_mean_L1_error": 0.15872140570233265,
+      "missing_cases": 0,
+      "action_order": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "unknown"
+      ],
+      "learned_displacement_vectors": [
+        [
+          -0.9688759446144104,
+          -0.027723295614123344
+        ],
+        [
+          1.0204660892486572,
+          -0.00795787200331688
+        ],
+        [
+          -0.06362828612327576,
+          -0.97365802526474
+        ],
+        [
+          0.10333655774593353,
+          0.9859240651130676
+        ],
+        [
+          0.147452712059021,
+          0.05278326943516731
+        ]
+      ],
+      "truth_used_only_offline": true
+    }
+  },
+  "spatial_auxiliary_diagnostics": {
+    "C140": {
+      "heads": {
+        "obstacle_pair": {
+          "positive": 20,
+          "negative": 1945,
+          "true_positive": 0,
+          "true_negative": 1945,
+          "false_positive": 0,
+          "false_negative": 20,
+          "missing": 0,
+          "accuracy": 0.989821882951654,
+          "recall": 0.0,
+          "specificity": 1.0
+        },
+        "boundary": {
+          "positive": 20,
+          "negative": 627,
+          "true_positive": 20,
+          "true_negative": 627,
+          "false_positive": 0,
+          "false_negative": 0,
+          "missing": 0,
+          "accuracy": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0
+        }
+      },
+      "threshold": 0.5,
+      "threshold_used_for_final_verdict": false,
+      "truth_used_only_offline": true
+    },
+    "G60": {
+      "heads": {
+        "obstacle_pair": {
+          "positive": 17,
+          "negative": 666,
+          "true_positive": 0,
+          "true_negative": 666,
+          "false_positive": 0,
+          "false_negative": 17,
+          "missing": 0,
+          "accuracy": 0.9751098096632503,
+          "recall": 0.0,
+          "specificity": 1.0
+        },
+        "boundary": {
+          "positive": 0,
+          "negative": 225,
+          "true_positive": 0,
+          "true_negative": 225,
+          "false_positive": 0,
+          "false_negative": 0,
+          "missing": 0,
+          "accuracy": 1.0,
+          "recall": null,
+          "specificity": 1.0
+        }
+      },
+      "threshold": 0.5,
+      "threshold_used_for_final_verdict": false,
+      "truth_used_only_offline": true
+    },
+    "C_invalid80": {
+      "heads": {
+        "obstacle_pair": {
+          "positive": 20,
+          "negative": 786,
+          "true_positive": 0,
+          "true_negative": 786,
+          "false_positive": 0,
+          "false_negative": 20,
+          "missing": 0,
+          "accuracy": 0.9751861042183623,
+          "recall": 0.0,
+          "specificity": 1.0
+        },
+        "boundary": {
+          "positive": 20,
+          "negative": 241,
+          "true_positive": 20,
+          "true_negative": 241,
+          "false_positive": 0,
+          "false_negative": 0,
+          "missing": 0,
+          "accuracy": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0
+        }
+      },
+      "threshold": 0.5,
+      "threshold_used_for_final_verdict": false,
+      "truth_used_only_offline": true
+    }
+  },
+  "calibration": {
+    "enabled": false,
+    "fingerprint": null,
+    "biases": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "fit_split": null,
+    "fit_records": 0,
+    "fitted_on_reported_split": false,
+    "development_oof": null
+  },
+  "scope": {
+    "verification_only": true,
+    "repair_candidates_used": false,
+    "repair_evaluation": false,
+    "new_prompt_facts": false,
+    "coordinate_supervision_retained": true,
+    "executor_used_in_prediction": false,
+    "same_pathwise_diagnostic_loss_in_all_variants": true
+  },
+  "protocol": {
+    "C140": 140,
+    "C_valid": 60,
+    "C_invalid": 80,
+    "G60": 60,
+    "G60_shared_between_tests": true,
+    "tests_previously_inspected": true,
+    "fresh_blind_test": false,
+    "checkpoint": "fixed_third_epoch_latest"
+  }
+}

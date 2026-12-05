@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "stage": "repair",
+  "model": "t5_base",
+  "split": "test_single",
+  "geometry": "size_aware",
+  "variant": "single3",
+  "gpu_calls": 0
+}

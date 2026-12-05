@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "stage": "baseline",
+  "model": "t5_base",
+  "split": "test_double",
+  "geometry": "size_aware",
+  "variant": null,
+  "gpu_calls": 0
+}

@@ -1,0 +1,3454 @@
+{
+  "model": "t5_base",
+  "split": "test_double",
+  "variant": "no_tracker_no_calibration",
+  "geometry": "size_aware",
+  "count": 200,
+  "panels": {
+    "C140": {
+      "count": 140,
+      "valid_count": 60,
+      "invalid_count": 80,
+      "correct_classification_count": 99,
+      "classification_accuracy": 0.7071428571428572,
+      "format_error_count": 0,
+      "format_error_rate": 0.0,
+      "macro_f1": 0.703741935483871,
+      "first_error_localization_count": 26,
+      "first_error_localization_accuracy": 0.325,
+      "error_type_count": 24,
+      "error_type_accuracy": 0.3,
+      "joint_diagnosis_count": 24,
+      "joint_diagnosis_accuracy": 0.3,
+      "classes": {
+        "valid": {
+          "tp": 57,
+          "fp": 38,
+          "fn": 3,
+          "support": 60,
+          "f1": 0.7354838709677419
+        },
+        "invalid": {
+          "tp": 42,
+          "fp": 3,
+          "fn": 38,
+          "support": 80,
+          "f1": 0.672
+        }
+      },
+      "by_reason": {
+        "obstacle_collision": {
+          "count": 20,
+          "first_error_localization_count": 2,
+          "error_type_count": 0,
+          "joint_diagnosis_count": 0,
+          "first_error_localization_accuracy": 0.1,
+          "error_type_accuracy": 0.0,
+          "joint_diagnosis_accuracy": 0.0
+        },
+        "out_of_bounds": {
+          "count": 20,
+          "first_error_localization_count": 4,
+          "error_type_count": 4,
+          "joint_diagnosis_count": 4,
+          "first_error_localization_accuracy": 0.2,
+          "error_type_accuracy": 0.2,
+          "joint_diagnosis_accuracy": 0.2
+        },
+        "invalid_action_token": {
+          "count": 20,
+          "first_error_localization_count": 20,
+          "error_type_count": 20,
+          "joint_diagnosis_count": 20,
+          "first_error_localization_accuracy": 1.0,
+          "error_type_accuracy": 1.0,
+          "joint_diagnosis_accuracy": 1.0
+        },
+        "goal_not_reached": {
+          "count": 20,
+          "first_error_localization_count": 0,
+          "error_type_count": 0,
+          "joint_diagnosis_count": 0,
+          "first_error_localization_accuracy": 0.0,
+          "error_type_accuracy": 0.0,
+          "joint_diagnosis_accuracy": 0.0
+        }
+      },
+      "interface_failure_count": 0,
+      "valid_false_invalid_count": 3,
+      "valid_false_invalid_rate": 0.05,
+      "invalid_detected_count": 42,
+      "invalid_detection_recall": 0.525,
+      "confusion": {
+        "invalid->invalid": 42,
+        "invalid->valid": 38,
+        "valid->valid": 57,
+        "valid->invalid": 3
+      },
+      "invalid_diagnosis_outcomes": {
+        "late_error": 15,
+        "joint_correct": 24,
+        "right_step_wrong_type": 2,
+        "missed_invalid": 38,
+        "premature_error": 1
+      },
+      "tag_confusion": {
+        "continue->continue": 623,
+        "obstacle_collision->continue": 18,
+        "invalid_action_token->invalid_action_token": 20,
+        "obstacle_collision->out_of_bounds": 2,
+        "goal_not_reached->valid_end": 20,
+        "out_of_bounds->out_of_bounds": 4,
+        "valid_end->valid_end": 59,
+        "out_of_bounds->continue": 16,
+        "continue->out_of_bounds": 2,
+        "valid_end->goal_not_reached": 1,
+        "continue->obstacle_collision": 1
+      },
+      "later_error_localization": {
+        "count": 59,
+        "correct_count": 16
+      },
+      "constant_step1_reference": {
+        "invalid_count": 80,
+        "unconditional_accuracy": 0.2625,
+        "classification_conditioned_accuracy": 0.2125
+      },
+      "by_candidate_length": {
+        "0-4": {
+          "count": 24,
+          "valid_count": 18,
+          "invalid_count": 6,
+          "correct_classification_count": 19,
+          "classification_accuracy": 0.7916666666666666,
+          "format_error_count": 0,
+          "format_error_rate": 0.0,
+          "macro_f1": 0.6581196581196581,
+          "first_error_localization_count": 1,
+          "first_error_localization_accuracy": 0.16666666666666666,
+          "error_type_count": 1,
+          "error_type_accuracy": 0.16666666666666666,
+          "joint_diagnosis_count": 1,
+          "joint_diagnosis_accuracy": 0.16666666666666666,
+          "classes": {
+            "valid": {
+              "tp": 17,
+              "fp": 4,
+              "fn": 1,
+              "support": 18,
+              "f1": 0.8717948717948718
+            },
+            "invalid": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 4,
+              "support": 6,
+              "f1": 0.4444444444444444
+            }
+          },
+          "by_reason": {
+            "obstacle_collision": {
+              "count": 1,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "out_of_bounds": {
+              "count": 1,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "invalid_action_token": {
+              "count": 1,
+              "first_error_localization_count": 1,
+              "error_type_count": 1,
+              "joint_diagnosis_count": 1,
+              "first_error_localization_accuracy": 1.0,
+              "error_type_accuracy": 1.0,
+              "joint_diagnosis_accuracy": 1.0
+            },
+            "goal_not_reached": {
+              "count": 3,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            }
+          }
+        },
+        "5-7": {
+          "count": 61,
+          "valid_count": 27,
+          "invalid_count": 34,
+          "correct_classification_count": 44,
+          "classification_accuracy": 0.7213114754098361,
+          "format_error_count": 0,
+          "format_error_rate": 0.0,
+          "macro_f1": 0.7164342357123326,
+          "first_error_localization_count": 10,
+          "first_error_localization_accuracy": 0.29411764705882354,
+          "error_type_count": 9,
+          "error_type_accuracy": 0.2647058823529412,
+          "joint_diagnosis_count": 9,
+          "joint_diagnosis_accuracy": 0.2647058823529412,
+          "classes": {
+            "valid": {
+              "tp": 26,
+              "fp": 16,
+              "fn": 1,
+              "support": 27,
+              "f1": 0.7536231884057971
+            },
+            "invalid": {
+              "tp": 18,
+              "fp": 1,
+              "fn": 16,
+              "support": 34,
+              "f1": 0.6792452830188679
+            }
+          },
+          "by_reason": {
+            "obstacle_collision": {
+              "count": 6,
+              "first_error_localization_count": 1,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.16666666666666666,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "out_of_bounds": {
+              "count": 10,
+              "first_error_localization_count": 1,
+              "error_type_count": 1,
+              "joint_diagnosis_count": 1,
+              "first_error_localization_accuracy": 0.1,
+              "error_type_accuracy": 0.1,
+              "joint_diagnosis_accuracy": 0.1
+            },
+            "invalid_action_token": {
+              "count": 8,
+              "first_error_localization_count": 8,
+              "error_type_count": 8,
+              "joint_diagnosis_count": 8,
+              "first_error_localization_accuracy": 1.0,
+              "error_type_accuracy": 1.0,
+              "joint_diagnosis_accuracy": 1.0
+            },
+            "goal_not_reached": {
+              "count": 10,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            }
+          }
+        },
+        "8+": {
+          "count": 55,
+          "valid_count": 15,
+          "invalid_count": 40,
+          "correct_classification_count": 36,
+          "classification_accuracy": 0.6545454545454545,
+          "format_error_count": 0,
+          "format_error_rate": 0.0,
+          "macro_f1": 0.6470786896318811,
+          "first_error_localization_count": 15,
+          "first_error_localization_accuracy": 0.375,
+          "error_type_count": 14,
+          "error_type_accuracy": 0.35,
+          "joint_diagnosis_count": 14,
+          "joint_diagnosis_accuracy": 0.35,
+          "classes": {
+            "valid": {
+              "tp": 14,
+              "fp": 18,
+              "fn": 1,
+              "support": 15,
+              "f1": 0.5957446808510638
+            },
+            "invalid": {
+              "tp": 22,
+              "fp": 1,
+              "fn": 18,
+              "support": 40,
+              "f1": 0.6984126984126984
+            }
+          },
+          "by_reason": {
+            "obstacle_collision": {
+              "count": 13,
+              "first_error_localization_count": 1,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.07692307692307693,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "out_of_bounds": {
+              "count": 9,
+              "first_error_localization_count": 3,
+              "error_type_count": 3,
+              "joint_diagnosis_count": 3,
+              "first_error_localization_accuracy": 0.3333333333333333,
+              "error_type_accuracy": 0.3333333333333333,
+              "joint_diagnosis_accuracy": 0.3333333333333333
+            },
+            "invalid_action_token": {
+              "count": 11,
+              "first_error_localization_count": 11,
+              "error_type_count": 11,
+              "joint_diagnosis_count": 11,
+              "first_error_localization_accuracy": 1.0,
+              "error_type_accuracy": 1.0,
+              "joint_diagnosis_accuracy": 1.0
+            },
+            "goal_not_reached": {
+              "count": 7,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            }
+          }
+        }
+      },
+      "hard_invalid": {
+        "count": 30,
+        "valid_count": 0,
+        "invalid_count": 30,
+        "correct_classification_count": 26,
+        "classification_accuracy": 0.8666666666666667,
+        "format_error_count": 0,
+        "format_error_rate": 0.0,
+        "macro_f1": 0.4642857142857143,
+        "first_error_localization_count": 14,
+        "first_error_localization_accuracy": 0.4666666666666667,
+        "error_type_count": 13,
+        "error_type_accuracy": 0.43333333333333335,
+        "joint_diagnosis_count": 13,
+        "joint_diagnosis_accuracy": 0.43333333333333335,
+        "classes": {
+          "valid": {
+            "tp": 0,
+            "fp": 4,
+            "fn": 0,
+            "support": 0,
+            "f1": 0.0
+          },
+          "invalid": {
+            "tp": 26,
+            "fp": 0,
+            "fn": 4,
+            "support": 30,
+            "f1": 0.9285714285714286
+          }
+        },
+        "by_reason": {
+          "obstacle_collision": {
+            "count": 10,
+            "first_error_localization_count": 1,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": 0.1,
+            "error_type_accuracy": 0.0,
+            "joint_diagnosis_accuracy": 0.0
+          },
+          "out_of_bounds": {
+            "count": 10,
+            "first_error_localization_count": 3,
+            "error_type_count": 3,
+            "joint_diagnosis_count": 3,
+            "first_error_localization_accuracy": 0.3,
+            "error_type_accuracy": 0.3,
+            "joint_diagnosis_accuracy": 0.3
+          },
+          "invalid_action_token": {
+            "count": 10,
+            "first_error_localization_count": 10,
+            "error_type_count": 10,
+            "joint_diagnosis_count": 10,
+            "first_error_localization_accuracy": 1.0,
+            "error_type_accuracy": 1.0,
+            "joint_diagnosis_accuracy": 1.0
+          },
+          "goal_not_reached": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          }
+        },
+        "interface_failure_count": 0,
+        "valid_false_invalid_count": 0,
+        "valid_false_invalid_rate": null,
+        "invalid_detected_count": 26,
+        "invalid_detection_recall": 0.8666666666666667,
+        "confusion": {
+          "invalid->invalid": 26,
+          "invalid->valid": 4
+        },
+        "invalid_diagnosis_outcomes": {
+          "late_error": 12,
+          "right_step_wrong_type": 1,
+          "joint_correct": 13,
+          "missed_invalid": 4
+        },
+        "tag_confusion": {
+          "continue->continue": 39,
+          "obstacle_collision->continue": 9,
+          "obstacle_collision->out_of_bounds": 1,
+          "out_of_bounds->out_of_bounds": 3,
+          "invalid_action_token->invalid_action_token": 10,
+          "out_of_bounds->continue": 7
+        },
+        "later_error_localization": {
+          "count": 16,
+          "correct_count": 8
+        },
+        "constant_step1_reference": {
+          "invalid_count": 30,
+          "unconditional_accuracy": 0.4666666666666667,
+          "classification_conditioned_accuracy": 0.4
+        },
+        "by_candidate_length": {
+          "0-4": {
+            "count": 1,
+            "valid_count": 0,
+            "invalid_count": 1,
+            "correct_classification_count": 1,
+            "classification_accuracy": 1.0,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.5,
+            "first_error_localization_count": 1,
+            "first_error_localization_accuracy": 1.0,
+            "error_type_count": 1,
+            "error_type_accuracy": 1.0,
+            "joint_diagnosis_count": 1,
+            "joint_diagnosis_accuracy": 1.0,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "support": 1,
+                "f1": 1.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 1,
+                "first_error_localization_count": 1,
+                "error_type_count": 1,
+                "joint_diagnosis_count": 1,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "5-7": {
+            "count": 12,
+            "valid_count": 0,
+            "invalid_count": 12,
+            "correct_classification_count": 11,
+            "classification_accuracy": 0.9166666666666666,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.4782608695652174,
+            "first_error_localization_count": 5,
+            "first_error_localization_accuracy": 0.4166666666666667,
+            "error_type_count": 5,
+            "error_type_accuracy": 0.4166666666666667,
+            "joint_diagnosis_count": 5,
+            "joint_diagnosis_accuracy": 0.4166666666666667,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 1,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 11,
+                "fp": 0,
+                "fn": 1,
+                "support": 12,
+                "f1": 0.9565217391304348
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 3,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 5,
+                "first_error_localization_count": 1,
+                "error_type_count": 1,
+                "joint_diagnosis_count": 1,
+                "first_error_localization_accuracy": 0.2,
+                "error_type_accuracy": 0.2,
+                "joint_diagnosis_accuracy": 0.2
+              },
+              "invalid_action_token": {
+                "count": 4,
+                "first_error_localization_count": 4,
+                "error_type_count": 4,
+                "joint_diagnosis_count": 4,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "8+": {
+            "count": 17,
+            "valid_count": 0,
+            "invalid_count": 17,
+            "correct_classification_count": 14,
+            "classification_accuracy": 0.8235294117647058,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.45161290322580644,
+            "first_error_localization_count": 8,
+            "first_error_localization_accuracy": 0.47058823529411764,
+            "error_type_count": 7,
+            "error_type_accuracy": 0.4117647058823529,
+            "joint_diagnosis_count": 7,
+            "joint_diagnosis_accuracy": 0.4117647058823529,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 3,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 14,
+                "fp": 0,
+                "fn": 3,
+                "support": 17,
+                "f1": 0.9032258064516129
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 7,
+                "first_error_localization_count": 1,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.14285714285714285,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 5,
+                "first_error_localization_count": 2,
+                "error_type_count": 2,
+                "joint_diagnosis_count": 2,
+                "first_error_localization_accuracy": 0.4,
+                "error_type_accuracy": 0.4,
+                "joint_diagnosis_accuracy": 0.4
+              },
+              "invalid_action_token": {
+                "count": 5,
+                "first_error_localization_count": 5,
+                "error_type_count": 5,
+                "joint_diagnosis_count": 5,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          }
+        }
+      },
+      "ordinary_invalid": {
+        "count": 50,
+        "valid_count": 0,
+        "invalid_count": 50,
+        "correct_classification_count": 16,
+        "classification_accuracy": 0.32,
+        "format_error_count": 0,
+        "format_error_rate": 0.0,
+        "macro_f1": 0.24242424242424243,
+        "first_error_localization_count": 12,
+        "first_error_localization_accuracy": 0.24,
+        "error_type_count": 11,
+        "error_type_accuracy": 0.22,
+        "joint_diagnosis_count": 11,
+        "joint_diagnosis_accuracy": 0.22,
+        "classes": {
+          "valid": {
+            "tp": 0,
+            "fp": 34,
+            "fn": 0,
+            "support": 0,
+            "f1": 0.0
+          },
+          "invalid": {
+            "tp": 16,
+            "fp": 0,
+            "fn": 34,
+            "support": 50,
+            "f1": 0.48484848484848486
+          }
+        },
+        "by_reason": {
+          "obstacle_collision": {
+            "count": 10,
+            "first_error_localization_count": 1,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": 0.1,
+            "error_type_accuracy": 0.0,
+            "joint_diagnosis_accuracy": 0.0
+          },
+          "out_of_bounds": {
+            "count": 10,
+            "first_error_localization_count": 1,
+            "error_type_count": 1,
+            "joint_diagnosis_count": 1,
+            "first_error_localization_accuracy": 0.1,
+            "error_type_accuracy": 0.1,
+            "joint_diagnosis_accuracy": 0.1
+          },
+          "invalid_action_token": {
+            "count": 10,
+            "first_error_localization_count": 10,
+            "error_type_count": 10,
+            "joint_diagnosis_count": 10,
+            "first_error_localization_accuracy": 1.0,
+            "error_type_accuracy": 1.0,
+            "joint_diagnosis_accuracy": 1.0
+          },
+          "goal_not_reached": {
+            "count": 20,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": 0.0,
+            "error_type_accuracy": 0.0,
+            "joint_diagnosis_accuracy": 0.0
+          }
+        },
+        "interface_failure_count": 0,
+        "valid_false_invalid_count": 0,
+        "valid_false_invalid_rate": null,
+        "invalid_detected_count": 16,
+        "invalid_detection_recall": 0.32,
+        "confusion": {
+          "invalid->invalid": 16,
+          "invalid->valid": 34
+        },
+        "invalid_diagnosis_outcomes": {
+          "joint_correct": 11,
+          "missed_invalid": 34,
+          "late_error": 3,
+          "right_step_wrong_type": 1,
+          "premature_error": 1
+        },
+        "tag_confusion": {
+          "continue->continue": 232,
+          "invalid_action_token->invalid_action_token": 10,
+          "goal_not_reached->valid_end": 20,
+          "out_of_bounds->continue": 9,
+          "obstacle_collision->continue": 9,
+          "out_of_bounds->out_of_bounds": 1,
+          "obstacle_collision->out_of_bounds": 1,
+          "continue->obstacle_collision": 1
+        },
+        "later_error_localization": {
+          "count": 43,
+          "correct_count": 8
+        },
+        "constant_step1_reference": {
+          "invalid_count": 50,
+          "unconditional_accuracy": 0.14,
+          "classification_conditioned_accuracy": 0.1
+        },
+        "by_candidate_length": {
+          "0-4": {
+            "count": 5,
+            "valid_count": 0,
+            "invalid_count": 5,
+            "correct_classification_count": 1,
+            "classification_accuracy": 0.2,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.16666666666666666,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": 0.0,
+            "error_type_count": 0,
+            "error_type_accuracy": 0.0,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": 0.0,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 4,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 4,
+                "support": 5,
+                "f1": 0.3333333333333333
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 1,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 1,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 3,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              }
+            }
+          },
+          "5-7": {
+            "count": 22,
+            "valid_count": 0,
+            "invalid_count": 22,
+            "correct_classification_count": 7,
+            "classification_accuracy": 0.3181818181818182,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.2413793103448276,
+            "first_error_localization_count": 5,
+            "first_error_localization_accuracy": 0.22727272727272727,
+            "error_type_count": 4,
+            "error_type_accuracy": 0.18181818181818182,
+            "joint_diagnosis_count": 4,
+            "joint_diagnosis_accuracy": 0.18181818181818182,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 15,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 7,
+                "fp": 0,
+                "fn": 15,
+                "support": 22,
+                "f1": 0.4827586206896552
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 3,
+                "first_error_localization_count": 1,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.3333333333333333,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 5,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "invalid_action_token": {
+                "count": 4,
+                "first_error_localization_count": 4,
+                "error_type_count": 4,
+                "joint_diagnosis_count": 4,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 10,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              }
+            }
+          },
+          "8+": {
+            "count": 23,
+            "valid_count": 0,
+            "invalid_count": 23,
+            "correct_classification_count": 8,
+            "classification_accuracy": 0.34782608695652173,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.25806451612903225,
+            "first_error_localization_count": 7,
+            "first_error_localization_accuracy": 0.30434782608695654,
+            "error_type_count": 7,
+            "error_type_accuracy": 0.30434782608695654,
+            "joint_diagnosis_count": 7,
+            "joint_diagnosis_accuracy": 0.30434782608695654,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 15,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 8,
+                "fp": 0,
+                "fn": 15,
+                "support": 23,
+                "f1": 0.5161290322580645
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 6,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 4,
+                "first_error_localization_count": 1,
+                "error_type_count": 1,
+                "joint_diagnosis_count": 1,
+                "first_error_localization_accuracy": 0.25,
+                "error_type_accuracy": 0.25,
+                "joint_diagnosis_accuracy": 0.25
+              },
+              "invalid_action_token": {
+                "count": 6,
+                "first_error_localization_count": 6,
+                "error_type_count": 6,
+                "joint_diagnosis_count": 6,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 7,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              }
+            }
+          }
+        }
+      },
+      "valid_shortest": {
+        "count": 36,
+        "valid_count": 36,
+        "invalid_count": 0,
+        "correct_classification_count": 35,
+        "classification_accuracy": 0.9722222222222222,
+        "format_error_count": 0,
+        "format_error_rate": 0.0,
+        "macro_f1": 0.49295774647887325,
+        "first_error_localization_count": 0,
+        "first_error_localization_accuracy": null,
+        "error_type_count": 0,
+        "error_type_accuracy": null,
+        "joint_diagnosis_count": 0,
+        "joint_diagnosis_accuracy": null,
+        "classes": {
+          "valid": {
+            "tp": 35,
+            "fp": 0,
+            "fn": 1,
+            "support": 36,
+            "f1": 0.9859154929577465
+          },
+          "invalid": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "support": 0,
+            "f1": 0.0
+          }
+        },
+        "by_reason": {
+          "obstacle_collision": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          },
+          "out_of_bounds": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          },
+          "invalid_action_token": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          },
+          "goal_not_reached": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          }
+        },
+        "interface_failure_count": 0,
+        "valid_false_invalid_count": 1,
+        "valid_false_invalid_rate": 0.027777777777777776,
+        "invalid_detected_count": 0,
+        "invalid_detection_recall": null,
+        "confusion": {
+          "valid->valid": 35,
+          "valid->invalid": 1
+        },
+        "invalid_diagnosis_outcomes": {},
+        "tag_confusion": {
+          "continue->continue": 198,
+          "valid_end->valid_end": 35,
+          "valid_end->goal_not_reached": 1
+        },
+        "later_error_localization": {
+          "count": 0,
+          "correct_count": 0
+        },
+        "constant_step1_reference": {
+          "invalid_count": 0,
+          "unconditional_accuracy": null,
+          "classification_conditioned_accuracy": null
+        },
+        "by_candidate_length": {
+          "0-4": {
+            "count": 13,
+            "valid_count": 13,
+            "invalid_count": 0,
+            "correct_classification_count": 12,
+            "classification_accuracy": 0.9230769230769231,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.48,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_count": 0,
+            "error_type_accuracy": null,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": null,
+            "classes": {
+              "valid": {
+                "tp": 12,
+                "fp": 0,
+                "fn": 1,
+                "support": 13,
+                "f1": 0.96
+              },
+              "invalid": {
+                "tp": 0,
+                "fp": 1,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "5-7": {
+            "count": 15,
+            "valid_count": 15,
+            "invalid_count": 0,
+            "correct_classification_count": 15,
+            "classification_accuracy": 1.0,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.5,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_count": 0,
+            "error_type_accuracy": null,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": null,
+            "classes": {
+              "valid": {
+                "tp": 15,
+                "fp": 0,
+                "fn": 0,
+                "support": 15,
+                "f1": 1.0
+              },
+              "invalid": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "8+": {
+            "count": 8,
+            "valid_count": 8,
+            "invalid_count": 0,
+            "correct_classification_count": 8,
+            "classification_accuracy": 1.0,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.5,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_count": 0,
+            "error_type_accuracy": null,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": null,
+            "classes": {
+              "valid": {
+                "tp": 8,
+                "fp": 0,
+                "fn": 0,
+                "support": 8,
+                "f1": 1.0
+              },
+              "invalid": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          }
+        }
+      },
+      "valid_nonoptimal": {
+        "count": 24,
+        "valid_count": 24,
+        "invalid_count": 0,
+        "correct_classification_count": 22,
+        "classification_accuracy": 0.9166666666666666,
+        "format_error_count": 0,
+        "format_error_rate": 0.0,
+        "macro_f1": 0.4782608695652174,
+        "first_error_localization_count": 0,
+        "first_error_localization_accuracy": null,
+        "error_type_count": 0,
+        "error_type_accuracy": null,
+        "joint_diagnosis_count": 0,
+        "joint_diagnosis_accuracy": null,
+        "classes": {
+          "valid": {
+            "tp": 22,
+            "fp": 0,
+            "fn": 2,
+            "support": 24,
+            "f1": 0.9565217391304348
+          },
+          "invalid": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0,
+            "support": 0,
+            "f1": 0.0
+          }
+        },
+        "by_reason": {
+          "obstacle_collision": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          },
+          "out_of_bounds": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          },
+          "invalid_action_token": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          },
+          "goal_not_reached": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          }
+        },
+        "interface_failure_count": 0,
+        "valid_false_invalid_count": 2,
+        "valid_false_invalid_rate": 0.08333333333333333,
+        "invalid_detected_count": 0,
+        "invalid_detection_recall": null,
+        "confusion": {
+          "valid->valid": 22,
+          "valid->invalid": 2
+        },
+        "invalid_diagnosis_outcomes": {},
+        "tag_confusion": {
+          "continue->continue": 154,
+          "valid_end->valid_end": 24,
+          "continue->out_of_bounds": 2
+        },
+        "later_error_localization": {
+          "count": 0,
+          "correct_count": 0
+        },
+        "constant_step1_reference": {
+          "invalid_count": 0,
+          "unconditional_accuracy": null,
+          "classification_conditioned_accuracy": null
+        },
+        "by_candidate_length": {
+          "0-4": {
+            "count": 5,
+            "valid_count": 5,
+            "invalid_count": 0,
+            "correct_classification_count": 5,
+            "classification_accuracy": 1.0,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.5,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_count": 0,
+            "error_type_accuracy": null,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": null,
+            "classes": {
+              "valid": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 0,
+                "support": 5,
+                "f1": 1.0
+              },
+              "invalid": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "5-7": {
+            "count": 12,
+            "valid_count": 12,
+            "invalid_count": 0,
+            "correct_classification_count": 11,
+            "classification_accuracy": 0.9166666666666666,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.4782608695652174,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_count": 0,
+            "error_type_accuracy": null,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": null,
+            "classes": {
+              "valid": {
+                "tp": 11,
+                "fp": 0,
+                "fn": 1,
+                "support": 12,
+                "f1": 0.9565217391304348
+              },
+              "invalid": {
+                "tp": 0,
+                "fp": 1,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "8+": {
+            "count": 7,
+            "valid_count": 7,
+            "invalid_count": 0,
+            "correct_classification_count": 6,
+            "classification_accuracy": 0.8571428571428571,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.46153846153846156,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_count": 0,
+            "error_type_accuracy": null,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": null,
+            "classes": {
+              "valid": {
+                "tp": 6,
+                "fp": 0,
+                "fn": 1,
+                "support": 7,
+                "f1": 0.9230769230769231
+              },
+              "invalid": {
+                "tp": 0,
+                "fp": 1,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "G60": {
+      "count": 60,
+      "valid_count": 30,
+      "invalid_count": 30,
+      "correct_classification_count": 30,
+      "classification_accuracy": 0.5,
+      "format_error_count": 0,
+      "format_error_rate": 0.0,
+      "macro_f1": 0.38440492476060195,
+      "first_error_localization_count": 1,
+      "first_error_localization_accuracy": 0.03333333333333333,
+      "error_type_count": 1,
+      "error_type_accuracy": 0.03333333333333333,
+      "joint_diagnosis_count": 1,
+      "joint_diagnosis_accuracy": 0.03333333333333333,
+      "classes": {
+        "valid": {
+          "tp": 28,
+          "fp": 28,
+          "fn": 2,
+          "support": 30,
+          "f1": 0.6511627906976745
+        },
+        "invalid": {
+          "tp": 2,
+          "fp": 2,
+          "fn": 28,
+          "support": 30,
+          "f1": 0.11764705882352941
+        }
+      },
+      "by_reason": {
+        "obstacle_collision": {
+          "count": 7,
+          "first_error_localization_count": 0,
+          "error_type_count": 0,
+          "joint_diagnosis_count": 0,
+          "first_error_localization_accuracy": 0.0,
+          "error_type_accuracy": 0.0,
+          "joint_diagnosis_accuracy": 0.0
+        },
+        "out_of_bounds": {
+          "count": 6,
+          "first_error_localization_count": 0,
+          "error_type_count": 0,
+          "joint_diagnosis_count": 0,
+          "first_error_localization_accuracy": 0.0,
+          "error_type_accuracy": 0.0,
+          "joint_diagnosis_accuracy": 0.0
+        },
+        "invalid_action_token": {
+          "count": 0,
+          "first_error_localization_count": 0,
+          "error_type_count": 0,
+          "joint_diagnosis_count": 0,
+          "first_error_localization_accuracy": null,
+          "error_type_accuracy": null,
+          "joint_diagnosis_accuracy": null
+        },
+        "goal_not_reached": {
+          "count": 17,
+          "first_error_localization_count": 1,
+          "error_type_count": 1,
+          "joint_diagnosis_count": 1,
+          "first_error_localization_accuracy": 0.058823529411764705,
+          "error_type_accuracy": 0.058823529411764705,
+          "joint_diagnosis_accuracy": 0.058823529411764705
+        }
+      },
+      "interface_failure_count": 0,
+      "valid_false_invalid_count": 2,
+      "valid_false_invalid_rate": 0.06666666666666667,
+      "invalid_detected_count": 2,
+      "invalid_detection_recall": 0.06666666666666667,
+      "confusion": {
+        "invalid->valid": 28,
+        "valid->valid": 28,
+        "invalid->invalid": 2,
+        "valid->invalid": 2
+      },
+      "invalid_diagnosis_outcomes": {
+        "missed_invalid": 28,
+        "late_error": 1,
+        "joint_correct": 1
+      },
+      "tag_confusion": {
+        "continue->continue": 210,
+        "goal_not_reached->valid_end": 16,
+        "valid_end->valid_end": 28,
+        "obstacle_collision->continue": 7,
+        "out_of_bounds->continue": 6,
+        "valid_end->goal_not_reached": 2,
+        "goal_not_reached->goal_not_reached": 1
+      },
+      "later_error_localization": {
+        "count": 24,
+        "correct_count": 1
+      },
+      "constant_step1_reference": {
+        "invalid_count": 30,
+        "unconditional_accuracy": 0.2,
+        "classification_conditioned_accuracy": 0.0
+      },
+      "by_candidate_length": {
+        "0-4": {
+          "count": 37,
+          "valid_count": 20,
+          "invalid_count": 17,
+          "correct_classification_count": 20,
+          "classification_accuracy": 0.5405405405405406,
+          "format_error_count": 0,
+          "format_error_rate": 0.0,
+          "macro_f1": 0.4348607367475292,
+          "first_error_localization_count": 1,
+          "first_error_localization_accuracy": 0.058823529411764705,
+          "error_type_count": 1,
+          "error_type_accuracy": 0.058823529411764705,
+          "joint_diagnosis_count": 1,
+          "joint_diagnosis_accuracy": 0.058823529411764705,
+          "classes": {
+            "valid": {
+              "tp": 18,
+              "fp": 15,
+              "fn": 2,
+              "support": 20,
+              "f1": 0.6792452830188679
+            },
+            "invalid": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 15,
+              "support": 17,
+              "f1": 0.19047619047619047
+            }
+          },
+          "by_reason": {
+            "obstacle_collision": {
+              "count": 3,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "out_of_bounds": {
+              "count": 2,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "invalid_action_token": {
+              "count": 0,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": null,
+              "error_type_accuracy": null,
+              "joint_diagnosis_accuracy": null
+            },
+            "goal_not_reached": {
+              "count": 12,
+              "first_error_localization_count": 1,
+              "error_type_count": 1,
+              "joint_diagnosis_count": 1,
+              "first_error_localization_accuracy": 0.08333333333333333,
+              "error_type_accuracy": 0.08333333333333333,
+              "joint_diagnosis_accuracy": 0.08333333333333333
+            }
+          }
+        },
+        "5-7": {
+          "count": 21,
+          "valid_count": 10,
+          "invalid_count": 11,
+          "correct_classification_count": 10,
+          "classification_accuracy": 0.47619047619047616,
+          "format_error_count": 0,
+          "format_error_rate": 0.0,
+          "macro_f1": 0.3225806451612903,
+          "first_error_localization_count": 0,
+          "first_error_localization_accuracy": 0.0,
+          "error_type_count": 0,
+          "error_type_accuracy": 0.0,
+          "joint_diagnosis_count": 0,
+          "joint_diagnosis_accuracy": 0.0,
+          "classes": {
+            "valid": {
+              "tp": 10,
+              "fp": 11,
+              "fn": 0,
+              "support": 10,
+              "f1": 0.6451612903225806
+            },
+            "invalid": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 11,
+              "support": 11,
+              "f1": 0.0
+            }
+          },
+          "by_reason": {
+            "obstacle_collision": {
+              "count": 3,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "out_of_bounds": {
+              "count": 3,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "invalid_action_token": {
+              "count": 0,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": null,
+              "error_type_accuracy": null,
+              "joint_diagnosis_accuracy": null
+            },
+            "goal_not_reached": {
+              "count": 5,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            }
+          }
+        },
+        "8+": {
+          "count": 2,
+          "valid_count": 0,
+          "invalid_count": 2,
+          "correct_classification_count": 0,
+          "classification_accuracy": 0.0,
+          "format_error_count": 0,
+          "format_error_rate": 0.0,
+          "macro_f1": 0.0,
+          "first_error_localization_count": 0,
+          "first_error_localization_accuracy": 0.0,
+          "error_type_count": 0,
+          "error_type_accuracy": 0.0,
+          "joint_diagnosis_count": 0,
+          "joint_diagnosis_accuracy": 0.0,
+          "classes": {
+            "valid": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 0,
+              "support": 0,
+              "f1": 0.0
+            },
+            "invalid": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "support": 2,
+              "f1": 0.0
+            }
+          },
+          "by_reason": {
+            "obstacle_collision": {
+              "count": 1,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "out_of_bounds": {
+              "count": 1,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "invalid_action_token": {
+              "count": 0,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": null,
+              "error_type_accuracy": null,
+              "joint_diagnosis_accuracy": null
+            },
+            "goal_not_reached": {
+              "count": 0,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": null,
+              "error_type_accuracy": null,
+              "joint_diagnosis_accuracy": null
+            }
+          }
+        }
+      },
+      "hard_invalid": {
+        "count": 0,
+        "applicable": false
+      },
+      "ordinary_invalid": {
+        "count": 0,
+        "applicable": false
+      },
+      "valid_shortest": {
+        "count": 30,
+        "valid_count": 30,
+        "invalid_count": 0,
+        "correct_classification_count": 28,
+        "classification_accuracy": 0.9333333333333333,
+        "format_error_count": 0,
+        "format_error_rate": 0.0,
+        "macro_f1": 0.4827586206896552,
+        "first_error_localization_count": 0,
+        "first_error_localization_accuracy": null,
+        "error_type_count": 0,
+        "error_type_accuracy": null,
+        "joint_diagnosis_count": 0,
+        "joint_diagnosis_accuracy": null,
+        "classes": {
+          "valid": {
+            "tp": 28,
+            "fp": 0,
+            "fn": 2,
+            "support": 30,
+            "f1": 0.9655172413793104
+          },
+          "invalid": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0,
+            "support": 0,
+            "f1": 0.0
+          }
+        },
+        "by_reason": {
+          "obstacle_collision": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          },
+          "out_of_bounds": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          },
+          "invalid_action_token": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          },
+          "goal_not_reached": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          }
+        },
+        "interface_failure_count": 0,
+        "valid_false_invalid_count": 2,
+        "valid_false_invalid_rate": 0.06666666666666667,
+        "invalid_detected_count": 0,
+        "invalid_detection_recall": null,
+        "confusion": {
+          "valid->valid": 28,
+          "valid->invalid": 2
+        },
+        "invalid_diagnosis_outcomes": {},
+        "tag_confusion": {
+          "continue->continue": 117,
+          "valid_end->valid_end": 28,
+          "valid_end->goal_not_reached": 2
+        },
+        "later_error_localization": {
+          "count": 0,
+          "correct_count": 0
+        },
+        "constant_step1_reference": {
+          "invalid_count": 0,
+          "unconditional_accuracy": null,
+          "classification_conditioned_accuracy": null
+        },
+        "by_candidate_length": {
+          "0-4": {
+            "count": 20,
+            "valid_count": 20,
+            "invalid_count": 0,
+            "correct_classification_count": 18,
+            "classification_accuracy": 0.9,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.47368421052631576,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_count": 0,
+            "error_type_accuracy": null,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": null,
+            "classes": {
+              "valid": {
+                "tp": 18,
+                "fp": 0,
+                "fn": 2,
+                "support": 20,
+                "f1": 0.9473684210526315
+              },
+              "invalid": {
+                "tp": 0,
+                "fp": 2,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "5-7": {
+            "count": 10,
+            "valid_count": 10,
+            "invalid_count": 0,
+            "correct_classification_count": 10,
+            "classification_accuracy": 1.0,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.5,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_count": 0,
+            "error_type_accuracy": null,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": null,
+            "classes": {
+              "valid": {
+                "tp": 10,
+                "fp": 0,
+                "fn": 0,
+                "support": 10,
+                "f1": 1.0
+              },
+              "invalid": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "8+": {
+            "count": 0
+          }
+        }
+      },
+      "valid_nonoptimal": {
+        "count": 0
+      }
+    },
+    "C_invalid80": {
+      "count": 80,
+      "valid_count": 0,
+      "invalid_count": 80,
+      "correct_classification_count": 42,
+      "classification_accuracy": 0.525,
+      "format_error_count": 0,
+      "format_error_rate": 0.0,
+      "macro_f1": 0.3442622950819672,
+      "first_error_localization_count": 26,
+      "first_error_localization_accuracy": 0.325,
+      "error_type_count": 24,
+      "error_type_accuracy": 0.3,
+      "joint_diagnosis_count": 24,
+      "joint_diagnosis_accuracy": 0.3,
+      "classes": {
+        "valid": {
+          "tp": 0,
+          "fp": 38,
+          "fn": 0,
+          "support": 0,
+          "f1": 0.0
+        },
+        "invalid": {
+          "tp": 42,
+          "fp": 0,
+          "fn": 38,
+          "support": 80,
+          "f1": 0.6885245901639344
+        }
+      },
+      "by_reason": {
+        "obstacle_collision": {
+          "count": 20,
+          "first_error_localization_count": 2,
+          "error_type_count": 0,
+          "joint_diagnosis_count": 0,
+          "first_error_localization_accuracy": 0.1,
+          "error_type_accuracy": 0.0,
+          "joint_diagnosis_accuracy": 0.0
+        },
+        "out_of_bounds": {
+          "count": 20,
+          "first_error_localization_count": 4,
+          "error_type_count": 4,
+          "joint_diagnosis_count": 4,
+          "first_error_localization_accuracy": 0.2,
+          "error_type_accuracy": 0.2,
+          "joint_diagnosis_accuracy": 0.2
+        },
+        "invalid_action_token": {
+          "count": 20,
+          "first_error_localization_count": 20,
+          "error_type_count": 20,
+          "joint_diagnosis_count": 20,
+          "first_error_localization_accuracy": 1.0,
+          "error_type_accuracy": 1.0,
+          "joint_diagnosis_accuracy": 1.0
+        },
+        "goal_not_reached": {
+          "count": 20,
+          "first_error_localization_count": 0,
+          "error_type_count": 0,
+          "joint_diagnosis_count": 0,
+          "first_error_localization_accuracy": 0.0,
+          "error_type_accuracy": 0.0,
+          "joint_diagnosis_accuracy": 0.0
+        }
+      },
+      "interface_failure_count": 0,
+      "valid_false_invalid_count": 0,
+      "valid_false_invalid_rate": null,
+      "invalid_detected_count": 42,
+      "invalid_detection_recall": 0.525,
+      "confusion": {
+        "invalid->invalid": 42,
+        "invalid->valid": 38
+      },
+      "invalid_diagnosis_outcomes": {
+        "late_error": 15,
+        "joint_correct": 24,
+        "right_step_wrong_type": 2,
+        "missed_invalid": 38,
+        "premature_error": 1
+      },
+      "tag_confusion": {
+        "continue->continue": 271,
+        "obstacle_collision->continue": 18,
+        "invalid_action_token->invalid_action_token": 20,
+        "obstacle_collision->out_of_bounds": 2,
+        "goal_not_reached->valid_end": 20,
+        "out_of_bounds->out_of_bounds": 4,
+        "out_of_bounds->continue": 16,
+        "continue->obstacle_collision": 1
+      },
+      "later_error_localization": {
+        "count": 59,
+        "correct_count": 16
+      },
+      "constant_step1_reference": {
+        "invalid_count": 80,
+        "unconditional_accuracy": 0.2625,
+        "classification_conditioned_accuracy": 0.2125
+      },
+      "by_candidate_length": {
+        "0-4": {
+          "count": 6,
+          "valid_count": 0,
+          "invalid_count": 6,
+          "correct_classification_count": 2,
+          "classification_accuracy": 0.3333333333333333,
+          "format_error_count": 0,
+          "format_error_rate": 0.0,
+          "macro_f1": 0.25,
+          "first_error_localization_count": 1,
+          "first_error_localization_accuracy": 0.16666666666666666,
+          "error_type_count": 1,
+          "error_type_accuracy": 0.16666666666666666,
+          "joint_diagnosis_count": 1,
+          "joint_diagnosis_accuracy": 0.16666666666666666,
+          "classes": {
+            "valid": {
+              "tp": 0,
+              "fp": 4,
+              "fn": 0,
+              "support": 0,
+              "f1": 0.0
+            },
+            "invalid": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 4,
+              "support": 6,
+              "f1": 0.5
+            }
+          },
+          "by_reason": {
+            "obstacle_collision": {
+              "count": 1,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "out_of_bounds": {
+              "count": 1,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "invalid_action_token": {
+              "count": 1,
+              "first_error_localization_count": 1,
+              "error_type_count": 1,
+              "joint_diagnosis_count": 1,
+              "first_error_localization_accuracy": 1.0,
+              "error_type_accuracy": 1.0,
+              "joint_diagnosis_accuracy": 1.0
+            },
+            "goal_not_reached": {
+              "count": 3,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            }
+          }
+        },
+        "5-7": {
+          "count": 34,
+          "valid_count": 0,
+          "invalid_count": 34,
+          "correct_classification_count": 18,
+          "classification_accuracy": 0.5294117647058824,
+          "format_error_count": 0,
+          "format_error_rate": 0.0,
+          "macro_f1": 0.34615384615384615,
+          "first_error_localization_count": 10,
+          "first_error_localization_accuracy": 0.29411764705882354,
+          "error_type_count": 9,
+          "error_type_accuracy": 0.2647058823529412,
+          "joint_diagnosis_count": 9,
+          "joint_diagnosis_accuracy": 0.2647058823529412,
+          "classes": {
+            "valid": {
+              "tp": 0,
+              "fp": 16,
+              "fn": 0,
+              "support": 0,
+              "f1": 0.0
+            },
+            "invalid": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 16,
+              "support": 34,
+              "f1": 0.6923076923076923
+            }
+          },
+          "by_reason": {
+            "obstacle_collision": {
+              "count": 6,
+              "first_error_localization_count": 1,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.16666666666666666,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "out_of_bounds": {
+              "count": 10,
+              "first_error_localization_count": 1,
+              "error_type_count": 1,
+              "joint_diagnosis_count": 1,
+              "first_error_localization_accuracy": 0.1,
+              "error_type_accuracy": 0.1,
+              "joint_diagnosis_accuracy": 0.1
+            },
+            "invalid_action_token": {
+              "count": 8,
+              "first_error_localization_count": 8,
+              "error_type_count": 8,
+              "joint_diagnosis_count": 8,
+              "first_error_localization_accuracy": 1.0,
+              "error_type_accuracy": 1.0,
+              "joint_diagnosis_accuracy": 1.0
+            },
+            "goal_not_reached": {
+              "count": 10,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            }
+          }
+        },
+        "8+": {
+          "count": 40,
+          "valid_count": 0,
+          "invalid_count": 40,
+          "correct_classification_count": 22,
+          "classification_accuracy": 0.55,
+          "format_error_count": 0,
+          "format_error_rate": 0.0,
+          "macro_f1": 0.3548387096774194,
+          "first_error_localization_count": 15,
+          "first_error_localization_accuracy": 0.375,
+          "error_type_count": 14,
+          "error_type_accuracy": 0.35,
+          "joint_diagnosis_count": 14,
+          "joint_diagnosis_accuracy": 0.35,
+          "classes": {
+            "valid": {
+              "tp": 0,
+              "fp": 18,
+              "fn": 0,
+              "support": 0,
+              "f1": 0.0
+            },
+            "invalid": {
+              "tp": 22,
+              "fp": 0,
+              "fn": 18,
+              "support": 40,
+              "f1": 0.7096774193548387
+            }
+          },
+          "by_reason": {
+            "obstacle_collision": {
+              "count": 13,
+              "first_error_localization_count": 1,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.07692307692307693,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            },
+            "out_of_bounds": {
+              "count": 9,
+              "first_error_localization_count": 3,
+              "error_type_count": 3,
+              "joint_diagnosis_count": 3,
+              "first_error_localization_accuracy": 0.3333333333333333,
+              "error_type_accuracy": 0.3333333333333333,
+              "joint_diagnosis_accuracy": 0.3333333333333333
+            },
+            "invalid_action_token": {
+              "count": 11,
+              "first_error_localization_count": 11,
+              "error_type_count": 11,
+              "joint_diagnosis_count": 11,
+              "first_error_localization_accuracy": 1.0,
+              "error_type_accuracy": 1.0,
+              "joint_diagnosis_accuracy": 1.0
+            },
+            "goal_not_reached": {
+              "count": 7,
+              "first_error_localization_count": 0,
+              "error_type_count": 0,
+              "joint_diagnosis_count": 0,
+              "first_error_localization_accuracy": 0.0,
+              "error_type_accuracy": 0.0,
+              "joint_diagnosis_accuracy": 0.0
+            }
+          }
+        }
+      },
+      "hard_invalid": {
+        "count": 30,
+        "valid_count": 0,
+        "invalid_count": 30,
+        "correct_classification_count": 26,
+        "classification_accuracy": 0.8666666666666667,
+        "format_error_count": 0,
+        "format_error_rate": 0.0,
+        "macro_f1": 0.4642857142857143,
+        "first_error_localization_count": 14,
+        "first_error_localization_accuracy": 0.4666666666666667,
+        "error_type_count": 13,
+        "error_type_accuracy": 0.43333333333333335,
+        "joint_diagnosis_count": 13,
+        "joint_diagnosis_accuracy": 0.43333333333333335,
+        "classes": {
+          "valid": {
+            "tp": 0,
+            "fp": 4,
+            "fn": 0,
+            "support": 0,
+            "f1": 0.0
+          },
+          "invalid": {
+            "tp": 26,
+            "fp": 0,
+            "fn": 4,
+            "support": 30,
+            "f1": 0.9285714285714286
+          }
+        },
+        "by_reason": {
+          "obstacle_collision": {
+            "count": 10,
+            "first_error_localization_count": 1,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": 0.1,
+            "error_type_accuracy": 0.0,
+            "joint_diagnosis_accuracy": 0.0
+          },
+          "out_of_bounds": {
+            "count": 10,
+            "first_error_localization_count": 3,
+            "error_type_count": 3,
+            "joint_diagnosis_count": 3,
+            "first_error_localization_accuracy": 0.3,
+            "error_type_accuracy": 0.3,
+            "joint_diagnosis_accuracy": 0.3
+          },
+          "invalid_action_token": {
+            "count": 10,
+            "first_error_localization_count": 10,
+            "error_type_count": 10,
+            "joint_diagnosis_count": 10,
+            "first_error_localization_accuracy": 1.0,
+            "error_type_accuracy": 1.0,
+            "joint_diagnosis_accuracy": 1.0
+          },
+          "goal_not_reached": {
+            "count": 0,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": null,
+            "error_type_accuracy": null,
+            "joint_diagnosis_accuracy": null
+          }
+        },
+        "interface_failure_count": 0,
+        "valid_false_invalid_count": 0,
+        "valid_false_invalid_rate": null,
+        "invalid_detected_count": 26,
+        "invalid_detection_recall": 0.8666666666666667,
+        "confusion": {
+          "invalid->invalid": 26,
+          "invalid->valid": 4
+        },
+        "invalid_diagnosis_outcomes": {
+          "late_error": 12,
+          "right_step_wrong_type": 1,
+          "joint_correct": 13,
+          "missed_invalid": 4
+        },
+        "tag_confusion": {
+          "continue->continue": 39,
+          "obstacle_collision->continue": 9,
+          "obstacle_collision->out_of_bounds": 1,
+          "out_of_bounds->out_of_bounds": 3,
+          "invalid_action_token->invalid_action_token": 10,
+          "out_of_bounds->continue": 7
+        },
+        "later_error_localization": {
+          "count": 16,
+          "correct_count": 8
+        },
+        "constant_step1_reference": {
+          "invalid_count": 30,
+          "unconditional_accuracy": 0.4666666666666667,
+          "classification_conditioned_accuracy": 0.4
+        },
+        "by_candidate_length": {
+          "0-4": {
+            "count": 1,
+            "valid_count": 0,
+            "invalid_count": 1,
+            "correct_classification_count": 1,
+            "classification_accuracy": 1.0,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.5,
+            "first_error_localization_count": 1,
+            "first_error_localization_accuracy": 1.0,
+            "error_type_count": 1,
+            "error_type_accuracy": 1.0,
+            "joint_diagnosis_count": 1,
+            "joint_diagnosis_accuracy": 1.0,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "support": 1,
+                "f1": 1.0
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "out_of_bounds": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "invalid_action_token": {
+                "count": 1,
+                "first_error_localization_count": 1,
+                "error_type_count": 1,
+                "joint_diagnosis_count": 1,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "5-7": {
+            "count": 12,
+            "valid_count": 0,
+            "invalid_count": 12,
+            "correct_classification_count": 11,
+            "classification_accuracy": 0.9166666666666666,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.4782608695652174,
+            "first_error_localization_count": 5,
+            "first_error_localization_accuracy": 0.4166666666666667,
+            "error_type_count": 5,
+            "error_type_accuracy": 0.4166666666666667,
+            "joint_diagnosis_count": 5,
+            "joint_diagnosis_accuracy": 0.4166666666666667,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 1,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 11,
+                "fp": 0,
+                "fn": 1,
+                "support": 12,
+                "f1": 0.9565217391304348
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 3,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 5,
+                "first_error_localization_count": 1,
+                "error_type_count": 1,
+                "joint_diagnosis_count": 1,
+                "first_error_localization_accuracy": 0.2,
+                "error_type_accuracy": 0.2,
+                "joint_diagnosis_accuracy": 0.2
+              },
+              "invalid_action_token": {
+                "count": 4,
+                "first_error_localization_count": 4,
+                "error_type_count": 4,
+                "joint_diagnosis_count": 4,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          },
+          "8+": {
+            "count": 17,
+            "valid_count": 0,
+            "invalid_count": 17,
+            "correct_classification_count": 14,
+            "classification_accuracy": 0.8235294117647058,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.45161290322580644,
+            "first_error_localization_count": 8,
+            "first_error_localization_accuracy": 0.47058823529411764,
+            "error_type_count": 7,
+            "error_type_accuracy": 0.4117647058823529,
+            "joint_diagnosis_count": 7,
+            "joint_diagnosis_accuracy": 0.4117647058823529,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 3,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 14,
+                "fp": 0,
+                "fn": 3,
+                "support": 17,
+                "f1": 0.9032258064516129
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 7,
+                "first_error_localization_count": 1,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.14285714285714285,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 5,
+                "first_error_localization_count": 2,
+                "error_type_count": 2,
+                "joint_diagnosis_count": 2,
+                "first_error_localization_accuracy": 0.4,
+                "error_type_accuracy": 0.4,
+                "joint_diagnosis_accuracy": 0.4
+              },
+              "invalid_action_token": {
+                "count": 5,
+                "first_error_localization_count": 5,
+                "error_type_count": 5,
+                "joint_diagnosis_count": 5,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              }
+            }
+          }
+        }
+      },
+      "ordinary_invalid": {
+        "count": 50,
+        "valid_count": 0,
+        "invalid_count": 50,
+        "correct_classification_count": 16,
+        "classification_accuracy": 0.32,
+        "format_error_count": 0,
+        "format_error_rate": 0.0,
+        "macro_f1": 0.24242424242424243,
+        "first_error_localization_count": 12,
+        "first_error_localization_accuracy": 0.24,
+        "error_type_count": 11,
+        "error_type_accuracy": 0.22,
+        "joint_diagnosis_count": 11,
+        "joint_diagnosis_accuracy": 0.22,
+        "classes": {
+          "valid": {
+            "tp": 0,
+            "fp": 34,
+            "fn": 0,
+            "support": 0,
+            "f1": 0.0
+          },
+          "invalid": {
+            "tp": 16,
+            "fp": 0,
+            "fn": 34,
+            "support": 50,
+            "f1": 0.48484848484848486
+          }
+        },
+        "by_reason": {
+          "obstacle_collision": {
+            "count": 10,
+            "first_error_localization_count": 1,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": 0.1,
+            "error_type_accuracy": 0.0,
+            "joint_diagnosis_accuracy": 0.0
+          },
+          "out_of_bounds": {
+            "count": 10,
+            "first_error_localization_count": 1,
+            "error_type_count": 1,
+            "joint_diagnosis_count": 1,
+            "first_error_localization_accuracy": 0.1,
+            "error_type_accuracy": 0.1,
+            "joint_diagnosis_accuracy": 0.1
+          },
+          "invalid_action_token": {
+            "count": 10,
+            "first_error_localization_count": 10,
+            "error_type_count": 10,
+            "joint_diagnosis_count": 10,
+            "first_error_localization_accuracy": 1.0,
+            "error_type_accuracy": 1.0,
+            "joint_diagnosis_accuracy": 1.0
+          },
+          "goal_not_reached": {
+            "count": 20,
+            "first_error_localization_count": 0,
+            "error_type_count": 0,
+            "joint_diagnosis_count": 0,
+            "first_error_localization_accuracy": 0.0,
+            "error_type_accuracy": 0.0,
+            "joint_diagnosis_accuracy": 0.0
+          }
+        },
+        "interface_failure_count": 0,
+        "valid_false_invalid_count": 0,
+        "valid_false_invalid_rate": null,
+        "invalid_detected_count": 16,
+        "invalid_detection_recall": 0.32,
+        "confusion": {
+          "invalid->invalid": 16,
+          "invalid->valid": 34
+        },
+        "invalid_diagnosis_outcomes": {
+          "joint_correct": 11,
+          "missed_invalid": 34,
+          "late_error": 3,
+          "right_step_wrong_type": 1,
+          "premature_error": 1
+        },
+        "tag_confusion": {
+          "continue->continue": 232,
+          "invalid_action_token->invalid_action_token": 10,
+          "goal_not_reached->valid_end": 20,
+          "out_of_bounds->continue": 9,
+          "obstacle_collision->continue": 9,
+          "out_of_bounds->out_of_bounds": 1,
+          "obstacle_collision->out_of_bounds": 1,
+          "continue->obstacle_collision": 1
+        },
+        "later_error_localization": {
+          "count": 43,
+          "correct_count": 8
+        },
+        "constant_step1_reference": {
+          "invalid_count": 50,
+          "unconditional_accuracy": 0.14,
+          "classification_conditioned_accuracy": 0.1
+        },
+        "by_candidate_length": {
+          "0-4": {
+            "count": 5,
+            "valid_count": 0,
+            "invalid_count": 5,
+            "correct_classification_count": 1,
+            "classification_accuracy": 0.2,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.16666666666666666,
+            "first_error_localization_count": 0,
+            "first_error_localization_accuracy": 0.0,
+            "error_type_count": 0,
+            "error_type_accuracy": 0.0,
+            "joint_diagnosis_count": 0,
+            "joint_diagnosis_accuracy": 0.0,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 4,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 4,
+                "support": 5,
+                "f1": 0.3333333333333333
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 1,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 1,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "invalid_action_token": {
+                "count": 0,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": null,
+                "error_type_accuracy": null,
+                "joint_diagnosis_accuracy": null
+              },
+              "goal_not_reached": {
+                "count": 3,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              }
+            }
+          },
+          "5-7": {
+            "count": 22,
+            "valid_count": 0,
+            "invalid_count": 22,
+            "correct_classification_count": 7,
+            "classification_accuracy": 0.3181818181818182,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.2413793103448276,
+            "first_error_localization_count": 5,
+            "first_error_localization_accuracy": 0.22727272727272727,
+            "error_type_count": 4,
+            "error_type_accuracy": 0.18181818181818182,
+            "joint_diagnosis_count": 4,
+            "joint_diagnosis_accuracy": 0.18181818181818182,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 15,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 7,
+                "fp": 0,
+                "fn": 15,
+                "support": 22,
+                "f1": 0.4827586206896552
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 3,
+                "first_error_localization_count": 1,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.3333333333333333,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 5,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "invalid_action_token": {
+                "count": 4,
+                "first_error_localization_count": 4,
+                "error_type_count": 4,
+                "joint_diagnosis_count": 4,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 10,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              }
+            }
+          },
+          "8+": {
+            "count": 23,
+            "valid_count": 0,
+            "invalid_count": 23,
+            "correct_classification_count": 8,
+            "classification_accuracy": 0.34782608695652173,
+            "format_error_count": 0,
+            "format_error_rate": 0.0,
+            "macro_f1": 0.25806451612903225,
+            "first_error_localization_count": 7,
+            "first_error_localization_accuracy": 0.30434782608695654,
+            "error_type_count": 7,
+            "error_type_accuracy": 0.30434782608695654,
+            "joint_diagnosis_count": 7,
+            "joint_diagnosis_accuracy": 0.30434782608695654,
+            "classes": {
+              "valid": {
+                "tp": 0,
+                "fp": 15,
+                "fn": 0,
+                "support": 0,
+                "f1": 0.0
+              },
+              "invalid": {
+                "tp": 8,
+                "fp": 0,
+                "fn": 15,
+                "support": 23,
+                "f1": 0.5161290322580645
+              }
+            },
+            "by_reason": {
+              "obstacle_collision": {
+                "count": 6,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              },
+              "out_of_bounds": {
+                "count": 4,
+                "first_error_localization_count": 1,
+                "error_type_count": 1,
+                "joint_diagnosis_count": 1,
+                "first_error_localization_accuracy": 0.25,
+                "error_type_accuracy": 0.25,
+                "joint_diagnosis_accuracy": 0.25
+              },
+              "invalid_action_token": {
+                "count": 6,
+                "first_error_localization_count": 6,
+                "error_type_count": 6,
+                "joint_diagnosis_count": 6,
+                "first_error_localization_accuracy": 1.0,
+                "error_type_accuracy": 1.0,
+                "joint_diagnosis_accuracy": 1.0
+              },
+              "goal_not_reached": {
+                "count": 7,
+                "first_error_localization_count": 0,
+                "error_type_count": 0,
+                "joint_diagnosis_count": 0,
+                "first_error_localization_accuracy": 0.0,
+                "error_type_accuracy": 0.0,
+                "joint_diagnosis_accuracy": 0.0
+              }
+            }
+          }
+        }
+      },
+      "valid_shortest": {
+        "count": 0
+      },
+      "valid_nonoptimal": {
+        "count": 0
+      }
+    }
+  },
+  "coordinate_diagnostics": {
+    "C140": {
+      "supervised_positions": 746,
+      "row_correct": 176,
+      "col_correct": 174,
+      "row_accuracy": 0.2359249329758713,
+      "col_accuracy": 0.23324396782841822,
+      "mean_L1_coordinate_error": null,
+      "decisive_mean_L1_error": null,
+      "learned_displacement_vectors": null,
+      "pair_correct": 43,
+      "pair_accuracy": 0.057640750670241284,
+      "decisive_positions": 120,
+      "decisive_pair_correct": 8,
+      "decisive_pair_accuracy": 0.06666666666666667,
+      "outside_frozen_auxiliary_bins": 12,
+      "frozen_auxiliary_bins": [
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "continuous_coordinate_mse": null,
+      "missing_predictions": 0,
+      "truth_used_only_offline": true
+    },
+    "G60": {
+      "supervised_positions": 270,
+      "row_correct": 77,
+      "col_correct": 66,
+      "row_accuracy": 0.2851851851851852,
+      "col_accuracy": 0.24444444444444444,
+      "mean_L1_coordinate_error": null,
+      "decisive_mean_L1_error": null,
+      "learned_displacement_vectors": null,
+      "pair_correct": 22,
+      "pair_accuracy": 0.08148148148148149,
+      "decisive_positions": 60,
+      "decisive_pair_correct": 2,
+      "decisive_pair_accuracy": 0.03333333333333333,
+      "outside_frozen_auxiliary_bins": 4,
+      "frozen_auxiliary_bins": [
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "continuous_coordinate_mse": null,
+      "missing_predictions": 0,
+      "truth_used_only_offline": true
+    },
+    "C_invalid80": {
+      "supervised_positions": 332,
+      "row_correct": 66,
+      "col_correct": 57,
+      "row_accuracy": 0.19879518072289157,
+      "col_accuracy": 0.1716867469879518,
+      "mean_L1_coordinate_error": null,
+      "decisive_mean_L1_error": null,
+      "learned_displacement_vectors": null,
+      "pair_correct": 9,
+      "pair_accuracy": 0.02710843373493976,
+      "decisive_positions": 60,
+      "decisive_pair_correct": 1,
+      "decisive_pair_accuracy": 0.016666666666666666,
+      "outside_frozen_auxiliary_bins": 12,
+      "frozen_auxiliary_bins": [
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "continuous_coordinate_mse": null,
+      "missing_predictions": 0,
+      "truth_used_only_offline": true
+    }
+  },
+  "state_diagnostics": {
+    "C140": {
+      "applicable": false,
+      "reason": "无递推连续状态"
+    },
+    "G60": {
+      "applicable": false,
+      "reason": "无递推连续状态"
+    },
+    "C_invalid80": {
+      "applicable": false,
+      "reason": "无递推连续状态"
+    }
+  },
+  "spatial_auxiliary_diagnostics": {
+    "C140": {
+      "applicable": false,
+      "reason": "无空间辅助头"
+    },
+    "G60": {
+      "applicable": false,
+      "reason": "无空间辅助头"
+    },
+    "C_invalid80": {
+      "applicable": false,
+      "reason": "无空间辅助头"
+    }
+  },
+  "tracker": false,
+  "calibrated": false,
+  "selection": "frozen_6x6_dev_configuration",
+  "executor_used_in_prediction": false,
+  "training_records": 0,
+  "calibration": {
+    "fit_grid": [
+      6,
+      6
+    ],
+    "fit_split": "dev",
+    "new_fit": false,
+    "biases": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "source": {
+      "fingerprint": "337e0770232d888e59d9cbcfa634733eb3139127ad0140146cf0af4af8e7c73b",
+      "file": "configs/improvement_verify_multitask_pathwise/study/t5_base/no_tracker/calibration.json",
+      "sha256": "84894201e789280f49e8334602e26da447e614b952190cdebf81932b4b90b349",
+      "fit_grid_size": [
+        6,
+        6
+      ]
+    }
+  },
+  "test_suite": "test_7x7",
+  "training_grid": [
+    6,
+    6
+  ],
+  "evaluation_grid": [
+    7,
+    7
+  ],
+  "new_training_updates": 0,
+  "new_calibration_records": 0,
+  "test_used_for_selection": false,
+  "fingerprint": "8f6f5404f6d0ce44f04fcb94e8643bbafca536d2f4f6b4b95006a95116b862f5",
+  "case_files": {
+    "cases/sample_0007ce8e2519077a66610c29.json": "5bb6237b99c99557c3db8e5a47d85680f35f751ee028b41359d7530c6e09e3f1",
+    "cases/sample_00879e7fe494fd8abff5e5e5.json": "e6eee8596e59490bf7e68beb9df355fa96e9fc854ed7a83544782e4e80b4baa7",
+    "cases/sample_012b8b9c23c45765f7df6d3c.json": "d6bbe87422937a334bf6a1bbf5aefec8682c7084abdc97634d40925648bb46cc",
+    "cases/sample_01302fdbee50f2d35aa01b2c.json": "711fb3e7c0d7063f49889a3b597ebe682ab0e1b0323375e0049ec6a990590e88",
+    "cases/sample_01c8f3e7dfff134fde14e6ac.json": "c96aa85877c9ba9e5c78ca961fc2cde4a479ee280e89b46e4d6a538ceb5b3c28",
+    "cases/sample_01e30b27b8a1a069538f179a.json": "9adc07e7762e80db6daa9249db5220069a54d2f21d7d953b27805488c91c3395",
+    "cases/sample_06cc7c417a1f05a0fb7a3d38.json": "e2f7e93b7c456cdd73ff9959c65fb19819b8295bfdcc4bf351e4999ee94b8ae6",
+    "cases/sample_083546aba8d8e2d30cbc2d0a.json": "a6d5a84c15698fad65796b550164cbd4f5feb9ca6585b38f5a55b93c092c2fbb",
+    "cases/sample_083e08be36cdec622df4e671.json": "44f2fccd865070b4cc9a5a228cd54fc82551075025fe3cab61535a78f4ee0c38",
+    "cases/sample_0926bd797caea3423daa63c4.json": "b15cac3377a24346e9f7dac2cd1c73ec72b177d99031219b36e0d7f9a870ad31",
+    "cases/sample_09ae0e876745cb8dd076abc0.json": "9dda011e023e386313fefc22a0699ad6370da9f725828a498329979c0bc09736",
+    "cases/sample_0bedc2b7d8f6bf170b05502f.json": "49602fb3e5239405a17e24379d1146145ec5837d21e75466dee999ce5f752757",
+    "cases/sample_0c7f4d3d14068f3a6f220f2e.json": "44c8bde673d0faaab553e88b1df9e8d8f15e58a7c3a97f40a3f2770e707700b5",
+    "cases/sample_0d3d2c7e3a8a9b4504f4b872.json": "2539542847ed07fb683b94fd55b2d43e3f7e28018d9d63fd6587c3c87df89ea7",
+    "cases/sample_1068d7e248a9d6bb40e93013.json": "1ddfa807d66a5c28eeabd85e3cbcc93b29583748f87e1bb738f5438760e16f60",
+    "cases/sample_10f3c9a8d79b6b29cef78f27.json": "31c4bd41b30b8f5956a7ebc3c9350fa235ba6f2c2e25f81e27d8001857d4bf08",
+    "cases/sample_1436cc05d4bde34cbd7a49f0.json": "585b523dcf315fc59879f6bb00d58f5736f5a226bd8104c863d5a171a4e48148",
+    "cases/sample_157f036c3c032574e791da50.json": "afa4848de6906c9b0a4f9372368b58909c252f5c523323faf12a859bd4b0235f",
+    "cases/sample_15f15f1127a6dbfa0a45a037.json": "e6fddc38fb9d8b88b4fe2d0b80ea6b06acb4c2c145519a208ae2bab1d74fafca",
+    "cases/sample_16244d08be2f5ecd52964b9b.json": "4f33cb1fac0a82864ba5215118663a2e62e34079f67de2666a16c601be88472a",
+    "cases/sample_19b14e69c966d34c5507d6ee.json": "6066085c6ce30ee494f2495d3b6f9328cdb4a3edbcde29b02d3af132f4808af6",
+    "cases/sample_19fcfbb6a1a64c75b3c59d35.json": "5a4906ff44784f9b2ef45438ae5ed3dd44023837da60e8248e61474c1e8d0d8a",
+    "cases/sample_1ca53d7ea167b460742dae3f.json": "e9c3b1934abf63bab87780624a4485816cdc761eddf1359adbd15f2013606f42",
+    "cases/sample_1cb59c71d8747cd1e2a40647.json": "d58fe1686259cf958b00225b0a1cfec7bfae5d2f03c7382b4c6841ab8af8a0b3",
+    "cases/sample_1cbcd8fe74a7315edd6d36ba.json": "bca0392a6a86a7b67b4446e7f01a24a180a39fb8a393ffbed27d224249068fc0",
+    "cases/sample_1d977c9884adfe09c3eba345.json": "9b0863a5af63296be6fae48edfbb1f7bfffc188ac84235efa2874a21311f710d",
+    "cases/sample_1dd1036382a2df66de44e17a.json": "f37ed5971fe7e2124ce87e1340e5b8d9ba43b17cdb0f15ac81cb474b01863780",
+    "cases/sample_1f051f9705e30cd166e77f81.json": "14254e1b35083f94a79f36479acf33d285a99e42ba6d542d69998b087dd105aa",
+    "cases/sample_20251380b6ec30ad1b57bd8e.json": "0f03a7ee57c16a333ef53878048b866cfd13773e32845f825c2cfc24ee8536ca",
+    "cases/sample_208d7a6bf6abdfc32a3e5359.json": "c6ec86fffe2d08fcb4883afca54257072a313ace4221a24b833fdc78d40abe69",
+    "cases/sample_208f5cb8a8553d6e3e0dd292.json": "52644f79a74964e1794d52c86502356648bfd8c222202a9c062da1348c7f5af8",
+    "cases/sample_21587dc5b4013fcfd856c850.json": "05a9526acf64c39628cf3c96420eaa5441c671a03f3a11798f3097c7c6d3cd51",
+    "cases/sample_2281da7353d81ba003234d1e.json": "9de4c30a0d70773808d1288431021218ad75a395a9605bf291d32dcc0b0a2fc6",
+    "cases/sample_277e23c5892483a494a21fba.json": "b4a8f2f4092630c3962898cde1a4bbf825132dabbbd0ddb6e02912c0fc1c9ec2",
+    "cases/sample_2953ed6d16cd6acf692e659f.json": "13b6deb79b94c9cdcf871c96958be1d80a1c956fc6c52b3b7a2d72cf3a1055f3",
+    "cases/sample_2bfb58a1bea3c0e5cec40ae4.json": "c0e04e808439cbc87032409a32b40d280f1671b6aacaa3a6e63993a503846239",
+    "cases/sample_2c6107619ddc1dabe81f529d.json": "42ac7259e67e0569567369874c5e95ab690a42bfafe36a00cf4b90e3cf668a6d",
+    "cases/sample_2c7263b6e87acf0462aaab4e.json": "9cfa2000bb1d9d42aa933f931a169235e2f137aeb5b43386615ccb98d6d83970",
+    "cases/sample_2cf9c3a5edb237b1cabd5851.json": "04c5dddf071bfefc183f63e9a0fe1d83cbc954ca668bde38ff15027f4809912d",
+    "cases/sample_2e82be6daa6d1261e593ae8f.json": "2986b77b1fbdf3765220ffdfaba9ff01616755629c659642026d2e83530f54e5",
+    "cases/sample_2ff9b64a9c6e9d9dfc4ee3ce.json": "7bc6b364d4ca68e85d54dd1dbdd166e474c59e937e48d3ba03e48f40bd5305f2",
+    "cases/sample_3187d764c2d88721e9f42c53.json": "f9fd56a2abb5daaa81d0167e21b3a862a0035fd20b1bd267512f8744146ffab9",
+    "cases/sample_320c16b607b6893dcf94ba02.json": "77672c35767f86ac97d1480d2e0a21568d52a1a19ed8f0d60e1c71cda6ef06a1",
+    "cases/sample_338ca895046b2182d296c68c.json": "34cb4b891817d21a0caef78c0e7e2fceb5b8b7ba87254de9bc0db944dbf839a5",
+    "cases/sample_370dfe5d764ed1e0e31b26a7.json": "173048287acb2c6009d69f632c441766c49a8042513a776d8fb545f370463065",
+    "cases/sample_377eddc71c9ce28c8b3ef742.json": "e6e7a857673d168a3b832d8a072317b04919c453a985191de71ecc1243996a88",
+    "cases/sample_38982d0d6038d5b0118794e5.json": "e771f3a974eb6c97ee911abc95e61bfe1378371b475841bfb39986fd1b4733d4",
+    "cases/sample_389df86f72303b5f5d3f7b7c.json": "1d5e599b41f9f4d005dbf0bf08450dca3e6a4d0c5bba2cb0762ece68c531030e",
+    "cases/sample_3a443fd13829675314d0fce5.json": "f59f6ddeeefd83e040b76d59a8e6e766fb1a124c5db35914ddfaf888614b7c91",
+    "cases/sample_3af77d7ae70fe04d0ebc57a3.json": "334e16a80319145152bb3c335380a9c4d905906193d30be473b7a4870722cba9",
+    "cases/sample_3c3394adab318968ab184b38.json": "e9f1811be90c3a583fd7fd21a5d0121672be7a1a38b1df28c53a653c3db5d629",
+    "cases/sample_3cbe86ffcb8a417ae63b2e0a.json": "c9c1f3f12fe10532a86d174081f22f11b162f03e1fb7ba9b80e54f98e2b14025",
+    "cases/sample_3d84b55cf2159e83592218aa.json": "15cb134c8b7337a80773344a600dc5cf0903c03e313a680951c9f625a3575e6e",
+    "cases/sample_3e5b1dcecc13b94aabe6e626.json": "7d126fea888201173aa5ed001c5fc80fb5e8db58b1432d667fbcb2222c4d8a0a",
+    "cases/sample_419876e77a9f99c22666063f.json": "470777395db39a4d7f59b0e430708cc6039c592ecf078fb213d344772c5e5721",
+    "cases/sample_41a147301da6b6d670d73459.json": "805c9e129e4c7398c259667d96c98c7d35b05c2e42ae077979e526ceb4c29817",
+    "cases/sample_41a2103298525ad330656826.json": "f43ef33e30125389f742a922002b54155ca04da0f418768e335c4f7a001d8e55",
+    "cases/sample_42319d7714ae2b6bdfd098d8.json": "01b7af991c50ea212f149a6e2e2278438ee24f5b69b8ad6dc47aa388450c96d9",
+    "cases/sample_4280ac5d3e951867c222ab4c.json": "0e7f6e6106f837c483135b0b71b94885dfcdf83cbb6e44da4e38bb74b4ec283c",
+    "cases/sample_42be0624b34cbaab01f5fd27.json": "dbc4392269c95977686afe7400c6f822e67bd4d7e98182c545f00be3c644579f",
+    "cases/sample_42d68779edb06de20e9d602d.json": "b135808ff0adc086025c08c9a4956924942d533fcd222bf8ae688f1f20e86247",
+    "cases/sample_4447524511f7cbe5bd79ef3a.json": "5bcba50d10eef13279775a84910427bda622f0c5d7e29b55909e7d2f05c37e09",
+    "cases/sample_448290948c486358b1db3c03.json": "61ec7ca152b0962b7ea6087ec4b2ad68cf7bb1496f2c630961ee7988d29e8861",
+    "cases/sample_451f3fc16bd772d4f43e516a.json": "a037f9f774f93a3613261c246a809e6a26d936acdcce5298f74ca4e8d6b144d2",
+    "cases/sample_45e6ab3da5a193b0ed6891c3.json": "d3a182c8b4d0c69f1fe2404fe48979c68e978045f8e35d88cbdc806b27c5f0d3",
+    "cases/sample_498733491b211b48c45c8ab9.json": "4bf0d099ce7d5f50b3da84abf825d3a3869bff397f4fc6afdc7e5a3e1983e11d",
+    "cases/sample_4b22dee0878faa06addafba1.json": "d717f5223e574ded792943f08fddfdfd725f79855e89647a22b54fc1efd785d5",
+    "cases/sample_4b97d831fac63182feee2e91.json": "1cf80ac31d5b0b380e0965cbc628b883bfaa3265aa016215599adb512e42ec9e",
+    "cases/sample_4d71053a662e5129b63ba875.json": "eb4b90dc9d8c769e2657398f38ee2636ee13f332a29317e9bc72d7eb53e14e76",
+    "cases/sample_4e5f3ed90b821ac0b2764662.json": "ff987feee52c780011932e09aa82c847c9c54c11bc4006b85e0d5832a8ca0fde",
+    "cases/sample_51df46ba1c74b6d0d5a6c0d0.json": "49c9da4f04f4ea5cb6c2a26f1266a269130969df236ad9d6d86884da10faa88d",
+    "cases/sample_52b0fc90df0bcb7fd94643e0.json": "41d77cb5c5d621b66364000d098c5f2b261ca20f9a938f6ad6f731d5a0b9ed7e",
+    "cases/sample_52dc72d73bdf9832ea41c7a5.json": "658e8ffd4e51537567c4d543a359bc3d83b6354995164de84ae7fb521115ba58",
+    "cases/sample_536282acea3d71bcb245eaa6.json": "c048dd1705898f7b2abf01376bb9706d86f4c472eee05729b9af4926be9ec29d",
+    "cases/sample_53a367dd0e1d740330782dfe.json": "2057c69c7320eb612081f4d6f39b40f9d6af26f29190f677b35d486c7133b369",
+    "cases/sample_546787352d1c1c119408bb29.json": "2558a9b7dfa12d9e163766fea60ce5f864a62d518ec72b9f9cd2b4addfda3373",
+    "cases/sample_574611af677ea8566f6cb9c7.json": "7159226bf342e7c306620afb2056172ccd50444b48257d89bd07ffde2cc3ce4b",
+    "cases/sample_575b0d3c03c3f14da614a943.json": "3a16b9ea9d7778c7a47203ef15abb75f68e5404bd87dec5a114a69006c1de041",
+    "cases/sample_58a71b2b92f6c2e347cbed9e.json": "222a035fd1d8268937652817e83594b983994bc0f5559f00eda0cc0316f1fae5",
+    "cases/sample_58ac4e7ee2ec11bbae0c14c5.json": "add73971085fc826208372b083d345c405c4033fc441b003053f078347725423",
+    "cases/sample_5a09cfb0f26742de9e3e90c4.json": "463a3c9045f331aaac03048f415f134359f71c9de843ba7543ed4fa26fc051e1",
+    "cases/sample_5b1a7c4b60b839b35a210a58.json": "b162b2ec16b6bfe8dd111cd09ab8b461a7f64608db03dc19e8c2552d96f046a6",
+    "cases/sample_5d279cac380c10013273f0af.json": "6b75382e6648c15323cfbbae9997853a5394d9e80e30b558c35a90e873fc9bcc",
+    "cases/sample_5e4c98d3218d1ed872a2c0a7.json": "6b6a474c362b98a4847ecdd39568c4f84c5d8f001de3e08c814859e668edc83e",
+    "cases/sample_5f12ad98c3c44c1f5e0a6021.json": "b082ff1a44a7b772f05ee4ac1886957cb191100bc09b690c888907c919ee64e3",
+    "cases/sample_5fb22a3cc37937988df1ce23.json": "49ebd1bb4d768fe700348d575d75902a6795a74982ec3caddf8ef7b6e8a15c01",
+    "cases/sample_61fc4bfb2701f6c026402459.json": "c01262adbd01266108ffc0cdb3f433a450e0ebb9991d71d0a42282e4f9f54954",
+    "cases/sample_62b44f1c19b798db27cd1899.json": "e796a6538517c22fbed06b2ebb1801dc5c3475d93cedfce76abdd349d45a45a8",
+    "cases/sample_6319f646f44d8f541c1e4105.json": "9b63ca60f042ee77c88fb920b4fe2f495475d82bd1c79a5c72c7d21572e264de",
+    "cases/sample_6379a1487ea98c76b81b9367.json": "daf8c0a72dd30fd4d786973de35d67699350d8977412a4333e9c1319e1892c2c",
+    "cases/sample_65c13f7742d758e7ad3845fd.json": "22b9590d931df84bda4e639d569f00b1a63ca87b14bf03a165cb9197e1909733",
+    "cases/sample_65cb9c5461f91d6a178c06d9.json": "253bf39d3081e874422095e1d5a1b4ba0e198b8c31591d36be993c772b4f6ac4",
+    "cases/sample_6830797d349328862edf663e.json": "c29c24fcd90aa3831b440d15b370d2d1e4016eeca4f4c77ef84ee51c15e2028e",
+    "cases/sample_698ec2bd2354f9cf9e43e653.json": "ce31a4eeb0e4ecd000f00a457b6c293e3cc759bc7ef7bf7b383cda9eebb52552",
+    "cases/sample_69ab8e3b6aa96397fb55bf9b.json": "e888002f7705ed4e94e033658926da26e434611931de332086e446f8e029d72e",
+    "cases/sample_69f059c32a902d5f832bfc7b.json": "b3f351252b11ad28678f3e54fc7d6f8e422f86bba03367957faf500bfe9b96a8",
+    "cases/sample_69f11b821c98bc7b70e4edcc.json": "3def5df31b17fd8647e67a420455d2d68fa701d507ef04e1dcfd1f69a8760ddb",
+    "cases/sample_6ade53926f1105e21ed513b8.json": "dcad1f22ae767cc41070513ec0e9e77fac33593b1e205ac0b1cdddd5ba5ea18f",
+    "cases/sample_6d057b726459922f83f7c54e.json": "31e082962673fb736b6543f0ee8052dd09f8b3aec15277e7dd421adfa278d5e1",
+    "cases/sample_6d7162b98dea88ceec39a4ab.json": "e55c2995b3a2829158721932dae21ebfb69da5d93ddad695130761e1b6ab4ec2",
+    "cases/sample_6d91e5fb3b9ea96795415594.json": "82b0c64838c8aa332fa7dda7e4fa3235f4cf23402aa7955e562a7ace87d7f052",
+    "cases/sample_6ed1be693a1b26936f9d2b1c.json": "780e71754c150d11975df27c03401cdac7edc2415768bb8dc6bd148cd20d1374",
+    "cases/sample_70973d93037ff4e0aa7f61e0.json": "a01dec0b45b311e3a39249d9a6362c0d09af78e36642903f760097f8896b0d78",
+    "cases/sample_719b859702b1e2413123c1d3.json": "7cabe3ded48e6526b1b79fe4cb88ffe8aa94f5d11f4199fd58620656cac6649f",
+    "cases/sample_71f00b8155b477fb3436ef3e.json": "0edc6e57b15238669298295c37c49d2ef93ffdf8cd0975b5e3ba51f3ace53606",
+    "cases/sample_75b3a6fc1786f5508ed2579b.json": "3243ae39113a211e2c780cd3eec1b0a849ff1aaef5d0b0a4062b5b5ddd761d61",
+    "cases/sample_78cceab16457f8bb18760de8.json": "b8a0bd55c8ef68932a0a307d155375fd67671c88b1db75530792392dd7205d65",
+    "cases/sample_7ba0d24ec46eb517f1d6c93d.json": "741a73867d4111e0542487fd050d57f8ae3aea780184d15efb0642fbcaca09c3",
+    "cases/sample_7cf7cb248855deb83cfc1f29.json": "3cc286ebe762104401d5ee043c35fdd8e7754e779c9c13551f5f3bb084bc863c",
+    "cases/sample_7ddde23d71d2045a5672f6f9.json": "45e9eb4a275a3e5f7c0642d3eba928a0e5dbb7c8821b15296d96c973642180bc",
+    "cases/sample_7feb76147a92eebfb1c2a680.json": "5bc94b8f326b4637acf113c4289f782c0fdaf2b5b01f24b318b7df0d0d847eb6",
+    "cases/sample_80350a7acfaab99d80deb3a2.json": "9cbaa1d1e9e8b6be5f8450e81ad3f109d669e9bb08dfbb38fb75201d0c9d1d11",
+    "cases/sample_80d056f1428ffdc1f3fc26e9.json": "abd5a5011c380aa30ed129c684bd7bbd8ffe5f8ab58074c3518d093cba1267c5",
+    "cases/sample_8370e2f5e7e86ca40a7e5a28.json": "e43b12ee33e8f959df2362e2356427e95e8f89d1794633bc615d4cf432bd2775",
+    "cases/sample_83b69112851044a45bedae28.json": "3d51975a69b737d8b9b15700ce3ac6c2af0b7491f6ac5ad29cd9df968901cbed",
+    "cases/sample_85676bf42d3a0daf72d1c2e4.json": "36b947a31bb1358e3ebf076bb5924ed2d53e289a4caf204d215684e357856d55",
+    "cases/sample_86a2b836523ecbc4faed99d7.json": "43c9bcdbc3a8840df2e3abed69e7643cb034b8119d14c7b1f8b47e4cef4c7722",
+    "cases/sample_8c5bc7b1e9e60ddbe7e7e37e.json": "946b3ce94d768d3d0d4868d7af69b8981bf14a2251a09d2512b85d43149df357",
+    "cases/sample_8dd7f1a347141b431041d9f8.json": "622685b53bbd118deff702ac2bc85a8a98f70f1cb71fdb3297e1ebd3142fa6c7",
+    "cases/sample_8e39d87f2ab62644cfd4f83a.json": "daf3569e8bc3a527951c2fe8b4bbbd9c2d690c407558066b47076824ed886d98",
+    "cases/sample_8f3d89f7ecdde14b8acaf531.json": "65526cb5aaa64de9c666f82d89ed9105dcb6b418a03cd33c4896c5a7f221b878",
+    "cases/sample_91072f8f2d0aa7d6aae53c17.json": "ff8fd2585bd4093e9f54673bbc2b1ada664ae2043d55ba521bc12e79fd31c682",
+    "cases/sample_91b4d4de7edad1fd6ab1c1c8.json": "8d2b74c8df867f4b699901ecb618c4680947cf96d87d82038328eb22a14e5462",
+    "cases/sample_921e18f3dc145d887fc47845.json": "688beaf1859bcc99153d84594ff3b09ec7863c16af742ebf916f92af5b357290",
+    "cases/sample_92fd417863eff42994b739e7.json": "4804ad584c3c1d902ac77ac4b57c297f336db2743da18a414883ac0c56b6a994",
+    "cases/sample_95be437ad51c4842f29df473.json": "fd1ecd6cddc5956f0edbb3453257ad1651d5d942144dcd54c9a88453553fea5f",
+    "cases/sample_97d84aceca6627c366bb3754.json": "c49499daa5f895c4a0726f6ac938561efa1edc625c0436072eabf399cffeb5d0",
+    "cases/sample_9861855c76c9d18db77b3de8.json": "981d36da4d5448f21eac0844bef2c3dadc44f2acbccec873769111cb610d0c27",
+    "cases/sample_98b0aa8ac941016cbd318358.json": "df0b574b6af2eba6ff5a8b0801716bcd7c41a7c529a1d496a688ee22d34ae96c",
+    "cases/sample_990d973f06d112a1476e49fd.json": "e1b1406cfa565ae80f772da346f78ed54cf2fa6ba5bfca29cf1bb6767b467317",
+    "cases/sample_9a2eae1b3b37ecc7154a4874.json": "e73fffd29bd892952495928ee1918a60317172fcbbf186e466f54a9f70b39260",
+    "cases/sample_9a4ba1462497c533fcb96cd9.json": "056778f455a158722a12a8c5dba152adf73523545f4188cb803549362ebe0a7f",
+    "cases/sample_9b04aa4eb19c650f840544fe.json": "209f87e81fc04db114acb40f49b0f550b32b2d07eacf1b8f7ab06c7db4e169f3",
+    "cases/sample_9c21c817237a5d71d2f46362.json": "dfac93da42e3a8ea799d350fef48a693b59a6f76c7eb4da6f256a4683d7507a6",
+    "cases/sample_9e1b85a8e8c05a1a896c1b06.json": "bffc8625d9772433a2d2cdd5677b77adcba81a85c1d30cb5352eb288820f5b7d",
+    "cases/sample_9fab2193a882efcc3bca5c57.json": "7668e61d34893f5dcf9bf0eb804674114764462f23eda421584b2d45d20e9311",
+    "cases/sample_a241444dbff91eb746c77128.json": "ff167583da2c0d0600981fb511711ea610f613dd07846aba11ce650cd31d3df3",
+    "cases/sample_a26b32893457a752457429fb.json": "3d0ab285d6bb7865dc555bbfaf42f81047ca61415bc8e51ac52e33428ba252c5",
+    "cases/sample_a276acb2799dddb3f9be0b00.json": "a43c9b64b2929ce83025603d1c37e7911eab205685d19c6b461d58a3cdb4241b",
+    "cases/sample_a386d8b911a35524020769b1.json": "b42bda2c1ccd15864b98c7c3e9fa0fa994a3fd601517a292d374976dfb4d8dbe",
+    "cases/sample_a43ef9d079bffe90d5d01efc.json": "ae26b9ed85a497962227e25dae2dd4afc31c5194229cc705ead24af8ad7a202e",
+    "cases/sample_a5c1dd99fea3485a9b202733.json": "f523eb184a9289e2b9d1daf32facd5733ffb5bb369b6f74883b37a316c31ad7c",
+    "cases/sample_a80016a8e93ddd6a96a80973.json": "1fe4d7facc96a6410675beda781529b14b284cdda5297f69264c24fff7bf862f",
+    "cases/sample_a8e28ab6e8b831427a35cb2b.json": "27822718014303350a6964a6e3dc5de7ea292096e26a96ea58c9dc152640f4e3",
+    "cases/sample_aaeef083e2c2323b46d71d65.json": "0ad47240f210002f3a0ea9e03d1cd2f6be76ab00fc5212510f6c9d63a6c16c4a",
+    "cases/sample_ab262521bfaf2d40c2a416e3.json": "5aa85b7e3135b027b80856fed74403f458ef1325be8a6e439dab37486540dfdf",
+    "cases/sample_ab7b11f382e03253b31419b8.json": "2d9f5af53ca41a7c1264467a827510505e581966f88736b9f283194b7a8fc088",
+    "cases/sample_ad5493f61c74824caf7bcb9d.json": "e8f1a880f907fc44ca5a4717423fd1499ffa833b22e7c313bfcc81db34ad1ee4",
+    "cases/sample_ad716d850622f6d174956657.json": "d10a5880512ace5b2e1e371bc11eece39b14e7a7db294d645671380e4a84c5d3",
+    "cases/sample_aecf6d8615ff50d0062cd94e.json": "bcbeb0a07a5609359dcd5802dba6b29f58ec3ad981335572e7f83f1365a64214",
+    "cases/sample_aff73c0e99bc3b66c13db4ba.json": "b7210e9523665cf49a49c1c86a03ec0ea4e450c027c129ad65d25265ad34cd5a",
+    "cases/sample_b06d1ad36352afb777cefef5.json": "b746747d1cbc8d7dce778d4862e8be3ac6fda3ffde0fd1881367b4334ec88f79",
+    "cases/sample_b1763b4a8223163c18d737f6.json": "7713d71e6e99acb3e2ccdc1e974474233fd3ce7c0303266673d410872099620b",
+    "cases/sample_b21dbf49926122f50921e319.json": "834034a3c516e356f0a1a6a35f336f55301162570e6d1c9770e8e10bbc57e210",
+    "cases/sample_b5cb41524c8aa07ea8653393.json": "744b3ef31c904e00e0fa5542ba5f6f09c9ddb772a625a71fd431b1abda208de2",
+    "cases/sample_b956d1f224dab44a2981b4da.json": "a9e2ed553fb8e4f61eb515b4dd16cac48958c656242a35dec28c7dcef5f1701f",
+    "cases/sample_bb94363ed8c2c3c3b78f8976.json": "181d06c83999f86f85302ae8fd3cdfafe565f86f795f4a2c230689a9e20a19e1",
+    "cases/sample_c14fde6035fa05018264c931.json": "058b707b2f8a5228f326be41affd152db7eeadbceec6cfdc7638ec2ccbddd6b6",
+    "cases/sample_c2449a7904f54aeba8385791.json": "381f999052342bc87bfe4855c9b05d4366aa1b6694f39541de4a549c744344b4",
+    "cases/sample_c24f12792fcc6524196cc2ad.json": "1bb51a1204d65efc366bed3c0e08fe2de7d1f15040b6a4f17e0d7075654b9b31",
+    "cases/sample_c308b55d4fa3d06f5d04e0cd.json": "b6a4fd49494f2f8f86e83d12d233277756a6951452512e3584d50e90d2778208",
+    "cases/sample_c3208a465fcc639f07c5f33a.json": "6f3b930b03226198b0e1affa1492bcc1dd45545ad89225c773b66932d64c1e92",
+    "cases/sample_c402dfc34d4f0aa4b18c963f.json": "0840420641ae6f288379592f096c842ca57588f392928b1091471cabfe2ca6c9",
+    "cases/sample_c4b6f93b5c85962de2997dff.json": "ab742932ff1478276820cccbd5fff7f907e620eb9a9c1d93e8af240d1d9b62da",
+    "cases/sample_c4cf556484c312ba8f4b85d1.json": "9b4646cc7cb0abaf691d01b30ae416a20c6fc4f3ac00707fa7f97b8a16326415",
+    "cases/sample_c75026e47774244d42277422.json": "c2f63e2b820eaed9908ef7fedd6f8e5a564be1debba8268f7294fd5783a2c618",
+    "cases/sample_c8922c3f33964c49f1c1c46b.json": "1400f6399f8bbd42231dd09aaf7638805e2e7a445eb20acd5b4a6e1fcc45e419",
+    "cases/sample_c9bf514754a33de79467dccc.json": "455166fe26fc335a9297f7bcdfff221dc2af8cf2e9ac86c57acf28fd09e8a250",
+    "cases/sample_cb7625b621cb395c41f2d9e9.json": "f1c523c2863bf4b4c059129204f644c2c307bebd9d97aa253057015696a38d8f",
+    "cases/sample_cb7f25b09f559ce186401da6.json": "9a7c3dc8d18396b3a215bdd1f976cf794bec760ac4734ef50d7567907863575c",
+    "cases/sample_cba650c323e54509e2d7b60c.json": "b2acc09fc2ecf556dd9fdda8f529bb2ad421716b2c9877deebf3ff99c3f99d29",
+    "cases/sample_cd065e213ebe5a38b06a97bf.json": "3c0ad7d58524ceeb73913ac6b8ddea4e10d7a098c89ddb389de2f77f958df7ac",
+    "cases/sample_ceed4b389441431988acbc1b.json": "0948f4d8a59c184861bbeb1e0680df1035aab44f587a41eeb6f9dab5cd0613d8",
+    "cases/sample_d3a2ee50789504afad8f6935.json": "35102e6c1d4bbdb28a38bb0b09ffc543ace3fce095fa8fbba39e3c9c73e8855d",
+    "cases/sample_d4f2688278054d9230cad46e.json": "423091850f3cd8265aaf241386cec5f8b69e86f00b43ef6bf3f0cfba291f5929",
+    "cases/sample_d72627963707cdff4c2dd533.json": "7524745236447d93b07cc34bda23d1e320991329d6a9ed43d58381be351f5917",
+    "cases/sample_d899a6139a78595e15e5283f.json": "2a5754ea0239bac5a94a3b54358838b74606806d1d4c35fa31b9f661ec5a8f61",
+    "cases/sample_da4c0df0f3e64735616ad572.json": "f31ceeddab566101c2028e8274284fa7120148b215cf7a9865590b4793129ffe",
+    "cases/sample_dac34595445c3cdf954db294.json": "f15a9c849cf85c6dbc40e1c8db92059c1db07cdba28c0638c125245597e8dbba",
+    "cases/sample_ddfaaeaa03708a5e9387dc5f.json": "cdb7a3bcc1f241a0e700952d938c23de703cab1bf399a252a7f16b058984c2e8",
+    "cases/sample_dfad6d17820026c16e36d14e.json": "ead6f170710629cb4a79b00fca3bf7c7443fb62f76c7ad6c1e73af3889329fe0",
+    "cases/sample_e1fe042f01e3fdb17444737c.json": "0d9b31e8467c5297f9a13133c7afd43cd1c306114bab1c9f28747496933675ef",
+    "cases/sample_e3482084cac2ad9213dae1ee.json": "c895b1e931bb2af4e5351827434cf017df4c5893352e6e05b898dbfdc55bccc2",
+    "cases/sample_e3a98194562b8dfa4aeb1a8a.json": "d1ba11168f7c3b7f46aa4f623c2f7369011ef597ee638e97676dafe0f77e1651",
+    "cases/sample_e4ed4217a1660d491f5dc287.json": "e2626fcada3d67327598976de9722341e05b717a460526851cb1f41a571f5523",
+    "cases/sample_e556549afb2552dc3e2a23b3.json": "86e23676ec872c5469dd9db8d4757292b81f2625788226967523d2198475415e",
+    "cases/sample_ec4086d84564ec2be531013d.json": "163fd8a25ab047a62327cbe257c1a1f28f4a4fec09e8ed1e48ef7cb454be959f",
+    "cases/sample_ec45cad8b7002166de898972.json": "a02b54675cbf5c1970fa199f5cf81ed5ac33ef0e8c97c7d462b1a35911921a13",
+    "cases/sample_ec5049b9a96847d94cdb4026.json": "b84ab53138d117de4875eed09090f72ee4379758721f8361975ce99a1a6d356b",
+    "cases/sample_ec599a5b02c9f315476e5b79.json": "abcbb0cdecf6418dce27d9f6234d09e6b32c5b79e8d1d91e93215f99d774c383",
+    "cases/sample_ecc34189a7b357c1d9069744.json": "5d9c66650dce41d5139cc1e1510a4fc69224a75a4b053ec17fef12960cd6f0b5",
+    "cases/sample_edded902abbf0669ba270022.json": "88f319baa9211a056771fa903c55750b80d014be06eb6226f7b0af6eba27c9c6",
+    "cases/sample_f45fffa183b71639c42c27f9.json": "c18145706e75641a2f828f55d08f7c7f267e2cce7e3bfedc8a2d74e0319d7f3f",
+    "cases/sample_f49c5134dde01a4265aec4f2.json": "685e268da70efe87bcb0e0c9e8062e8694e66be754fd49599b757bf7ee47eb02",
+    "cases/sample_f54c6b038262c2fc380c990c.json": "49c8180dfc57b6025d59d979c1f866ae623118aa1fc8fdb282c5ed3397bf2c29",
+    "cases/sample_f5bbd9898658ff1da2238189.json": "b3b64b67681ce603fb89a71f59a675bfa132746b29cc60567fe22763f07577b2",
+    "cases/sample_f5cfe46a498692243c0defdd.json": "7029b27cd2efe332a44ce938824c6ec42909c55a31fa95f5bbe268ebeac4fc24",
+    "cases/sample_f6218383c3f3b124e84f9c96.json": "794e080c2c1ec42960eb23f07c2bdda8a8f070753f278722628c7c9bc5ee0df0",
+    "cases/sample_f7e225f224d238aab1d40a02.json": "fa5d737ec007e41e6b9538cd9087cb047165fe18685f7b3f0d8b36316cf49600",
+    "cases/sample_fb56328c01f43cca20a85226.json": "4feaacc035e1508264b42e38a9fe7d78a92c6c4e15e952e9a9832b5dcbcd4101"
+  }
+}

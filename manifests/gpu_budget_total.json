@@ -1,0 +1,5 @@
+{
+  "schema_version": "gridpath.gpu_budget.v1",
+  "entries": [],
+  "scope": "independent_run_only; published experimental costs are in results/training_summary.json"
+}

@@ -1,0 +1,189 @@
+{
+  "test_suite": "test_7x7",
+  "completed_for_requested": true,
+  "missing_groups": [],
+  "requested_expected_groups": 22,
+  "completed": [
+    {
+      "stage": "baseline",
+      "model": "flan_t5_base",
+      "split": "test_double",
+      "geometry": "not_applicable",
+      "variant": "baseline",
+      "summary": "results/test_7x7/baseline/flan_t5_base/test_double/summary.json"
+    },
+    {
+      "stage": "baseline",
+      "model": "flan_t5_base",
+      "split": "test_single",
+      "geometry": "not_applicable",
+      "variant": "baseline",
+      "summary": "results/test_7x7/baseline/flan_t5_base/test_single/summary.json"
+    },
+    {
+      "stage": "baseline",
+      "model": "flan_t5_small",
+      "split": "test_double",
+      "geometry": "not_applicable",
+      "variant": "baseline",
+      "summary": "results/test_7x7/baseline/flan_t5_small/test_double/summary.json"
+    },
+    {
+      "stage": "baseline",
+      "model": "flan_t5_small",
+      "split": "test_single",
+      "geometry": "not_applicable",
+      "variant": "baseline",
+      "summary": "results/test_7x7/baseline/flan_t5_small/test_single/summary.json"
+    },
+    {
+      "stage": "baseline",
+      "model": "t5_base",
+      "split": "test_double",
+      "geometry": "not_applicable",
+      "variant": "baseline",
+      "summary": "results/test_7x7/baseline/t5_base/test_double/summary.json"
+    },
+    {
+      "stage": "baseline",
+      "model": "t5_base",
+      "split": "test_single",
+      "geometry": "not_applicable",
+      "variant": "baseline",
+      "summary": "results/test_7x7/baseline/t5_base/test_single/summary.json"
+    },
+    {
+      "stage": "baseline",
+      "model": "t5_small",
+      "split": "test_double",
+      "geometry": "not_applicable",
+      "variant": "baseline",
+      "summary": "results/test_7x7/baseline/t5_small/test_double/summary.json"
+    },
+    {
+      "stage": "baseline",
+      "model": "t5_small",
+      "split": "test_single",
+      "geometry": "not_applicable",
+      "variant": "baseline",
+      "summary": "results/test_7x7/baseline/t5_small/test_single/summary.json"
+    },
+    {
+      "stage": "verify",
+      "model": "t5_base",
+      "split": "test_double",
+      "geometry": "size_aware",
+      "variant": "main",
+      "summary": "results/test_7x7/verify/t5_base/test_double/size_aware/main/summary.json"
+    },
+    {
+      "stage": "verify",
+      "model": "t5_base",
+      "split": "test_double",
+      "geometry": "size_aware",
+      "variant": "no_calibration",
+      "summary": "results/test_7x7/verify/t5_base/test_double/size_aware/no_calibration/summary.json"
+    },
+    {
+      "stage": "verify",
+      "model": "t5_base",
+      "split": "test_double",
+      "geometry": "size_aware",
+      "variant": "no_tracker",
+      "summary": "results/test_7x7/verify/t5_base/test_double/size_aware/no_tracker/summary.json"
+    },
+    {
+      "stage": "verify",
+      "model": "t5_base",
+      "split": "test_double",
+      "geometry": "size_aware",
+      "variant": "no_tracker_no_calibration",
+      "summary": "results/test_7x7/verify/t5_base/test_double/size_aware/no_tracker_no_calibration/summary.json"
+    },
+    {
+      "stage": "verify",
+      "model": "t5_base",
+      "split": "test_single",
+      "geometry": "size_aware",
+      "variant": "main",
+      "summary": "results/test_7x7/verify/t5_base/test_single/size_aware/main/summary.json"
+    },
+    {
+      "stage": "verify",
+      "model": "t5_base",
+      "split": "test_single",
+      "geometry": "size_aware",
+      "variant": "no_calibration",
+      "summary": "results/test_7x7/verify/t5_base/test_single/size_aware/no_calibration/summary.json"
+    },
+    {
+      "stage": "verify",
+      "model": "t5_base",
+      "split": "test_single",
+      "geometry": "size_aware",
+      "variant": "no_tracker",
+      "summary": "results/test_7x7/verify/t5_base/test_single/size_aware/no_tracker/summary.json"
+    },
+    {
+      "stage": "verify",
+      "model": "t5_base",
+      "split": "test_single",
+      "geometry": "size_aware",
+      "variant": "no_tracker_no_calibration",
+      "summary": "results/test_7x7/verify/t5_base/test_single/size_aware/no_tracker_no_calibration/summary.json"
+    },
+    {
+      "stage": "repair",
+      "model": "t5_base",
+      "split": "test_double",
+      "geometry": "size_aware",
+      "variant": "iterative3",
+      "summary": "results/test_7x7/repair/t5_base/test_double/size_aware/iterative3/summary.json"
+    },
+    {
+      "stage": "repair",
+      "model": "t5_base",
+      "split": "test_double",
+      "geometry": "size_aware",
+      "variant": "single3",
+      "summary": "results/test_7x7/repair/t5_base/test_double/size_aware/single3/summary.json"
+    },
+    {
+      "stage": "repair",
+      "model": "t5_base",
+      "split": "test_double",
+      "geometry": "size_aware",
+      "variant": "single6",
+      "summary": "results/test_7x7/repair/t5_base/test_double/size_aware/single6/summary.json"
+    },
+    {
+      "stage": "repair",
+      "model": "t5_base",
+      "split": "test_single",
+      "geometry": "size_aware",
+      "variant": "iterative3",
+      "summary": "results/test_7x7/repair/t5_base/test_single/size_aware/iterative3/summary.json"
+    },
+    {
+      "stage": "repair",
+      "model": "t5_base",
+      "split": "test_single",
+      "geometry": "size_aware",
+      "variant": "single3",
+      "summary": "results/test_7x7/repair/t5_base/test_single/size_aware/single3/summary.json"
+    },
+    {
+      "stage": "repair",
+      "model": "t5_base",
+      "split": "test_single",
+      "geometry": "size_aware",
+      "variant": "single6",
+      "summary": "results/test_7x7/repair/t5_base/test_single/size_aware/single6/summary.json"
+    }
+  ],
+  "result_groups": 22,
+  "new_training_updates": 0,
+  "new_calibration_records": 0,
+  "default_expected_groups": 22,
+  "scope": "baseline四模型；pathwise T5-base四配置；修复三预算，内部两反馈×两策略"
+}

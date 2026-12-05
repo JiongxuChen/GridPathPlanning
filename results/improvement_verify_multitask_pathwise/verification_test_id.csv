@@ -1,0 +1,13 @@
+model,variant,panel,tracker,calibrated,count,valid_count,invalid_count,correct_classification_count,classification_accuracy,macro_f1,valid_false_invalid_count,valid_false_invalid_rate,invalid_detected_count,invalid_detection_recall,first_error_localization_count,first_error_localization_accuracy,error_type_count,error_type_accuracy,joint_diagnosis_count,joint_diagnosis_accuracy,interface_failure_count
+t5_base,main,C140,True,True,140,60,80,135,0.9642857142857143,0.9634636463280966,3,0.05,78,0.975,76,0.95,77,0.9625,76,0.95,0
+t5_base,main,G60,True,True,60,47,13,59,0.9833333333333333,0.9761051373954599,1,0.02127659574468085,13,1.0,13,1.0,13,1.0,13,1.0,0
+t5_base,main,C_invalid80,True,True,80,0,80,78,0.975,0.4936708860759494,0,,78,0.975,76,0.95,77,0.9625,76,0.95,0
+t5_base,no_tracker,C140,False,True,140,60,80,87,0.6214285714285714,0.5327161660054159,47,0.7833333333333333,74,0.925,41,0.5125,40,0.5,34,0.425,0
+t5_base,no_tracker,G60,False,True,60,47,13,35,0.5833333333333334,0.5737425404944586,25,0.5319148936170213,13,1.0,1,0.07692307692307693,6,0.46153846153846156,1,0.07692307692307693,0
+t5_base,no_tracker,C_invalid80,False,True,80,0,80,74,0.925,0.4805194805194805,0,,74,0.925,41,0.5125,40,0.5,34,0.425,0
+t5_base,no_calibration,C140,True,False,140,60,80,87,0.6214285714285714,0.5991572578466857,0,0.0,27,0.3375,26,0.325,26,0.325,26,0.325,0
+t5_base,no_calibration,G60,True,False,60,47,13,48,0.8,0.5148247978436657,0,0.0,1,0.07692307692307693,0,0.0,0,0.0,0,0.0,0
+t5_base,no_calibration,C_invalid80,True,False,80,0,80,27,0.3375,0.2523364485981308,0,,27,0.3375,26,0.325,26,0.325,26,0.325,0
+t5_base,no_tracker_no_calibration,C140,False,False,140,60,80,89,0.6357142857142857,0.6193826963057733,1,0.016666666666666666,30,0.375,27,0.3375,25,0.3125,25,0.3125,0
+t5_base,no_tracker_no_calibration,G60,False,False,60,47,13,44,0.7333333333333333,0.4771241830065359,4,0.0851063829787234,1,0.07692307692307693,0,0.0,0,0.0,0,0.0,0
+t5_base,no_tracker_no_calibration,C_invalid80,False,False,80,0,80,30,0.375,0.2727272727272727,0,,30,0.375,27,0.3375,25,0.3125,25,0.3125,0

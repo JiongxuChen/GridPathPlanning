@@ -1,0 +1,21 @@
+name: test_7x7
+seed: 42
+grid_size: [7, 7]
+training_grid_size: [6, 6]
+splits: [test_single, test_double]
+independent_records: 200
+panels: {generate: 60, candidates: 140, valid: 60, invalid: 80}
+nonoptimal_valid: 24
+hard_negatives_per_eligible_type: 10
+obstacle_counts: [1, 3, 4, 5, 7]
+min_shortest_distance: 2
+max_plan_actions: 72
+baseline_models: [t5_base, t5_small, flan_t5_base, flan_t5_small]
+improvement_models: [t5_base]
+verification_variants: [main, no_tracker, no_calibration, no_tracker_no_calibration]
+repair_variants: [single3, single6, iterative3]
+geometry: size_aware
+coordinate_scale: 5
+new_training_records: 0
+new_training_updates: 0
+new_calibration_records: 0

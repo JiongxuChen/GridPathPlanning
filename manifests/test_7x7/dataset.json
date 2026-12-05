@@ -1,0 +1,127 @@
+{
+  "schema": "gridpath.test_7x7.v1",
+  "recipe": {
+    "name": "test_7x7",
+    "seed": 42,
+    "grid_size": [
+      7,
+      7
+    ],
+    "training_grid_size": [
+      6,
+      6
+    ],
+    "splits": [
+      "test_single",
+      "test_double"
+    ],
+    "independent_records": 200,
+    "panels": {
+      "generate": 60,
+      "candidates": 140,
+      "valid": 60,
+      "invalid": 80
+    },
+    "nonoptimal_valid": 24,
+    "hard_negatives_per_eligible_type": 10,
+    "obstacle_counts": [
+      1,
+      3,
+      4,
+      5,
+      7
+    ],
+    "min_shortest_distance": 2,
+    "max_plan_actions": 72,
+    "baseline_models": [
+      "t5_base",
+      "t5_small",
+      "flan_t5_base",
+      "flan_t5_small"
+    ],
+    "improvement_models": [
+      "t5_base"
+    ],
+    "verification_variants": [
+      "main",
+      "no_tracker",
+      "no_calibration",
+      "no_tracker_no_calibration"
+    ],
+    "repair_variants": [
+      "single3",
+      "single6",
+      "iterative3"
+    ],
+    "geometry": "size_aware",
+    "coordinate_scale": 5,
+    "new_training_records": 0,
+    "new_training_updates": 0,
+    "new_calibration_records": 0
+  },
+  "sources": {
+    "src/test_7x7/data.py": "b38d10784270d9d68b7b831824f202d120dc379fb0e6c889e6d5da02692afe7b",
+    "configs/test_7x7.yaml": "4ed0557b741594ac55115dd66805b615816b84b763fc33b59886fe77ef973c84",
+    "src/baseline/planning/events.py": "f06d29d5d1f9a9a598eca94086831125f799996c2623a318d9a8bd16eb959f78",
+    "src/baseline/records/data.py": "c7389ff3c598dcf6f66743f79118c96288a6a6bea245c8dd326a7983b0889bbd",
+    "src/baseline/common/executor.py": "a51f84f576aaeb77ddd9c026c6c808e14478edd0d5076346548df90011e814e9",
+    "src/baseline/common/data_schema.py": "40d1c7a1f96e30845b0ab90c51a162b09be5b1240811028dc3ed9d108b552762",
+    "src/baseline/common/bfs.py": "11fe89ee546b9f292fddd5d9d9c55e2496af32136d7dee787ee17376564f56e4"
+  },
+  "files": {
+    "test_single_generate": {
+      "path": "data/test_7x7/test_single_generate.jsonl",
+      "sha256": "e1d3441cef723c467ac0c1af4d3b0a842e91ade5569933d97de4afcc4db2918f",
+      "count": 60
+    },
+    "test_single_verify": {
+      "path": "data/test_7x7/test_single_verify.jsonl",
+      "sha256": "928c0c8e934bc504a074a47c26bdaa52c51051be7f76bfdeaccda19c25161995",
+      "count": 140
+    },
+    "test_single_repair_seeds": {
+      "path": "data/test_7x7/test_single_repair_seeds.jsonl",
+      "sha256": "ab52f72e6455ee09aae2d8264e2b853232b10ee28310afe02dab6e742626b791",
+      "count": 80
+    },
+    "test_single_samples": {
+      "path": "data/test_7x7/test_single_samples.jsonl",
+      "sha256": "e7ab6d320f490632185257e72a912a1f6b19d64f392d317d6b8a02f042c515ce",
+      "count": 200
+    },
+    "test_single_records": {
+      "path": "data/test_7x7/test_single_records.jsonl",
+      "sha256": "1407f2ac9e4dbb9642825f6760866d70e3d5b4b4be39c8d1318c525ef521b58e",
+      "count": 820
+    },
+    "test_double_generate": {
+      "path": "data/test_7x7/test_double_generate.jsonl",
+      "sha256": "01bbe26d82fda548c979eff2044bf37699f929ce8504c1c3454ad93cf6565489",
+      "count": 60
+    },
+    "test_double_verify": {
+      "path": "data/test_7x7/test_double_verify.jsonl",
+      "sha256": "db035e481c07c05b7cdf84ca69fdb5065f89555c6e22d99089c00e6e099b2938",
+      "count": 140
+    },
+    "test_double_repair_seeds": {
+      "path": "data/test_7x7/test_double_repair_seeds.jsonl",
+      "sha256": "6b78d933a7ff5dabae55aea32bf33fc0d295bdaa6362f79ad81814086b8a77e0",
+      "count": 80
+    },
+    "test_double_samples": {
+      "path": "data/test_7x7/test_double_samples.jsonl",
+      "sha256": "19aa2cb2208a4b0d3963263e08e2849463bb9eb510a4b364ad976f8805bf424d",
+      "count": 200
+    },
+    "test_double_records": {
+      "path": "data/test_7x7/test_double_records.jsonl",
+      "sha256": "835a7c05b19859775ef64cd2803ffd00e8f0f660f95d8d32f5e88eb130500dd5",
+      "count": 820
+    }
+  },
+  "sampling_seconds": 0.4041608599945903,
+  "gpu_calls": 0,
+  "training_records": 0,
+  "calibration_records": 0
+}

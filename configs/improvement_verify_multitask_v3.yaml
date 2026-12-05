@@ -1,9 +1,0 @@
-version: gridpath.multitask_study.v3
-method: improvement_verify_multitask_v3
-baseline: v3
-primary_model: t5_base
-implementation: gridpath.multitask_study
-default_variants: [main, no_tracker, no_calibration, no_tracker_no_calibration]
-frozen_backend_identity: preserved
-training_records: 4000
-max_epochs: 3

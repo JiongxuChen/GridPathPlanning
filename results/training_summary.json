@@ -1,63 +1,7 @@
 {
-  "completed_runs": [
-    {
-      "component": "improvement_verify_state_v3/t5_base/verify",
-      "state": {
-        "global_step": 750,
-        "consumed_examples": 3000,
-        "evaluated_steps": [
-          250,
-          500,
-          750
-        ],
-        "role": "verify"
-      },
-      "seconds": 75.78752740599157
-    },
-    {
-      "component": "improvement_verify_format_v3/t5_base/verify",
-      "state": {
-        "global_step": 750,
-        "consumed_examples": 3000,
-        "evaluated_steps": [
-          250,
-          500,
-          750
-        ],
-        "role": "verify"
-      },
-      "seconds": 73.91353671299294
-    },
-    {
-      "component": "improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/verify",
-      "state": {
-        "global_step": 750,
-        "consumed_examples": 3000,
-        "evaluated_steps": [
-          250,
-          500,
-          750
-        ],
-        "role": "verify"
-      },
-      "seconds": 81.38656625896692
-    },
-    {
-      "component": "improvement_verify_multitask_no_tracker_v3/t5_base/verify",
-      "state": {
-        "global_step": 750,
-        "consumed_examples": 3000,
-        "evaluated_steps": [
-          250,
-          500,
-          750
-        ],
-        "role": "verify"
-      },
-      "seconds": 75.51148715299496
-    },
-    {
-      "component": "baseline_v3_shared/flan_t5_base/generate",
+  "training": {
+    "baseline/flan_t5_base/generate": {
+      "status": "complete",
       "state": {
         "global_step": 2250,
         "consumed_examples": 9000,
@@ -68,10 +12,11 @@
         ],
         "role": "generate"
       },
-      "seconds": 525.3802849692293
+      "seconds": 525.3802849692293,
+      "peak_allocated_bytes": 5064672256
     },
-    {
-      "component": "baseline_v3_shared/flan_t5_base/verify",
+    "baseline/flan_t5_base/verify": {
+      "status": "complete",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -82,10 +27,11 @@
         ],
         "role": "verify"
       },
-      "seconds": 214.8494327017106
+      "seconds": 214.8494327017106,
+      "peak_allocated_bytes": 5113339392
     },
-    {
-      "component": "baseline_v3_shared/t5_base/generate",
+    "baseline/t5_base/generate": {
+      "status": "complete",
       "state": {
         "global_step": 2250,
         "consumed_examples": 9000,
@@ -96,10 +42,11 @@
         ],
         "role": "generate"
       },
-      "seconds": 315.8465609960258
+      "seconds": 315.8465609960258,
+      "peak_allocated_bytes": 4555615232
     },
-    {
-      "component": "baseline_v3_shared/t5_base/verify",
+    "baseline/t5_base/verify": {
+      "status": "complete",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -110,10 +57,11 @@
         ],
         "role": "verify"
       },
-      "seconds": 190.93274520384148
+      "seconds": 190.93274520384148,
+      "peak_allocated_bytes": 4561713152
     },
-    {
-      "component": "baseline_v3_shared/flan_t5_small/generate",
+    "baseline/flan_t5_small/generate": {
+      "status": "complete",
       "state": {
         "global_step": 2250,
         "consumed_examples": 9000,
@@ -124,10 +72,11 @@
         ],
         "role": "generate"
       },
-      "seconds": 226.75159705011174
+      "seconds": 226.75159705011174,
+      "peak_allocated_bytes": 1616184320
     },
-    {
-      "component": "baseline_v3_shared/flan_t5_small/verify",
+    "baseline/flan_t5_small/verify": {
+      "status": "complete",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -138,10 +87,11 @@
         ],
         "role": "verify"
       },
-      "seconds": 97.46844954276457
+      "seconds": 97.46844954276457,
+      "peak_allocated_bytes": 1683790848
     },
-    {
-      "component": "baseline_v3_shared/t5_small/generate",
+    "baseline/t5_small/generate": {
+      "status": "complete",
       "state": {
         "global_step": 2250,
         "consumed_examples": 9000,
@@ -152,10 +102,11 @@
         ],
         "role": "generate"
       },
-      "seconds": 167.7156293587759
+      "seconds": 167.7156293587759,
+      "peak_allocated_bytes": 1281841152
     },
-    {
-      "component": "baseline_v3_shared/t5_small/verify",
+    "baseline/t5_small/verify": {
+      "status": "complete",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -166,10 +117,11 @@
         ],
         "role": "verify"
       },
-      "seconds": 66.2374109509401
+      "seconds": 66.2374109509401,
+      "peak_allocated_bytes": 1315056640
     },
-    {
-      "component": "improvement_verify_relation_set_v3/t5_base/verify",
+    "improvement_verify_multitask_pathwise/t5_base/verify": {
+      "status": "complete",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -180,10 +132,11 @@
         ],
         "role": "verify"
       },
-      "seconds": 125.20655262400396
+      "seconds": 88.20858705102,
+      "peak_allocated_bytes": 2279052288
     },
-    {
-      "component": "improvement_verify_multitask_tracker_v3/t5_base/verify",
+    "improvement_verify_multitask_pathwise/t5_base/no_tracker/verify": {
+      "status": "complete",
       "state": {
         "global_step": 750,
         "consumed_examples": 3000,
@@ -194,79 +147,108 @@
         ],
         "role": "verify"
       },
-      "seconds": 82.93336455494864
-    },
-    {
-      "component": "improvement_verify_multitask_no_aux_v3/t5_base/verify",
-      "state": {
-        "global_step": 750,
-        "consumed_examples": 3000,
-        "evaluated_steps": [
-          250,
-          500,
-          750
-        ],
-        "role": "verify"
-      },
-      "seconds": 74.66320905300381
-    },
-    {
-      "component": "improvement_verify_relation_v3/t5_base/verify",
-      "state": {
-        "global_step": 750,
-        "consumed_examples": 3000,
-        "evaluated_steps": [
-          250,
-          500,
-          750
-        ],
-        "role": "verify"
-      },
-      "seconds": 120.9514665530005
-    },
-    {
-      "component": "improvement_verify_rule_facts_v3/t5_base/verify",
-      "state": {
-        "global_step": 750,
-        "consumed_examples": 3000,
-        "evaluated_steps": [
-          250,
-          500,
-          750
-        ],
-        "role": "verify"
-      },
-      "seconds": 171.75893398499466
-    },
-    {
-      "component": "improvement_verify_multitask_pathwise_v3/t5_base/verify",
-      "state": {
-        "global_step": 750,
-        "consumed_examples": 3000,
-        "evaluated_steps": [
-          250,
-          500,
-          750
-        ],
-        "role": "verify"
-      },
-      "seconds": 88.20858705102
-    },
-    {
-      "component": "improvement_verify_multitask_pathwise_v3/t5_base/no_tracker/verify",
-      "state": {
-        "global_step": 750,
-        "consumed_examples": 3000,
-        "evaluated_steps": [
-          250,
-          500,
-          750
-        ],
-        "role": "verify"
-      },
-      "seconds": 104.77372604398988
+      "seconds": 104.77372604398988,
+      "peak_allocated_bytes": 2279411200
     }
-  ],
-  "recorded_project_gpu_hours": 5.320572416443828,
-  "note": "当前方法所用冻结训练组件的真实计时与状态；不是本次清理重新训练的记录。共享组件不重复计费；累计GPU小时保留全部历史探索成本，未因公开范围缩减而清零。设备身份不公开，耗时不能作跨设备速度比较。"
+  },
+  "pilots": {
+    "baseline/flan_t5_base/generate": {
+      "status": "pilot_complete",
+      "fingerprint": "ba5e576dfee8864d0c75da33f111518a73d22171434b33d58649f029407a7a38",
+      "state": {
+        "global_step": 10,
+        "consumed_examples": 40,
+        "evaluated_steps": [],
+        "role": "generate"
+      },
+      "seconds": 5.940101409796625,
+      "peak_allocated_bytes": 5069987840
+    },
+    "baseline/flan_t5_base/verify": {
+      "status": "pilot_complete",
+      "fingerprint": "844b143eb64b2f69843002b0c8855e4036871370be5a825725d98f8c9c9708de",
+      "state": {
+        "global_step": 10,
+        "consumed_examples": 40,
+        "evaluated_steps": [],
+        "role": "verify"
+      },
+      "seconds": 6.806243873201311,
+      "peak_allocated_bytes": 5107746816
+    },
+    "baseline/t5_base/generate": {
+      "status": "pilot_complete",
+      "fingerprint": "b52172d996d7e047bc6e29f494176c92950389f23adb1046b88b0753fb37cc94",
+      "state": {
+        "global_step": 10,
+        "consumed_examples": 40,
+        "evaluated_steps": [],
+        "role": "generate"
+      },
+      "seconds": 5.38893533218652,
+      "peak_allocated_bytes": 4546451968
+    },
+    "baseline/t5_base/verify": {
+      "status": "pilot_complete",
+      "fingerprint": "0c5e05b393c930ddecaa7428bb58672d78d2f3da483fdfab30e1660638751545",
+      "state": {
+        "global_step": 10,
+        "consumed_examples": 40,
+        "evaluated_steps": [],
+        "role": "verify"
+      },
+      "seconds": 5.424335970077664,
+      "peak_allocated_bytes": 4571724288
+    },
+    "baseline/flan_t5_small/generate": {
+      "status": "pilot_complete",
+      "fingerprint": "3129f6e0f45bb7aeebd28ba99bd86fefd4857d303dac0d406f073aaa47448768",
+      "state": {
+        "global_step": 10,
+        "consumed_examples": 40,
+        "evaluated_steps": [],
+        "role": "generate"
+      },
+      "seconds": 3.0668309768661857,
+      "peak_allocated_bytes": 1617505280
+    },
+    "baseline/flan_t5_small/verify": {
+      "status": "pilot_complete",
+      "fingerprint": "51575dd3212495ca308fbee6686629005fd1a4d520524c968aec94650f886f8d",
+      "state": {
+        "global_step": 10,
+        "consumed_examples": 40,
+        "evaluated_steps": [],
+        "role": "verify"
+      },
+      "seconds": 2.9925438570789993,
+      "peak_allocated_bytes": 1682429440
+    },
+    "baseline/t5_small/generate": {
+      "status": "pilot_complete",
+      "fingerprint": "c1e234bf6bfe0806b80839fde8ac94115fb903d2f5ad29d5cc3507d25f805d35",
+      "state": {
+        "global_step": 10,
+        "consumed_examples": 40,
+        "evaluated_steps": [],
+        "role": "generate"
+      },
+      "seconds": 2.6114671202376485,
+      "peak_allocated_bytes": 1282759168
+    },
+    "baseline/t5_small/verify": {
+      "status": "pilot_complete",
+      "fingerprint": "c3ebcc91404f5c1f90d7518ecccd2f3f4d397ae0e2e5449d99746afd83e1b973",
+      "state": {
+        "global_step": 10,
+        "consumed_examples": 40,
+        "evaluated_steps": [],
+        "role": "verify"
+      },
+      "seconds": 2.3809298989363015,
+      "peak_allocated_bytes": 1315984384
+    }
+  },
+  "recorded_project_session_hours": 5.38536513715186,
+  "scope": "公开的训练步数、暴露、显存峰值与会话时长证据；会话含缓存与调度差异，不表示纯GPU核利用时间，也不恢复个人运行环境。"
 }

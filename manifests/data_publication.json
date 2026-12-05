@@ -1,6 +1,0 @@
-{
-  "scope": "current public v3 construction identity",
-  "frozen_data_unchanged": true,
-  "files_verified": 17,
-  "note": "历史预测指纹未改写；本清单只证明公开构造器重建相同数据，不将历史模型绑定冒充为新运行。"
-}

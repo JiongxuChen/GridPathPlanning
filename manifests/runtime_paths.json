@@ -1,0 +1,21 @@
+{
+  "data/v3/shared": "data/shared",
+  "configs/experiment_v3.yaml": "configs/dataset.yaml",
+  "configs/v3": "configs/baseline",
+  "manifests/dataset_v3.json": "manifests/dataset.json",
+  "manifests/data_audit_v3.json": "manifests/data_audit.json",
+  "manifests/data_construction_v3.json": "manifests/data_construction.json",
+  "checkpoints/v2": "checkpoints/baseline",
+  "checkpoints/v3": "checkpoints/baseline",
+  "results/v3": "results/baseline",
+  "configs/verify_multitask_tracker_v3.yaml": "configs/tracker.yaml",
+  "configs/improvement_verify_multitask_pathwise_v3.yaml": "configs/pathwise_tracker.yaml",
+  "configs/pathwise_study_v3.yaml": "configs/pathwise.yaml",
+  "configs/improvement_repair_iterative_after_multitask_pathwise_v3.yaml": "configs/iterative_repair.yaml",
+  "results/improvements/improvement_verify_multitask_pathwise_v3": "results/improvement_verify_multitask_pathwise",
+  "results/improvement_verify_multitask_pathwise_v3": "results/improvement_verify_multitask_pathwise",
+  "results/improvement_repair_iterative_after_multitask_pathwise_v3": "results/improvement_repair_iterative_after_multitask_pathwise",
+  "configs/improvement_verify_multitask_pathwise_v3": "configs/improvement_verify_multitask_pathwise",
+  "checkpoints/improvement_verify_multitask_pathwise_v3": "checkpoints/improvement_verify_multitask_pathwise",
+  "logs/v3": "logs/baseline"
+}

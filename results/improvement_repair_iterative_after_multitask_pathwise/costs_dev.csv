@@ -1,0 +1,4 @@
+actual_generate_calls,actual_verify_calls,cache_hits,generated_tokens,model,peak_allocated_bytes,scope,seconds,variant
+137,331,980,1761,t5_base,1918607872,当前会话，含运行调度差异及缓存；完整历史消耗见共享账本,19.39784685696941,single3
+137,641,1726,3641,t5_base,1953714688,当前会话，含运行调度差异及缓存；完整历史消耗见共享账本,27.144799595000222,single6
+163,396,1295,2050,t5_base,1918607872,当前会话，含运行调度差异及缓存；完整历史消耗见共享账本,23.441229979041964,iterative3

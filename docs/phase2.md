@@ -1,6 +1,6 @@
 # 阶段 2：单目标执行器、BFS 与统一评分规则
 
-> 对应计划：[plan.md](../plan.md) 第 5 节；前置阶段：[phase1.md](phase1.md)。
+> 对应计划：[plan.md](../plan.md)；前置阶段：[phase1.md](phase1.md)。
 > 本文沿用统一的八节结构，后续说明继续写入 `docs/phaseX.md`。
 
 ## 1. 阶段目标与范围
@@ -32,7 +32,7 @@
 
 ### 3.1 网格与公共类型
 
-[types.py](../src/gridpath/core/types.py) 提供不可变 `Grid`、四方向位移和四类 `ErrorReason`。
+[types.py](../src/baseline/common/types.py) 提供不可变 `Grid`、四方向位移和四类 `ErrorReason`。
 
 `Grid(rows, cols, obstacles, start, goal)` 会检查尺寸、坐标类型、边界和起终点障碍冲突，并将障碍坐标归一为不可变集合。支持官方 `0/1/2/3` 矩阵与 `Grid.from_world()`、`Grid.to_world()` 之间转换。
 
@@ -40,7 +40,7 @@
 
 ### 3.2 严格执行与首次错误
 
-[executor.py](../src/gridpath/core/executor.py) 的主要接口为：
+[executor.py](../src/baseline/common/executor.py) 的主要接口为：
 
 ```python
 execute(grid, plan) -> ExecutionResult
@@ -101,7 +101,7 @@ execute(grid, plan) -> ExecutionResult
 
 ### 3.4 官方函数加载与一致性边界
 
-[official.py](../src/gridpath/core/official.py) 在核对源码 SHA-256 后，仅从 AST 提取已审阅的 `is_goal` 定义，不 import 整个上游评估脚本，不执行其顶层批处理、文件读取或无关依赖导入。
+[official.py](../src/baseline/common/official.py) 在核对源码 SHA-256 后，仅从 AST 提取已审阅的 `is_goal` 定义，不 import 整个上游评估脚本，不执行其顶层批处理、文件读取或无关依赖导入。
 
 差分检查只向官方传入**非空、合法、单空格连接**的动作序列，核对官方最终返回码：成功为 `1`，碰撞为 `2`，越界或未到目标为 `0`。官方没有完整的首次错误诊断，因此步骤、失败坐标及 `0` 的细分类别由轨迹与独立边界检查验证，不能声称它们都直接来自官方返回码。
 
@@ -118,7 +118,7 @@ execute(grid, plan) -> ExecutionResult
 
 ### 3.5 精确 BFS
 
-[bfs.py](../src/gridpath/core/bfs.py) 提供：
+[bfs.py](../src/baseline/common/bfs.py) 提供：
 
 ```python
 shortest_path(grid) -> ShortestPath
@@ -132,7 +132,7 @@ BFS 仅用于离线构造、可达性与最优性评估。`execute()` 和指标�
 
 ### 3.6 统一指标与格式错误处理
 
-[metrics.py](../src/gridpath/core/metrics.py) 提供四个入口：
+[metrics.py](../src/baseline/common/metrics.py) 提供四个入口：
 
 ```python
 parse_verification_label(text)
@@ -185,8 +185,8 @@ pytest 通过 [pyproject.toml](../pyproject.toml) 的 `pythonpath` 设置找到 
 在交互式 Python 中调用接口时，可先在项目根目录设置 `PYTHONPATH=src`。接口使用示例：
 
 ```python
-from gridpath import Grid, execute
-from gridpath.bfs import shortest_path
+from baseline.common import Grid, execute
+from baseline.common.bfs import shortest_path
 
 grid = Grid.from_world([[2, 3, 0], [0, 1, 0], [0, 0, 0]])
 result = execute(grid, "down right jump")
@@ -253,7 +253,7 @@ Conda 启动、文件读取和人工审阅没有合并成精确 CPU 总耗时，
 | BFS 可能被误用为模型修复器 | BFS 与执行/评分模块分离，推理时不得以其结果替代模型输出 |
 | 正式实验数据尚未构造 | 按阶段 3 的布局隔离、样本配额和双错误审计规则实施 |
 
-官方源码始终保持原样，适配逻辑位于本项目 `src/gridpath/`。`Grid` 和 BFS 支持的额外边界用于软件正确性检查，不代表已经开展 7×7 或更密环境的额外模型实验。
+官方源码始终保持原样，适配逻辑位于本项目 `src/baseline/common/`。`Grid` 和 BFS 支持的额外边界用于软件正确性检查，不代表已经开展 7×7 或更密环境的额外模型实验。
 
 ## 8. 验收与下一阶段
 
@@ -266,7 +266,7 @@ Conda 启动、文件读取和人工审阅没有合并成精确 CPU 总耗时，
 - [x] 86 项测试及 1,030 次官方差分全部通过。
 - [x] 全部工作仅用 CPU，无下载、训练或长时间运行。
 
-**阶段 2 已完成。** 下一阶段是按布局隔离构造三任务数据、单错误 ID 与双错误 OOD，并实施样本配额、哈希及编辑日志审计；说明将写入 [阶段三](phase3_v3.md)。实际运行前会按任务时长提供用户执行命令。
+**阶段 2 已完成。** 下一阶段是按布局隔离构造三任务数据、单错误 ID 与双错误 OOD，并实施样本配额、哈希及编辑日志审计；说明将写入 [阶段三](phase3.md)。实际运行前会按任务时长提供用户执行命令。
 
 
-公开文件布局：逐例cases／verification_cases以同级JSONL.GZ保存，原权重、推理缓存、运行绑定及恢复锁不公开。本文出现的运行产出路径描述的是独立复现后的布局；查阅已发表证据请见[结果说明](reproduce.md)，从零顺序见[复现指南](reproduce.md)。
+公开逐例证据压缩为cases.jsonl.gz／verification_cases.jsonl.gz；独立复现后会产生普通cases目录。文件读取与两种复现方式见[复现指南](reproduce.md)。

@@ -1,9 +1,0 @@
-candidate_slots,coverage_success_count,feedback,generation_pool_calls,model,original_retained_count,panel,selector,strategy,success_available_but_not_selected,successful_candidate_slots,unique_candidate_slots
-51,50,self,17,t5_base,14,generated,model_keep,grammar,0,7,51
-51,51,self,17,t5_base,13,generated,model_keep,hard,0,5,51
-39,50,executor,13,t5_base,10,generated,model_keep,grammar,0,4,39
-39,51,executor,13,t5_base,9,generated,model_keep,hard,0,5,39
-216,66,self,72,t5_base,0,controlled_repair,model,grammar,4,66,216
-216,65,self,72,t5_base,0,controlled_repair,model,hard,4,66,216
-210,66,executor,70,t5_base,0,controlled_repair,model,grammar,3,64,210
-210,69,executor,70,t5_base,0,controlled_repair,model,hard,4,68,210

@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "stage": "verify",
+  "model": "t5_base",
+  "split": "test_double",
+  "geometry": "size_aware",
+  "variant": "main",
+  "gpu_calls": 0
+}

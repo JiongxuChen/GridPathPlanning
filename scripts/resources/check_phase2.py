@@ -16,12 +16,12 @@ from pathlib import Path
 ROOT = next(p for p in Path(__file__).resolve().parents if (p/'pyproject.toml').is_file())
 sys.path.insert(0, str(ROOT / "src"))
 
-from gridpath.bfs import shortest_path
-from gridpath.executor import execute
-from gridpath.metrics import (aggregate_path_metrics, aggregate_repair_metrics,
+from baseline.common.bfs import shortest_path
+from baseline.common.executor import execute
+from baseline.common.metrics import (aggregate_path_metrics, aggregate_repair_metrics,
                               aggregate_verification_metrics)
-from gridpath.official import load_official_is_goal
-from gridpath.types import ACTION_ORDER, EXECUTION_PROTOCOL_VERSION, ErrorReason, Grid
+from baseline.common.official import load_official_is_goal
+from baseline.common.types import ACTION_ORDER, EXECUTION_PROTOCOL_VERSION, ErrorReason, Grid
 
 
 def main():
@@ -96,7 +96,7 @@ def main():
         "seed": seed, "upstream_commit": commit, "upstream_source_sha256": probe["source_sha256"],
         "project_file_sha256": {
             str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
-            for path in sorted([*ROOT.glob("src/gridpath/*.py"), Path(__file__).resolve(),
+            for path in sorted([*ROOT.glob("src/baseline/common/*.py"), Path(__file__).resolve(),
                                 ROOT / "configs/project.json", ROOT / "pyproject.toml"])
         },
         "random_path_count": args.random_cases,

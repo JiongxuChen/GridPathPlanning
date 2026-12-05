@@ -1,7 +1,0 @@
-{
-  "status": "passed",
-  "method": "improvement_verify_multitask_tracker_no_coordinate_v3",
-  "split": "test_id",
-  "gpu_calls": 0,
-  "independent_samples_per_model": 200
-}

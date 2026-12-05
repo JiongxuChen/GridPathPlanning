@@ -1,7 +1,0 @@
-model,panel,verifier,classification_accuracy,correct_classification_count,count,error_type_accuracy,error_type_count,first_error_localization_accuracy,first_error_localization_count,format_error_count,format_error_rate,interface_failure_count,invalid_count,joint_diagnosis_accuracy,joint_diagnosis_count,logical_verification_model_calls,macro_f1,valid_count
-t5_base,fixed_C140,self,0.95,133,140,0.95,76,0.925,74,0,0.0,0,80,0.925,74,140,0.9480684648402311,60
-t5_base,fixed_C140,executor,1.0,140,140,1.0,80,1.0,80,0,0.0,,80,1.0,80,,1.0,60
-t5_base,generated_G60,self,0.9,54,60,1.0,13,1.0,13,0,0.0,0,13,1.0,13,60,0.8721590909090908,47
-t5_base,generated_G60,executor,1.0,60,60,1.0,13,1.0,13,0,0.0,,13,1.0,13,,1.0,47
-t5_base,controlled_C_invalid80,self,1.0,80,80,0.95,76,0.925,74,0,0.0,0,80,0.925,74,80,0.5,0
-t5_base,controlled_C_invalid80,executor,1.0,80,80,1.0,80,1.0,80,0,0.0,,80,1.0,80,,0.5,0

@@ -1,1211 +1,388 @@
-# 项目文件架构与逐文件说明
+# 项目文件结构与阅读导航
 
-## 1. 阅读入口
+## 1. 总体布局与范围
 
-本仓库包含baseline v3及其验证／修复改进。四模型基线使用相同数据与评价协议；改进默认T5-base，并保留其他模型接口。理解方法和数值结果可先阅读[项目说明](../README.md)、[结果总览](results_overview.md)，实际运行按[复现指南](reproduce.md)执行。
+本文描述项目工作目录。代码、配方、固定输入与结果相互分离；公开仓库会排除本地权重、日志、恢复缓存、参考仓库、归档和报告材料。工作目录中的普通逐例JSON在公开副本中可能压缩为同级`cases.jsonl.gz`／`verification_cases.jsonl.gz`，以该副本的复现说明为准。
 
-本文说明发布文件的职责。第8节逐项列出所有公开文件；重复的模型／分区结果按方法分组，折叠显示完整路径。Git元数据、Python缓存与本地安装产物不属于项目文件索引。
-
-## 2. 顶层目录
+下文逐项说明维护中的代码、入口、配置和文档；大量按模型／分区／sample_id重复产生的文件使用路径模板解释，不逐一列出数千条样本文件。模板中的`<model>`为四模型之一，`<split>`为分区，`<variant>`为消融或修复预算。
 
 ```text
-.
-├── README.md                  项目与结果入口
-├── plan.md                    研究方案与约束
-├── pyproject.toml             Python打包和测试设置
-├── requirements*.txt          依赖与版本快照
-├── configs/                   固定训练、方法和评价配方
-├── data/
-│   ├── construction/          确定性构造的环境预留ID
-│   └── v3/shared/             冻结训练与三套评价数据
-├── src/gridpath/
-│   ├── core/                  网格、执行器、BFS、指标及共享神经组件
-│   ├── baseline/              基线及中立训练／数据适配
-│   ├── verification/          状态提示、多任务和pathwise验证
-│   ├── repair/                单候选、候选排序及有限轮修复
-│   └── layout.json            逻辑路径与物理分组映射
-├── scripts/                   公开运行入口与辅助脚本
-├── tests/                     CPU回归与协议检查
-├── docs/                      阶段、方法、实验结果与复现说明
-├── results/                   指标、比较与压缩逐例证据
-└── manifests/                 固定来源与数据／文件校验清单
+项目根目录/
+├── README.md、plan.md                   # 项目入口与任务路线
+├── pyproject.toml、requirements*.txt    # 包安装与依赖
+├── configs/                            # 数据、模型、训练、校准和修复配方
+├── data/                               # 固定6×6输入、构造上下文和独立7×7测试
+├── src/
+│   ├── baseline/                       # 基线、执行器、BFS与共用基础设施
+│   ├── improve_verify/                 # pathwise验证改进与2×2消融
+│   ├── improve_repair/                 # 验证引导的有限轮候选修复
+│   └── test_7x7/                       # 独立尺寸迁移测试
+├── scripts/                            # 公开命令入口与资源工具
+├── tests/                              # CPU软件检查
+├── docs/                               # 数据、方法、结果、案例与复现说明
+├── manifests/                          # 数据／权重／来源证据与资源账本
+├── results/                            # 汇总指标、逐例预测与离线诊断
+├── models/                             # 本地预训练资源
+├── checkpoints/                        # 本地微调权重及训练恢复状态
+├── logs/                               # 终端运行日志
+├── third_party/                        # 固定上游代码副本
+├── github_repository/                  # 队友仓库参考副本，不属于主线依赖
+├── archive/                            # 归档实验，不参与当前实现
 ```
 
-`models/`、`checkpoints/`、`logs/`和`third_party/`是运行时目录，按需下载或生成，不随仓库发布。公开结果直接采用`results/<方法名>/`，没有额外的`improvements/`层，也不使用无版本结果链接别名。
+主线依赖方向为`baseline → improve_verify → improve_repair`：箭头表示后者可以复用前者；baseline不反向依赖改进方法。`test_7x7`调用三个主线包，三个主线包不导入`test_7x7`。执行器与BFS用于构造、评分和明确标注的执行器反馈分支；神经验证预测不读取真实执行标签。
 
-## 3. 模块与方法依赖
+## 2. 根文件、文档与运行入口
 
-```mermaid
-flowchart TD
-    A[固定预训练资源与G3000/V1000] --> B[baseline v3：独立训练G和朴素V]
-    B --> C[状态提示五配置验证]
-    B --> D[multitask：tracker × calibration]
-    B --> E[pathwise：独立网络与2×2消融]
-    D --> F[首步禁向修复]
-    F --> G[multitask后三候选排序]
-    C --> H[relation_set后三候选排序]
-    E --> I[pathwise后有限轮候选修复]
-```
+### 根目录文件
 
-三条验证研究并列，baseline不依赖任何改进。所有修复使用冻结的baseline G，不新增生成／修复训练；只有所接验证器不同。multitask后三候选排序读取首步禁向实验的单候选参照；relation_set后的排序共享候选代码，不要求先完成multitask结果。pathwise后有限轮修复直接读取baseline初始G和pathwise完整验证器，不依赖另一修复实验。
-
-每套评价为G60＋C140共200独立记录；C140的80条无效同时验证与修复。各路线、模型与轮次是同一输入的比较视图，不叠加为独立样本。训练数据、开发校准数据、测试评价分工见[阶段三](phase3_v3.md)及[评价协议](evaluation_protocol.md)。
-
-## 4. 源码分组约定
-
-公开导入保持`gridpath.executor`、`gridpath.baseline_v3`等形式；物理文件按core／baseline／verification／repair分组。`src/gridpath/__init__.py`设置包搜索路径，`layout.json`让来源清单找到对应物理文件。
-
-| 目录／模块 | 职责 |
+| 文件 | 功能 |
 | --- | --- |
-| core/ | 严格执行、最短路真值、数据身份、指标、提示与通用训练／推理 |
-| core/planning/ | 原子扰动构造、逐步六类神经标注、特征协议及预测聚合 |
-| baseline/baseline_v3/ | 当前基线的训练、调用位账本、评价、开发选择及重放 |
-| baseline/experiments/ | 验证架构共用的中立适配接口；training／evaluation指向当前基线引擎 |
-| baseline/baselines/ | 共同反馈修复与分组路径解析 |
-| verification/verify_levels/、verify_set/、verify_v3/ | 五等级输入、集合融合网络及统一G60＋C140评价 |
-| verification/coordinate_verifier/ | 无tracker的神经坐标头，以及共享坐标监督／损失 |
-| verification/verify_multitask_tracker/ | 学习式位移递推、空间头及独立训练 |
-| verification/verify_multitask_calibrated/ | 冻结网络的四偏置开发校准与零偏置对照 |
-| verification/multitask_study/、multitask_study_v3/ | multitask四组调度、统一索引和结果汇总 |
-| verification/verify_multitask_pathwise_v3/ | pathwise损失、tracker训练和原始分数／校准工具 |
-| verification/pathwise_study_v3/ | 独立无tracker训练及pathwise完整2×2评价 |
-| repair/repair_first_action_v3/ | 单次前缀续写、动作语法与首步禁向 |
-| repair/repair_candidaterank_after_*_v3/ | grammar／hard三候选生成、神经排序及各后端评价 |
-| repair/repair_iterative_after_multitask_pathwise_v3/ | 独立的single3／single6／iterative3、工作路径推进和保留路径保护 |
+| [README.md](../README.md) | 项目摘要、方法入口及主要文档导航 |
+| [plan.md](../plan.md) | 主线推进顺序、研究范围与实验口径 |
+| [pyproject.toml](../pyproject.toml) | Python包元信息、四个源码包的发现及pytest配置 |
+| [requirements.txt](../requirements.txt) | 主要依赖及版本要求 |
+| [requirements-lock.txt](../requirements-lock.txt) | 依赖版本快照，用于核对复现环境 |
+| [.gitignore](../.gitignore) | 排除权重、日志、缓存、归档和本地资源等文件 |
 
-执行器和BFS用于构造标签、离线评分或明确标注的执行器反馈分支。模型验证分支不以执行器替代预测；状态提示各等级的程序辅助程度在[五等级文档](improvement_verify_5level_v3.md)中单独披露。多任务和pathwise的训练标签与推理特征分离。
+### docs中的说明
 
-## 5. 配置、固定数据与清单
-
-`configs/`决定网络、损失、三遍预算、解码、校准及候选策略；`manifests/`记录这些输入与证据的来源和哈希。配置与结果中的格式版本号属于序列化协议，应与实验目录版本分别理解。
-
-| 数据文件 | 用途 |
+| 文档 | 内容 |
 | --- | --- |
-| train_generate.jsonl | 3000条生成训练记录 |
-| train_verify.jsonl | 1000条验证训练记录 |
-| `<split>_generate.jsonl` | 60个生成输入 |
-| `<split>_verify.jsonl` | C140固定验证候选 |
-| `<split>_repair_seeds.jsonl` | C140中同ID无效80条视图 |
-| `<split>_samples.jsonl` | 200独立样本的统一清单 |
-| `<split>_records.jsonl` | 820个最大调用位及共享父实例 |
+| [phase1.md](phase1.md) | 环境、固定模型与资源准备 |
+| [phase2.md](phase2.md) | 官方执行器语义、严格适配、BFS及指标检查 |
+| [phase3.md](phase3.md) | 6×6 G3000/V1000训练与G60+C140开发／单错／双错构造 |
+| [phase4.md](phase4.md) | 四模型生成、朴素验证及四路线基线修复 |
+| [improvement_verify_multitask_pathwise.md](improvement_verify_multitask_pathwise.md) | 路径级多任务验证的模型、损失、tracker×calibration消融与结果 |
+| [improvement_repair_iterative_after_multitask_pathwise.md](improvement_repair_iterative_after_multitask_pathwise.md) | 冻结验证器后的三种候选预算、两反馈×两策略与结果 |
+| [pipeline_results.md](pipeline_results.md) | 贯通基线—验证—修复的对照和开发集选择依据 |
+| [case_studies.md](case_studies.md) | 6×6主线具体案例、执行轨迹及证据 |
+| [test_7x7.md](test_7x7.md) | 尺寸外测试、接口适配、22组结果、辅助统计修正及7×7案例 |
+| [reproduce.md](reproduce.md) | 环境、资源、训练、评价和独立复现的执行顺序 |
+| [structure.md](structure.md) | 本文件：项目全目录和各类文件的用途 |
 
-`split`为dev、test_id或test_ood。单错／双错测试共享环境和G题目，有效C相同，无效C分别施加一次／两次独立原子扰动；两套G60不等于120道不同生成题。`context.json`只含构造预留ID，不构成额外训练或评价记录。
+### scripts中的入口
 
-## 6. 结果组织与查阅方法
+| 入口 | 功能 |
+| --- | --- |
+| [scripts/prepare_data.py](../scripts/prepare_data.py) | CPU构造／核验6×6固定数据 |
+| [scripts/baseline.py](../scripts/baseline.py) | 基线Python CLI：准备、训练、开发评价、测试、重放和汇总 |
+| [scripts/run_baseline.sh](../scripts/run_baseline.sh) | 基线Conda封装与日志重定向 |
+| [scripts/improvement_verify_multitask_pathwise.py](../scripts/improvement_verify_multitask_pathwise.py) | 验证改进Python CLI：两网络训练、原分数、校准及四消融评价 |
+| [scripts/run_improvement_verify_multitask_pathwise.sh](../scripts/run_improvement_verify_multitask_pathwise.sh) | 验证改进Conda封装 |
+| [scripts/improvement_repair_iterative_after_multitask_pathwise.py](../scripts/improvement_repair_iterative_after_multitask_pathwise.py) | 修复改进Python CLI：三候选预算的准备、评价与测试 |
+| [scripts/run_improvement_repair_iterative_after_multitask_pathwise.sh](../scripts/run_improvement_repair_iterative_after_multitask_pathwise.sh) | 修复改进Conda封装 |
+| [scripts/test_7x7.py](../scripts/test_7x7.py) | 独立7×7 CLI：准备、基线、验证、修复、汇总、重放和辅助统计维护 |
+| [scripts/run_test_7x7.sh](../scripts/run_test_7x7.sh) | 7×7 Conda封装；日志写入logs/test_7x7 |
+| [scripts/summarize_pipeline.py](../scripts/summarize_pipeline.py) | 只读现有6×6指标，生成全流程对照和开发选择依据 |
+| [scripts/analyze_cases.py](../scripts/analyze_cases.py) | 从6×6保存预测生成主线案例证据，不运行模型 |
+| [scripts/create_run.py](../scripts/create_run.py) | 创建仓库外独立复现目录，不复制权重、结果、校准锁或历史成本 |
+| [scripts/resources/fetch_pinned_models.py](../scripts/resources/fetch_pinned_models.py) | 按模型清单下载固定revision资源并核对SHA256 |
+| [scripts/resources/prepare_models.py](../scripts/resources/prepare_models.py) | 资源下载、续传与完整性检查的底层工具 |
+| [scripts/resources/inspect_upstream.py](../scripts/resources/inspect_upstream.py) | 有限检查固定上游函数，不启动上游批量运行 |
+| [scripts/resources/check_phase2.py](../scripts/resources/check_phase2.py) | 有界CPU执行器与BFS一致性检查 |
+
+Shell入口负责环境和日志，算法实现在src；不建议绕过CLI直接调用训练内部函数。正式运行顺序见[复现指南](reproduce.md)，7×7的完整命令见[test_7x7](test_7x7.md)。
+
+## 3. 配置与固定数据
+
+### configs中的文件
 
 | 路径 | 用途 |
 | --- | --- |
-| results/v3/ | 四模型基线与开发选择 |
-| results/improvement_verify_5level_v3/ | 五配置比较汇总 |
-| results/improvement_verify_format_v3/等 | 各配置的标准报告与逐例证据 |
-| results/improvement_verify_multitask_v3/ | multitask主线与2×2统一索引 |
-| results/improvement_verify_multitask_no_tracker_v3/ | 无tracker且未校准的源结果 |
-| results/improvement_verify_multitask_no_tracker_calibrated_v3/ | 同一无tracker网络校准后的结果 |
-| results/improvement_verify_multitask_tracker_v3/等 | tracker网络、校准／零偏置及可用的额外消融证据 |
-| results/improvement_verify_multitask_pathwise_v3/ | pathwise四组结果、calibration证据与raw源分数 |
-| results/improvement_repair_*_v3/ | 单候选、候选排序和pathwise后有限轮修复 |
+| [configs/dataset.yaml](../configs/dataset.yaml) | 6×6训练／开发／单错／双错配额、错误类型与硬负例设置 |
+| [configs/baselines/models.yaml](../configs/baselines/models.yaml) | T5-small/base和Flan-T5-small/base的模型注册与默认设置 |
+| [configs/baseline/training.yaml](../configs/baseline/training.yaml) | 基线优化、批量、三遍预算与解码设置 |
+| [configs/baseline/primary_model.json](../configs/baseline/primary_model.json) | 仅依据开发集确定的主要模型选择证据 |
+| [configs/tracker.yaml](../configs/tracker.yaml) | 学习式tracker的网络、状态与空间监督基础设置 |
+| [configs/pathwise_tracker.yaml](../configs/pathwise_tracker.yaml) | 带tracker分支的路径级目标与训练配方 |
+| [configs/pathwise.yaml](../configs/pathwise.yaml) | tracker×calibration研究与无tracker分支设置 |
+| [configs/iterative_repair.yaml](../configs/iterative_repair.yaml) | 三种修复预算、候选约束、保留和停止策略 |
+| [configs/test_7x7.yaml](../configs/test_7x7.yaml) | 固定7×7样本配额、障碍、分区、模型、尺寸适配与实验矩阵 |
+| [configs/project.json](../configs/project.json) | 环境及项目级默认配置；公开副本使用通用环境设置 |
+| configs/improvement_verify_multitask_pathwise/study/&lt;model&gt;/tracker或no_tracker/calibration.json | 两个源网络各自的6×6开发校准偏置与来源，不是7×7重新拟合 |
+| configs/improvement_verify_multitask_pathwise/&lt;model&gt;/balanced/calibration.json | tracker分支的底层校准证据，study层负责完整2×2组织 |
 
-统一索引、各源网络与校准后报告有各自职责；它们共享预测或权重来源时不能重复计作独立训练。查具体结果先看方法根目录的summary／metrics／verification，再到模型／分区／选项目录读取summary.json和压缩逐例。各CSV栏目在对应方法文档定义，缺失文件表示该方法不导出此项。
+### data中的实例与视图
 
-`cases.jsonl.gz`与`verification_cases.jsonl.gz`是逐行JSON的无损压缩证据，不是训练缓存。`manifests/result_archives.json`提供记录数与哈希；CPU核验使用`python scripts/review_published_results.py`。需要重新训练时先建立独立运行目录，不能把公开预测当成新运行缓存。原报告指纹保留来源意义，公开源码整理后的身份单独记录。
+主线训练为`train_generate.jsonl`3000条和`train_verify.jsonl`1000条。每个6×6开发／测试分区为G60＋C140＝200独立实例；C140含有效60和无效80。`test_id`表示6×6单错测试，`test_ood`表示6×6双错测试，不表示7×7。
 
-## 7. 运行与维护边界
-
-公开Shell入口负责Conda、根目录定位和日志；`scripts/internal/`组织训练／评价CLI，`scripts/resources/`处理固定下载和准备检查，`scripts/analysis/`分析一个完整运行目录中的保存预测。后者可能要求该运行自己的绑定或权重；无权重查阅公开压缩证据统一使用review_published_results.py。
-
-`tests/`使用CPU小网络、合成预测或确定性数据检查实现契约，不代替正式模型性能。README、方法文档与复现指南说明执行顺序；本文件只解释文件职责。公开文件增删后，应同步本文与`manifests/public_repository.json`，再运行`python scripts/audit_release.py`检查链接、隐私和文件清单。
-
-## 8. 完整逐文件索引
-
-以下路径均相对仓库根目录，点击可直接查看文件。结果按方法折叠；索引覆盖发布文件，不列运行时权重、日志、缓存或Git内部文件。
-
-索引共 **856 个文件**。
-
-<details>
-<summary>根目录（6个文件）</summary>
-
-| 文件 | 功能 |
+| 路径模板 | 内容／计数 |
 | --- | --- |
-| [.gitignore](../.gitignore) | 排除权重、检查点、日志、推理缓存、密钥和Python临时文件。 |
-| [README.md](../README.md) | 项目总入口：任务、方法关系、主要结果、安装和复现导航。 |
-| [plan.md](../plan.md) | 研究推进方案、训练限制、方法设计及评价原则。 |
-| [pyproject.toml](../pyproject.toml) | Python项目元数据、构建系统、包发现与pytest配置。 |
-| [requirements-lock.txt](../requirements-lock.txt) | 实验环境的依赖版本快照，用于核对软件差异。 |
-| [requirements.txt](../requirements.txt) | 项目直接依赖及适用版本。 |
+| data/shared/train_generate.jsonl、train_verify.jsonl | 生成和验证的训练输入—输出记录 |
+| data/shared/&lt;split&gt;_generate.jsonl | dev／test_id／test_ood各60条生成题 |
+| data/shared/&lt;split&gt;_verify.jsonl | 各140条独立候选，验证Macro-F1分母140 |
+| data/shared/&lt;split&gt;_repair_seeds.jsonl | 同一C140中的无效80；不是新增80独立样本 |
+| data/shared/&lt;split&gt;_samples.jsonl | G60＋C140的200独立实例合并视图 |
+| data/shared/&lt;split&gt;_records.jsonl | 820个逻辑调用位／任务视图；不是820个独立实例，也不等于实际模型前向数 |
+| [data/construction/context.json](../data/construction/context.json) | 冻结采样上下文和预留环境身份，不是额外训练子集 |
+| data/test_7x7/test_single_*.jsonl、test_double_*.jsonl | 单错和双错各G60＋C140，沿用上述五种视图，不含训练或开发集 |
 
-</details>
+各方法共享同一批候选，四种修复路线也共享无效80。G派生验证／修复使用生成题及其实际模型输出，不新增独立环境。7×7两面板共享环境、G及有效C，受控无效候选的扰动数不同。详细构造及配对语义见[数据说明](phase3.md)与[7×7说明](test_7x7.md)。
 
-<details>
-<summary>docs/（15个文件）</summary>
+## 4. src逐模块说明
 
-| 文件 | 功能 |
+所有目录中的`__init__.py`声明Python包；`improve_verify/pathwise_study/__init__.py`还定义四种消融配置及源网络映射。以下逐项列出其他维护模块。短文件名均相对于小节给出的完整目录。
+
+### src/baseline
+
+| 模块 | 职责 |
 | --- | --- |
-| [docs/evaluation_protocol.md](../docs/evaluation_protocol.md) | 评价协议与指标：范围、设计、执行步骤及适用的指标／结果说明。 |
-| [docs/improvement_repair_candidaterank_after_multitask_v3.md](../docs/improvement_repair_candidaterank_after_multitask_v3.md) | 修复改进：多任务验证后的候选排序：范围、设计、执行步骤及适用的指标／结果说明。 |
-| [docs/improvement_repair_candidaterank_after_relationset_v3.md](../docs/improvement_repair_candidaterank_after_relationset_v3.md) | 修复改进：关系集合验证后的候选排序：范围、设计、执行步骤及适用的指标／结果说明。 |
-| [docs/improvement_repair_first_action_v3.md](../docs/improvement_repair_first_action_v3.md) | 修复改进：首错反馈引导的首步禁向：范围、设计、执行步骤及适用的指标／结果说明。 |
-| [docs/improvement_repair_iterative_after_multitask_pathwise_v3.md](../docs/improvement_repair_iterative_after_multitask_pathwise_v3.md) | 修复改进 v3：pathwise验证后的有限轮候选修复：范围、设计、执行步骤及适用的指标／结果说明。 |
-| [docs/improvement_verify_5level_v3.md](../docs/improvement_verify_5level_v3.md) | 验证改进：五种状态提示与集合融合配置：范围、设计、执行步骤及适用的指标／结果说明。 |
-| [docs/improvement_verify_multitask_pathwise_v3.md](../docs/improvement_verify_multitask_pathwise_v3.md) | 验证改进 v3：面向整条路径的多任务诊断：范围、设计、执行步骤及适用的指标／结果说明。 |
-| [docs/improvement_verify_multitask_v3.md](../docs/improvement_verify_multitask_v3.md) | 验证改进 v3：多任务状态学习、可学习递推与分数校准：范围、设计、执行步骤及适用的指标／结果说明。 |
-| [docs/phase1.md](../docs/phase1.md) | 阶段一：环境、固定模型与上游资源：范围、设计、执行步骤及适用的指标／结果说明。 |
-| [docs/phase2.md](../docs/phase2.md) | 阶段 2：单目标执行器、BFS 与统一评分规则：范围、设计、执行步骤及适用的指标／结果说明。 |
-| [docs/phase3_v3.md](../docs/phase3_v3.md) | 阶段三 v3：G60＋C140 的开发与测试数据协议：范围、设计、执行步骤及适用的指标／结果说明。 |
-| [docs/phase4_v3.md](../docs/phase4_v3.md) | 阶段四 v3：四模型生成、朴素验证与共享候选修复：范围、设计、执行步骤及适用的指标／结果说明。 |
-| [docs/reproduce.md](../docs/reproduce.md) | v3主线复现指南：范围、设计、执行步骤及适用的指标／结果说明。 |
-| [docs/results_overview.md](../docs/results_overview.md) | 结果总览：范围、设计、执行步骤及适用的指标／结果说明。 |
-| [docs/structure.md](../docs/structure.md) | 项目结构、模块依赖、文件用途与完整逐文件索引（本文）。 |
+| [cli.py](../src/baseline/cli.py) | v3独立入口：四模型、G60+C140、C-invalid80共用四路修复。 |
+| [config.py](../src/baseline/config.py) | 模型配置、预训练来源、训练绑定、完成检查点与资源预算 |
+| [data.py](../src/baseline/data.py) | G60+C140：200独立记录；同一C-invalid80共享验证和四路修复。 |
+| [evaluation.py](../src/baseline/evaluation.py) | G60/C140/C80完整基线评价、逻辑调用位、逐例保存与结果重放 |
+| [ledger.py](../src/baseline/ledger.py) | 独立样本≤200；派生验证和共享方法输入只计调用，不重复占样本配额。 |
+| [preparation.py](../src/baseline/preparation.py) | CPU准备：构造/审计数据、检查本地分词与磁盘；不训练、不运行模型前向。 |
+| [training.py](../src/baseline/training.py) | 从原始检查点训练G/两种V，固定三遍末权重；没有性能门槛或best搜索。 |
+| [verifiers.py](../src/baseline/verifiers.py) | 朴素序列到序列验证；不使用逐步结构化改进或执行器预测。 |
 
-</details>
+### src/baseline/common
 
-<details>
-<summary>configs/（20个文件）</summary>
-
-| 文件 | 功能 |
+| 模块 | 职责 |
 | --- | --- |
-| [configs/README.md](../configs/README.md) | 固定配方与方法配置的导航。 |
-| [configs/baselines/models.yaml](../configs/baselines/models.yaml) | 四个基线的模型键、预训练ID、固定revision与本地资源目录。 |
-| [configs/experiment_v3.yaml](../configs/experiment_v3.yaml) | 4000训练记录、G60＋C140面板、三遍上限、seed和全局资源限制。 |
-| [configs/improvement_repair_candidaterank_after_multitask_v3.yaml](../configs/improvement_repair_candidaterank_after_multitask_v3.yaml) | multitask后grammar／hard三候选、按任务固定选择器及接受条件。 |
-| [configs/improvement_repair_candidaterank_after_relationset_v3.yaml](../configs/improvement_repair_candidaterank_after_relationset_v3.yaml) | relation_set后相同三候选修复协议及来源绑定。 |
-| [configs/improvement_repair_first_action_v3.yaml](../configs/improvement_repair_first_action_v3.yaml) | 提示／前缀／语法／首步禁向的单候选修复方案。 |
-| [configs/improvement_repair_iterative_after_multitask_pathwise_v3.yaml](../configs/improvement_repair_iterative_after_multitask_pathwise_v3.yaml) | pathwise后single3／single6／iterative3的候选、轮次、选择和停止预算。 |
-| [configs/improvement_verify_multitask.yaml](../configs/improvement_verify_multitask.yaml) | 多任务2×2研究的共享调度配方及开发校准目标。 |
-| [configs/improvement_verify_multitask_pathwise_v3.yaml](../configs/improvement_verify_multitask_pathwise_v3.yaml) | tracker分支的pathwise决定位置／最难合法位置损失与源概率配置。 |
-| [configs/improvement_verify_multitask_v3.yaml](../configs/improvement_verify_multitask_v3.yaml) | 多任务研究的公开v3名称、后端绑定和默认四组消融。 |
-| [configs/pathwise_study_v3.yaml](../configs/pathwise_study_v3.yaml) | 独立pathwise方法的tracker×calibration四组方案、训练和评价协议。 |
-| [configs/project.json](../configs/project.json) | 资源镜像、固定上游commit和通用项目设置。 |
-| [configs/v3/training.yaml](../configs/v3/training.yaml) | 朴素基线G／V的优化、解码、检查点与任务配置。 |
-| [configs/verify_4level.yaml](../configs/verify_4level.yaml) | format／state／relation／rule_facts共用的结构化验证训练配方。 |
-| [configs/verify_4level_v3.yaml](../configs/verify_4level_v3.yaml) | 前四种状态提示接入baseline v3的评价协议。 |
-| [configs/verify_5level_v3.yaml](../configs/verify_5level_v3.yaml) | relation_set集合融合网络的独立训练与五配置比较设置。 |
-| [configs/verify_multitask.yaml](../configs/verify_multitask.yaml) | 无tracker坐标辅助验证网络与no_aux消融的共享训练配方。 |
-| [configs/verify_multitask_calibrated_v3.yaml](../configs/verify_multitask_calibrated_v3.yaml) | 冻结tracker网络的开发四偏置校准及零偏置评价设置。 |
-| [configs/verify_multitask_tracker_v3.yaml](../configs/verify_multitask_tracker_v3.yaml) | 可学习位移递推、空间辅助头及其损失和优化设置。 |
-| [configs/verify_multitask_v3.yaml](../configs/verify_multitask_v3.yaml) | 独立坐标辅助网络接入v3评价的配置。 |
+| [bfs.py](../src/baseline/common/bfs.py) | 仅用于数据审计和评估的四邻域最短路，不参与模型推理。 |
+| [corruptions.py](../src/baseline/common/corruptions.py) | 在原路径坐标系中施加受控错误，并保存可复算的反事实编辑。 |
+| [data_schema.py](../src/baseline/common/data_schema.py) | 环境标识、布局归属与网格序列化的稳定数据协议。 |
+| [evaluation.py](../src/baseline/common/evaluation.py) | 通用路径评价：执行器验证、单次提示修复与前缀续写，以及细粒度指标。 |
+| [executor.py](../src/baseline/common/executor.py) | 保留官方完整序列终点语义，显式补充严格词法和首次错误轨迹。 |
+| [format_prompt.py](../src/baseline/common/format_prompt.py) | 仅整理候选动作格式，不计算状态或规则事实。 |
+| [inference.py](../src/baseline/common/inference.py) | T5严格解码与完整序列评分；不清洗特殊token，不自动截断。 |
+| [metrics.py](../src/baseline/common/metrics.py) | 明确记录分母的离线指标，不调用规划器或真实标签生成器。 |
+| [official.py](../src/baseline/common/official.py) | 仅为离线一致性检查加载固定上游函数，不运行其顶层批处理。 |
+| [prompts.py](../src/baseline/common/prompts.py) | 固定boundary表示；不读取参考动作、标签或最短距离。 |
+| [provenance.py](../src/baseline/common/provenance.py) | 已完成产物的显式来源兼容登记与严格哈希检查；不以改名冒充重新训练 |
+| [resources.py](../src/baseline/common/resources.py) | 累计GPU会话账本、时间上限与中断会话登记 |
+| [task_prompts.py](../src/baseline/common/task_prompts.py) | 普通网格描述＋候选；不包含位移轨迹、障碍偏移或逐步标签。 |
+| [training_config.py](../src/baseline/common/training_config.py) | 统一IO、哈希与当前四模型注册；不包含历史实验调度。 |
+| [training_helpers.py](../src/baseline/common/training_helpers.py) | 通用训练与原子快照工具。 |
+| [types.py](../src/baseline/common/types.py) | 网格、坐标与四类执行错误的统一定义。 |
 
-</details>
+### src/baseline/planning
 
-<details>
-<summary>data/（18个文件）</summary>
-
-| 文件 | 功能 |
+| 模块 | 职责 |
 | --- | --- |
-| [data/construction/context.json](../data/construction/context.json) | 确定性候选采样的环境／布局预留ID集合；不是额外模型输入—输出记录。 |
-| [data/v3/shared/dev_generate.jsonl](../data/v3/shared/dev_generate.jsonl) | G60生成题目；派生验证／修复共享原候选。 |
-| [data/v3/shared/dev_records.jsonl](../data/v3/shared/dev_records.jsonl) | 820个评价调用位与独立父实例的对应；不是820条独立样本。 |
-| [data/v3/shared/dev_repair_seeds.jsonl](../data/v3/shared/dev_repair_seeds.jsonl) | C140无效80条的同ID视图；供四种修复共同使用，不增加独立样本。 |
-| [data/v3/shared/dev_samples.jsonl](../data/v3/shared/dev_samples.jsonl) | G60＋C140的200条独立任务记录清单。 |
-| [data/v3/shared/dev_verify.jsonl](../data/v3/shared/dev_verify.jsonl) | C140固定验证候选，60有效／80无效。 |
-| [data/v3/shared/test_id_generate.jsonl](../data/v3/shared/test_id_generate.jsonl) | G60生成题目；派生验证／修复共享原候选。 |
-| [data/v3/shared/test_id_records.jsonl](../data/v3/shared/test_id_records.jsonl) | 820个评价调用位与独立父实例的对应；不是820条独立样本。 |
-| [data/v3/shared/test_id_repair_seeds.jsonl](../data/v3/shared/test_id_repair_seeds.jsonl) | C140无效80条的同ID视图；供四种修复共同使用，不增加独立样本。 |
-| [data/v3/shared/test_id_samples.jsonl](../data/v3/shared/test_id_samples.jsonl) | G60＋C140的200条独立任务记录清单。 |
-| [data/v3/shared/test_id_verify.jsonl](../data/v3/shared/test_id_verify.jsonl) | C140固定验证候选，60有效／80无效。 |
-| [data/v3/shared/test_ood_generate.jsonl](../data/v3/shared/test_ood_generate.jsonl) | G60生成题目；派生验证／修复共享原候选。 |
-| [data/v3/shared/test_ood_records.jsonl](../data/v3/shared/test_ood_records.jsonl) | 820个评价调用位与独立父实例的对应；不是820条独立样本。 |
-| [data/v3/shared/test_ood_repair_seeds.jsonl](../data/v3/shared/test_ood_repair_seeds.jsonl) | C140无效80条的同ID视图；供四种修复共同使用，不增加独立样本。 |
-| [data/v3/shared/test_ood_samples.jsonl](../data/v3/shared/test_ood_samples.jsonl) | G60＋C140的200条独立任务记录清单。 |
-| [data/v3/shared/test_ood_verify.jsonl](../data/v3/shared/test_ood_verify.jsonl) | C140固定验证候选，60有效／80无效。 |
-| [data/v3/shared/train_generate.jsonl](../data/v3/shared/train_generate.jsonl) | 冻结G3000训练输入—最短动作路径记录。 |
-| [data/v3/shared/train_verify.jsonl](../data/v3/shared/train_verify.jsonl) | 冻结V1000训练记录；500有效／500无效，包含首错标签。 |
+| [events.py](../src/baseline/planning/events.py) | 一次原子扰动≠一次token编辑；往返块两动作相互约束，OOD为两次独立事件。 |
+| [model.py](../src/baseline/planning/model.py) | 预训练T5编码器＋六类标注头；类别与首次失败均来自神经预测。 |
+| [protocol.py](../src/baseline/planning/protocol.py) | 推理表示与预测聚合；不调用执行器、不读取标签、不检查环境合法性。 |
+| [verification.py](../src/baseline/planning/verification.py) | 语言模型验证推理及离线评分；predict不调用执行器或真值。 |
 
-</details>
+### src/baseline/records
 
-<details>
-<summary>src/（128个文件）</summary>
-
-| 文件 | 功能 |
+| 模块 | 职责 |
 | --- | --- |
-| [src/README.md](../src/README.md) | 源码模块与导入结构说明。 |
-| [src/gridpath/__init__.py](../src/gridpath/__init__.py) | 公开Python包入口；注册物理分组搜索路径并导出执行器与网格类型。 |
-| [src/gridpath/baseline/baseline_v3/__init__.py](../src/gridpath/baseline/baseline_v3/__init__.py) | 包入口和方法／标签／选项注册。独立baseline v3；G60+C140评价，G3000/V1000各三遍，不依赖improvement。 |
-| [src/gridpath/baseline/baseline_v3/cli.py](../src/gridpath/baseline/baseline_v3/cli.py) | v3独立入口：四模型、G60+C140、C-invalid80共用四路修复。 |
-| [src/gridpath/baseline/baseline_v3/config.py](../src/gridpath/baseline/baseline_v3/config.py) | 方法配置、实际源码指纹与三遍预算；基线不访问改进配置或产物。 |
-| [src/gridpath/baseline/baseline_v3/data.py](../src/gridpath/baseline/baseline_v3/data.py) | G60+C140：200独立记录；同一C-invalid80共享验证和四路修复。 |
-| [src/gridpath/baseline/baseline_v3/evaluation.py](../src/gridpath/baseline/baseline_v3/evaluation.py) | v3评价/CPU重放：C140验证与invalid80四路修复共享预测，无性能门槛。 |
-| [src/gridpath/baseline/baseline_v3/ledger.py](../src/gridpath/baseline/baseline_v3/ledger.py) | 独立样本≤200；派生验证和共享方法输入只计调用，不重复占样本配额。 |
-| [src/gridpath/baseline/baseline_v3/preparation.py](../src/gridpath/baseline/baseline_v3/preparation.py) | CPU准备：构造/审计数据、检查本地分词与磁盘；不训练、不运行模型前向。 |
-| [src/gridpath/baseline/baseline_v3/training.py](../src/gridpath/baseline/baseline_v3/training.py) | 从原始检查点训练G/两种V，固定三遍末权重；没有性能门槛或best搜索。 |
-| [src/gridpath/baseline/baseline_v3/verifiers.py](../src/gridpath/baseline/baseline_v3/verifiers.py) | 朴素序列到序列验证；不使用逐步结构化改进或执行器预测。 |
-| [src/gridpath/baseline/baselines/__init__.py](../src/gridpath/baseline/baselines/__init__.py) | 包入口和方法／标签／选项注册。阶段四基线的公共工具与来源迁移审计。 |
-| [src/gridpath/baseline/baselines/feedback.py](../src/gridpath/baseline/baselines/feedback.py) | 生成—验证—修复共有流程；朴素与结构化验证器共用相同修复及汇总逻辑。 |
-| [src/gridpath/baseline/baselines/layout.py](../src/gridpath/baseline/baselines/layout.py) | 项目路径解析：分组实现、共享来源与稳定导入接口。 |
-| [src/gridpath/baseline/experiments/__init__.py](../src/gridpath/baseline/experiments/__init__.py) | 包入口和方法／标签／选项注册。基线与改进共用的中立实验基础设施，性能不设门槛。 |
-| [src/gridpath/baseline/experiments/config.py](../src/gridpath/baseline/experiments/config.py) | 验证架构共用的当前基线配置接口。 |
-| [src/gridpath/baseline/experiments/data.py](../src/gridpath/baseline/experiments/data.py) | 当前任务的序列化、逐步标签与冻结构造输入。 |
-| [src/gridpath/baseline/experiments/evaluation.py](../src/gridpath/baseline/experiments/evaluation.py) | 当前基线与验证架构共用的运行模块。 |
-| [src/gridpath/baseline/experiments/training.py](../src/gridpath/baseline/experiments/training.py) | 当前基线与验证架构共用的运行模块。 |
-| [src/gridpath/baseline/experiments/verifiers.py](../src/gridpath/baseline/experiments/verifiers.py) | 方法适配：基线分支不导入结构化模型，不读取另一方法的产物。 |
-| [src/gridpath/core/bfs.py](../src/gridpath/core/bfs.py) | 仅用于数据审计和评估的四邻域最短路，不参与模型推理。 |
-| [src/gridpath/core/corruptions.py](../src/gridpath/core/corruptions.py) | 在原路径坐标系中施加受控错误，并保存可复算的反事实编辑。 |
-| [src/gridpath/core/data_schema.py](../src/gridpath/core/data_schema.py) | 环境标识、布局归属与网格序列化的稳定数据协议。 |
-| [src/gridpath/core/evaluation.py](../src/gridpath/core/evaluation.py) | 通用路径评价：执行器验证、单次提示修复与前缀续写，以及细粒度指标。 |
-| [src/gridpath/core/executor.py](../src/gridpath/core/executor.py) | 保留官方完整序列终点语义，显式补充严格词法和首次错误轨迹。 |
-| [src/gridpath/core/inference.py](../src/gridpath/core/inference.py) | T5严格解码与完整序列评分；不清洗特殊token，不自动截断。 |
-| [src/gridpath/core/metrics.py](../src/gridpath/core/metrics.py) | 明确记录分母的离线指标，不调用规划器或真实标签生成器。 |
-| [src/gridpath/core/official.py](../src/gridpath/core/official.py) | 仅为离线一致性检查加载固定上游函数，不运行其顶层批处理。 |
-| [src/gridpath/core/planning/__init__.py](../src/gridpath/core/planning/__init__.py) | 包入口和方法／标签／选项注册。结构化状态表示、神经逐步验证与离线事件构造组件。 |
-| [src/gridpath/core/planning/events.py](../src/gridpath/core/planning/events.py) | 一次原子扰动≠一次token编辑；往返块两动作相互约束，OOD为两次独立事件。 |
-| [src/gridpath/core/planning/model.py](../src/gridpath/core/planning/model.py) | 预训练T5编码器＋六类标注头；类别与首次失败均来自神经预测。 |
-| [src/gridpath/core/planning/protocol.py](../src/gridpath/core/planning/protocol.py) | 推理表示与预测聚合；不调用执行器、不读取标签、不检查环境合法性。 |
-| [src/gridpath/core/planning/verification.py](../src/gridpath/core/planning/verification.py) | 语言模型验证推理及离线评分；predict不调用执行器或真值。 |
-| [src/gridpath/core/prompts.py](../src/gridpath/core/prompts.py) | 固定boundary表示；不读取参考动作、标签或最短距离。 |
-| [src/gridpath/core/resources.py](../src/gridpath/core/resources.py) | 单 GPU 共用的保守 wall-time 账本和会话时间上限。 |
-| [src/gridpath/core/task_prompts.py](../src/gridpath/core/task_prompts.py) | 普通网格描述＋候选；不包含位移轨迹、障碍偏移或逐步标签。 |
-| [src/gridpath/core/training_config.py](../src/gridpath/core/training_config.py) | 统一IO、哈希与当前四模型注册；不包含历史实验调度。 |
-| [src/gridpath/core/training_helpers.py](../src/gridpath/core/training_helpers.py) | 通用训练与原子快照工具。 |
-| [src/gridpath/core/types.py](../src/gridpath/core/types.py) | 网格、坐标与四类执行错误的统一定义。 |
-| [src/gridpath/layout.json](../src/gridpath/layout.json) | 逻辑源码／脚本路径到物理分组目录的映射；用于来源指纹定位。 |
-| [src/gridpath/repair/repair_candidaterank_after_multitask_v3/__init__.py](../src/gridpath/repair/repair_candidaterank_after_multitask_v3/__init__.py) | 包入口和方法／标签／选项注册。两种生成策略，按任务固定选择器，不做开发选型。 |
-| [src/gridpath/repair/repair_candidaterank_after_multitask_v3/experiment.py](../src/gridpath/repair/repair_candidaterank_after_multitask_v3/experiment.py) | 冻结G/V候选与反馈，单次修复消融；开发/单错/双错共用G60+C140。 |
-| [src/gridpath/repair/repair_candidaterank_after_multitask_v3/predictor.py](../src/gridpath/repair/repair_candidaterank_after_multitask_v3/predictor.py) | 确定性修复解码、动作／token预算、约束检查和权重身份绑定缓存。 |
-| [src/gridpath/repair/repair_candidaterank_after_multitask_v3/selection.py](../src/gridpath/repair/repair_candidaterank_after_multitask_v3/selection.py) | 神经选择器不读取执行器结果；覆盖统计由外层离线评分。 |
-| [src/gridpath/repair/repair_candidaterank_after_relationset_v3/__init__.py](../src/gridpath/repair/repair_candidaterank_after_relationset_v3/__init__.py) | 包入口和方法／标签／选项注册。两种生成策略，按任务固定选择器，不做开发选型。 |
-| [src/gridpath/repair/repair_candidaterank_after_relationset_v3/experiment.py](../src/gridpath/repair/repair_candidaterank_after_relationset_v3/experiment.py) | 冻结G/V候选与反馈，单次修复消融；开发/单错/双错共用G60+C140。 |
-| [src/gridpath/repair/repair_candidaterank_after_relationset_v3/predictor.py](../src/gridpath/repair/repair_candidaterank_after_relationset_v3/predictor.py) | 确定性修复解码、动作／token预算、约束检查和权重身份绑定缓存。 |
-| [src/gridpath/repair/repair_candidaterank_after_relationset_v3/selection.py](../src/gridpath/repair/repair_candidaterank_after_relationset_v3/selection.py) | 复用相同候选排序协议；验证后端独立绑定。 |
-| [src/gridpath/repair/repair_first_action_v3/__init__.py](../src/gridpath/repair/repair_first_action_v3/__init__.py) | 包入口和方法／标签／选项注册。首错反馈引导的首步禁向；独立实验，不修改冻结的验证和基线实现。 |
-| [src/gridpath/repair/repair_first_action_v3/constraints.py](../src/gridpath/repair/repair_first_action_v3/constraints.py) | 动作token语法约束、前缀树和首步禁向回调；不读取网格合法性。 |
-| [src/gridpath/repair/repair_first_action_v3/experiment.py](../src/gridpath/repair/repair_first_action_v3/experiment.py) | 冻结G/V候选与反馈，单次修复消融；开发/单错/双错共用G60+C140。 |
-| [src/gridpath/repair/repair_first_action_v3/policy.py](../src/gridpath/repair/repair_first_action_v3/policy.py) | 根据提供的验证标签保留前缀、构造续写请求并处理跳过／接口失败。 |
-| [src/gridpath/repair/repair_first_action_v3/predictor.py](../src/gridpath/repair/repair_first_action_v3/predictor.py) | 确定性修复解码、动作／token预算、约束检查和权重身份绑定缓存。 |
-| [src/gridpath/repair/repair_iterative_after_multitask_pathwise_v3/__init__.py](../src/gridpath/repair/repair_iterative_after_multitask_pathwise_v3/__init__.py) | 包入口和方法／标签／选项注册。冻结pathwise完整验证器后的有限轮候选修复。 |
-| [src/gridpath/repair/repair_iterative_after_multitask_pathwise_v3/experiment.py](../src/gridpath/repair/repair_iterative_after_multitask_pathwise_v3/experiment.py) | 新建方法独立读写；既有来源只读，正式CUDA任务由用户启动。 |
-| [src/gridpath/repair/repair_iterative_after_multitask_pathwise_v3/policy.py](../src/gridpath/repair/repair_iterative_after_multitask_pathwise_v3/policy.py) | 有限轮工作路径与最终保留路径的独立维护、候选排序、停止与接受策略。 |
-| [src/gridpath/repair/repair_iterative_after_multitask_pathwise_v3/predictor.py](../src/gridpath/repair/repair_iterative_after_multitask_pathwise_v3/predictor.py) | 确定性修复解码、动作／token预算、约束检查和权重身份绑定缓存。 |
-| [src/gridpath/repair/repair_iterative_after_multitask_pathwise_v3/source.py](../src/gridpath/repair/repair_iterative_after_multitask_pathwise_v3/source.py) | 只读baseline v3原G与pathwise main预测；不依赖其他修复实验。 |
-| [src/gridpath/repair/repair_iterative_after_multitask_pathwise_v3/verifier.py](../src/gridpath/repair/repair_iterative_after_multitask_pathwise_v3/verifier.py) | 新候选使用冻结pathwise main同一BF16前向＋保存概率的四偏置解码。 |
-| [src/gridpath/verification/coordinate_verifier/__init__.py](../src/gridpath/verification/coordinate_verifier/__init__.py) | 包入口和方法／标签／选项注册。同记录内学习空间状态与诊断，不向推理输入注入程序状态。 |
-| [src/gridpath/verification/coordinate_verifier/config.py](../src/gridpath/verification/coordinate_verifier/config.py) | 主方法与消融各自独立训练；不改动任何既有实验指纹。 |
-| [src/gridpath/verification/coordinate_verifier/model.py](../src/gridpath/verification/coordinate_verifier/model.py) | T5编码器＋预测坐标的可微融合＋诊断头；没有几何执行规则。 |
-| [src/gridpath/verification/coordinate_verifier/objective.py](../src/gridpath/verification/coordinate_verifier/objective.py) | 恢复路径内均衡诊断损失；同记录坐标辅助按路径平均，不放大长前缀。 |
-| [src/gridpath/verification/coordinate_verifier/preparation.py](../src/gridpath/verification/coordinate_verifier/preparation.py) | CPU检查冻结数据、辅助标签、输入长度、磁盘及共享GPU预算。 |
-| [src/gridpath/verification/coordinate_verifier/reporting.py](../src/gridpath/verification/coordinate_verifier/reporting.py) | 多任务与no_aux配对比较；同样本、同G、同主损失，仅辅助监督权重不同。 |
-| [src/gridpath/verification/coordinate_verifier/runtime.py](../src/gridpath/verification/coordinate_verifier/runtime.py) | 只在独立进程作用域适配训练/评价，保持旧实验源码不变。 |
-| [src/gridpath/verification/coordinate_verifier/targets.py](../src/gridpath/verification/coordinate_verifier/targets.py) | 仅构造训练/离线评分标签；不得在模型预测时调用。 |
-| [src/gridpath/verification/coordinate_verifier/verification.py](../src/gridpath/verification/coordinate_verifier/verification.py) | 一次神经前向同时预测状态与诊断；没有执行器或坐标真值输入。 |
-| [src/gridpath/verification/multitask_study/__init__.py](../src/gridpath/verification/multitask_study/__init__.py) | 包入口和方法／标签／选项注册。多任务验证主线与配对消融的统一入口；冻结后端保留训练身份。 |
-| [src/gridpath/verification/multitask_study/cli.py](../src/gridpath/verification/multitask_study/cli.py) | 多任务＋tracker＋calibrated统一流程；正式任务仅由显式命令启动。 |
-| [src/gridpath/verification/multitask_study/config.py](../src/gridpath/verification/multitask_study/config.py) | 仅为新消融建立校准身份；旧网络、源码与模型锁均只读复用。 |
-| [src/gridpath/verification/multitask_study/model.py](../src/gridpath/verification/multitask_study/model.py) | 冻结原网络，仅以FP32平移最终分数，避免BF16头量化校准偏置。 |
-| [src/gridpath/verification/multitask_study/reporting.py](../src/gridpath/verification/multitask_study/reporting.py) | 统一研究索引、标准CSV及严格同候选的主线/消融比较。 |
-| [src/gridpath/verification/multitask_study/runtime.py](../src/gridpath/verification/multitask_study/runtime.py) | 新校准消融接入原有v3全部指标、共享候选与四路修复。 |
-| [src/gridpath/verification/multitask_study/verification.py](../src/gridpath/verification/multitask_study/verification.py) | 统一新消融的神经预测；无tracker时不构造状态或数值几何通道。 |
-| [src/gridpath/verification/multitask_study_v3/__init__.py](../src/gridpath/verification/multitask_study_v3/__init__.py) | 包入口和方法／标签／选项注册。v3主线对外命名；冻结后端ID与源码指纹保持不变。 |
-| [src/gridpath/verification/pathwise_study_v3/__init__.py](../src/gridpath/verification/pathwise_study_v3/__init__.py) | 包入口和方法／标签／选项注册。独立pathwise方法：tracker × calibration的完整2×2消融。 |
-| [src/gridpath/verification/pathwise_study_v3/cli.py](../src/gridpath/verification/pathwise_study_v3/cli.py) | 独立pathwise方法的tracker × calibration四组消融。 |
-| [src/gridpath/verification/pathwise_study_v3/config.py](../src/gridpath/verification/pathwise_study_v3/config.py) | 独立研究入口；已完成tracker训练身份与所有旧实验均保持只读。 |
-| [src/gridpath/verification/pathwise_study_v3/network.py](../src/gridpath/verification/pathwise_study_v3/network.py) | 无tracker：格式输入、独立神经坐标头与同一个pathwise诊断目标。 |
-| [src/gridpath/verification/pathwise_study_v3/reporting.py](../src/gridpath/verification/pathwise_study_v3/reporting.py) | pathwise内部2×2消融、逐例复核和完整验证指标。 |
-| [src/gridpath/verification/pathwise_study_v3/runtime.py](../src/gridpath/verification/pathwise_study_v3/runtime.py) | 两份pathwise网络分数、四种解码；不调用生成模型或修复模型。 |
-| [src/gridpath/verification/pathwise_study_v3/training.py](../src/gridpath/verification/pathwise_study_v3/training.py) | 无tracker分支独立三遍训练；不续训其他验证方法的权重。 |
-| [src/gridpath/verification/verify_levels/__init__.py](../src/gridpath/verification/verify_levels/__init__.py) | 包入口和方法／标签／选项注册。四等级状态跟踪对照；独立于既有实验的运行身份。 |
-| [src/gridpath/verification/verify_levels/config.py](../src/gridpath/verification/verify_levels/config.py) | 状态提示配置的独立指纹；只读依赖baseline v3 G。 |
-| [src/gridpath/verification/verify_levels/preparation.py](../src/gridpath/verification/verify_levels/preparation.py) | 纯CPU准备：原G来源、冻结数据、四档分词长度与共享预算。 |
-| [src/gridpath/verification/verify_levels/reporting.py](../src/gridpath/verification/verify_levels/reporting.py) | 状态提示与基线的配对比较；所有指标读取独立产物，不使用旧改进结果。 |
-| [src/gridpath/verification/verify_levels/representation.py](../src/gridpath/verification/verify_levels/representation.py) | 仅由网格和候选构造四档输入；不读取真值或合法前缀。 |
-| [src/gridpath/verification/verify_levels/runtime.py](../src/gridpath/verification/verify_levels/runtime.py) | 在单进程作用域内复用既有训练/评价器；退出时恢复所有适配。 |
-| [src/gridpath/verification/verify_multitask_calibrated/__init__.py](../src/gridpath/verification/verify_multitask_calibrated/__init__.py) | 包入口和方法／标签／选项注册。冻结T5/空间头，仅在开发集校准四个全局类别偏置。 |
-| [src/gridpath/verification/verify_multitask_calibrated/calibration.py](../src/gridpath/verification/verify_multitask_calibrated/calibration.py) | 只接收开发记录的四维偏置校准；不会接收网格或执行器供判定。 |
-| [src/gridpath/verification/verify_multitask_calibrated/cli.py](../src/gridpath/verification/verify_multitask_calibrated/cli.py) | 冻结多任务网络：开发集四偏置校准、零偏置消融及完整v3评价。 |
-| [src/gridpath/verification/verify_multitask_calibrated/config.py](../src/gridpath/verification/verify_multitask_calibrated/config.py) | 独立校准身份；源网络、数据、已发表结果均保持只读。 |
-| [src/gridpath/verification/verify_multitask_calibrated/model.py](../src/gridpath/verification/verify_multitask_calibrated/model.py) | 只平移模型已有logits，完整保留T5文本残差；不计算几何事实。 |
-| [src/gridpath/verification/verify_multitask_calibrated/preparation.py](../src/gridpath/verification/verify_multitask_calibrated/preparation.py) | 只检查源权重/开发概率，不拟合真实偏置、不运行模型。 |
-| [src/gridpath/verification/verify_multitask_calibrated/reporting.py](../src/gridpath/verification/verify_multitask_calibrated/reporting.py) | 配对比较同一G候选、执行器分支；同时呈现C140/G60联合诊断。 |
-| [src/gridpath/verification/verify_multitask_calibrated/runtime.py](../src/gridpath/verification/verify_multitask_calibrated/runtime.py) | 作用域适配v3评分与台账；不改写基线源码。 |
-| [src/gridpath/verification/verify_multitask_calibrated/verification.py](../src/gridpath/verification/verify_multitask_calibrated/verification.py) | 一次神经前向同时预测状态与诊断；没有执行器或坐标真值输入。 |
-| [src/gridpath/verification/verify_multitask_pathwise_v3/__init__.py](../src/gridpath/verification/verify_multitask_pathwise_v3/__init__.py) | 包入口和方法／标签／选项注册。独立的路径诊断损失改进；复用原四偏置校准。 |
-| [src/gridpath/verification/verify_multitask_pathwise_v3/calibration.py](../src/gridpath/verification/verify_multitask_pathwise_v3/calibration.py) | 仅用开发200记录拟合原四偏置；逐步argmax并返回最早模型错误。 |
-| [src/gridpath/verification/verify_multitask_pathwise_v3/cli.py](../src/gridpath/verification/verify_multitask_pathwise_v3/cli.py) | tracker源网络的训练、开发概率、原四偏置校准与评价CLI；对外四组研究使用pathwise_study_v3入口。 |
-| [src/gridpath/verification/verify_multitask_pathwise_v3/config.py](../src/gridpath/verification/verify_multitask_pathwise_v3/config.py) | 新实验的独立身份、目录和只读数据入口。 |
-| [src/gridpath/verification/verify_multitask_pathwise_v3/objective.py](../src/gridpath/verification/verify_multitask_pathwise_v3/objective.py) | 二元结论平衡＋最难合法位置监督；不增加训练记录或输入事实。 |
-| [src/gridpath/verification/verify_multitask_pathwise_v3/reporting.py](../src/gridpath/verification/verify_multitask_pathwise_v3/reporting.py) | tracker源网络的分面验证指标、源概率报告与CPU重放辅助。 |
-| [src/gridpath/verification/verify_multitask_pathwise_v3/runtime.py](../src/gridpath/verification/verify_multitask_pathwise_v3/runtime.py) | 只评价原C140及原G60；无修复候选、无生成模型前向、无修复调用。 |
-| [src/gridpath/verification/verify_multitask_pathwise_v3/training.py](../src/gridpath/verification/verify_multitask_pathwise_v3/training.py) | 独立原始初始化、V1000最多三遍；原有模型与运行目录只读。 |
-| [src/gridpath/verification/verify_multitask_tracker/__init__.py](../src/gridpath/verification/verify_multitask_tracker/__init__.py) | 包入口和方法／标签／选项注册。可学习位移递推与空间辅助任务；独立于现有方法的实验身份。 |
-| [src/gridpath/verification/verify_multitask_tracker/cli.py](../src/gridpath/verification/verify_multitask_tracker/cli.py) | 递推多任务验证：独立三遍训练、C140/G60诊断及四路线修复。 |
-| [src/gridpath/verification/verify_multitask_tracker/config.py](../src/gridpath/verification/verify_multitask_tracker/config.py) | 独立原始初始化、固定三遍末权重；不修改既有训练身份。 |
-| [src/gridpath/verification/verify_multitask_tracker/features.py](../src/gridpath/verification/verify_multitask_tracker/features.py) | 静态输入抄录与离线辅助标签严格分离；预测不计算执行轨迹。 |
-| [src/gridpath/verification/verify_multitask_tracker/model.py](../src/gridpath/verification/verify_multitask_tracker/model.py) | 可学习动作位移递推；空间关系由神经头判断，无执行器/规则标签回填。 |
-| [src/gridpath/verification/verify_multitask_tracker/objective.py](../src/gridpath/verification/verify_multitask_tracker/objective.py) | 同一条V记录内的诊断、状态和空间辅助监督，不增加训练记录或遍历。 |
-| [src/gridpath/verification/verify_multitask_tracker/preparation.py](../src/gridpath/verification/verify_multitask_tracker/preparation.py) | CPU数据、来源、长度、预算审计；不初始化或运行预训练神经网络。 |
-| [src/gridpath/verification/verify_multitask_tracker/reporting.py](../src/gridpath/verification/verify_multitask_tracker/reporting.py) | 配对比较同一G候选、执行器分支；同时呈现C140/G60联合诊断。 |
-| [src/gridpath/verification/verify_multitask_tracker/runtime.py](../src/gridpath/verification/verify_multitask_tracker/runtime.py) | 作用域适配v3评分与台账；不改写基线源码。 |
-| [src/gridpath/verification/verify_multitask_tracker/training.py](../src/gridpath/verification/verify_multitask_tracker/training.py) | 独立递推验证器训练；复用原子快照/暴露记账，不延长任何旧训练。 |
-| [src/gridpath/verification/verify_multitask_tracker/verification.py](../src/gridpath/verification/verify_multitask_tracker/verification.py) | 一次神经前向同时预测状态与诊断；没有执行器或坐标真值输入。 |
-| [src/gridpath/verification/verify_set/__init__.py](../src/gridpath/verification/verify_set/__init__.py) | 包入口和方法／标签／选项注册。第五种验证配置：固定关系文本与可学习障碍集合融合。 |
-| [src/gridpath/verification/verify_set/config.py](../src/gridpath/verification/verify_set/config.py) | 独立训练身份；不修改或扩展现有四级来源指纹。 |
-| [src/gridpath/verification/verify_set/model.py](../src/gridpath/verification/verify_set/model.py) | 关系辅助文本与可学习障碍集合融合：特征、集合注意力头及逐步验证网络。 |
-| [src/gridpath/verification/verify_set/runtime.py](../src/gridpath/verification/verify_set/runtime.py) | 作用域适配通用训练器及v3评价器；所有替换在退出时恢复。 |
-| [src/gridpath/verification/verify_set/study.py](../src/gridpath/verification/verify_set/study.py) | 五种配置的独立准备、CPU比较与可复现命令入口。 |
-| [src/gridpath/verification/verify_v3/__init__.py](../src/gridpath/verification/verify_v3/__init__.py) | 包入口和方法／标签／选项注册。固定训练配方与末遍权重，执行G60+C140评价。 |
-| [src/gridpath/verification/verify_v3/cli.py](../src/gridpath/verification/verify_v3/cli.py) | 统一v3入口：继承方法权重，独立C140/R80评价与配对比较。 |
-| [src/gridpath/verification/verify_v3/config.py](../src/gridpath/verification/verify_v3/config.py) | 固定v3评价协议与三遍末源网络。 |
-| [src/gridpath/verification/verify_v3/preparation.py](../src/gridpath/verification/verify_v3/preparation.py) | CPU检查v3数据、长度、训练来源与baseline v3 G；不运行神经模型。 |
-| [src/gridpath/verification/verify_v3/reporting.py](../src/gridpath/verification/verify_v3/reporting.py) | 只在同一v3候选上比较，逐例保证共用G与执行器修复不变。 |
-| [src/gridpath/verification/verify_v3/runtime.py](../src/gridpath/verification/verify_v3/runtime.py) | 作用域适配v3评分与台账；不改写基线源码。 |
+| [data.py](../src/baseline/records/data.py) | 当前任务的序列化、逐步标签与冻结构造输入。 |
 
-</details>
+### src/baseline/support
 
-<details>
-<summary>scripts/（47个文件）</summary>
-
-| 文件 | 功能 |
+| 模块 | 职责 |
 | --- | --- |
-| [scripts/README.md](../scripts/README.md) | 公开运行入口和辅助脚本导航。 |
-| [scripts/analysis/analyze_multitask_calibrated_v3.py](../scripts/analysis/analyze_multitask_calibrated_v3.py) | CPU审计冻结校准结果；只读已有预测，不运行网络或改动拟合参数。 |
-| [scripts/analysis/analyze_multitask_study.py](../scripts/analysis/analyze_multitask_study.py) | CPU重放多任务2×2消融；只读已冻结预测，不运行模型或覆盖校准。 |
-| [scripts/analysis/analyze_multitask_study_v3.py](../scripts/analysis/analyze_multitask_study_v3.py) | v3汇总目录的既有预测CPU审计；不运行神经模型。 |
-| [scripts/analysis/analyze_multitask_tracker_v3.py](../scripts/analysis/analyze_multitask_tracker_v3.py) | CPU复核递推多任务保存结果；不运行模型、不更改训练/评价产物。 |
-| [scripts/analysis/analyze_repair_candidaterank_backends.py](../scripts/analysis/analyze_repair_candidaterank_backends.py) | 仅CPU：复核候选排序结果并比较两种冻结验证后端，不加载模型。 |
-| [scripts/analysis/analyze_repair_first_action.py](../scripts/analysis/analyze_repair_first_action.py) | 只重放已有路径、统计配对收益；不加载模型、不接触参考实现作者目录。 |
-| [scripts/analysis/analyze_repair_iterative_after_multitask_pathwise_v3.py](../scripts/analysis/analyze_repair_iterative_after_multitask_pathwise_v3.py) | 仅CPU：重放有限轮修复，独立重算路径，核对候选预算与逐轮增损。 |
-| [scripts/analysis/analyze_verify_5level_v3.py](../scripts/analysis/analyze_verify_5level_v3.py) | 五配置结果CPU审计；不加载神经模型、不改训练或推理绑定。 |
-| [scripts/audit_release.py](../scripts/audit_release.py) | 只读检查发布文件清单、隐私模式、Markdown链接与压缩证据哈希。 |
-| [scripts/baseline_v3.py](../scripts/baseline_v3.py) | 基线命令调度层；生成资源、准备、训练、评价和测试的实际命令。 |
-| [scripts/create_run.py](../scripts/create_run.py) | 建立仓库外的独立复现目录，复制代码与固定数据，不复制发表结果、权重或校准锁。 |
-| [scripts/internal/multitask_improvement.py](../scripts/internal/multitask_improvement.py) | 多任务验证的共享调度后端的Python入口，设置离线模型模式并调用对应CLI。 |
-| [scripts/internal/multitask_improvement_v3.py](../scripts/internal/multitask_improvement_v3.py) | 多任务验证主线与2×2消融的Python入口，设置离线模型模式并调用对应CLI。 |
-| [scripts/internal/pathwise_improvement_v3.py](../scripts/internal/pathwise_improvement_v3.py) | 独立pathwise验证及2×2消融的Python入口，设置离线模型模式并调用对应CLI。 |
-| [scripts/internal/phase4_v3.py](../scripts/internal/phase4_v3.py) | 四模型基线内部流程的Python入口，设置离线模型模式并调用对应CLI。 |
-| [scripts/internal/repair_candidaterank_after_multitask_v3.py](../scripts/internal/repair_candidaterank_after_multitask_v3.py) | multitask后的三候选修复的Python入口，设置离线模型模式并调用对应CLI。 |
-| [scripts/internal/repair_candidaterank_after_relationset_v3.py](../scripts/internal/repair_candidaterank_after_relationset_v3.py) | relation_set后的三候选修复的Python入口，设置离线模型模式并调用对应CLI。 |
-| [scripts/internal/repair_first_action_v3.py](../scripts/internal/repair_first_action_v3.py) | 单候选首步禁向修复的Python入口，设置离线模型模式并调用对应CLI。 |
-| [scripts/internal/repair_iterative_after_multitask_pathwise_v3.py](../scripts/internal/repair_iterative_after_multitask_pathwise_v3.py) | pathwise后的single3／single6／iterative3修复的Python入口，设置离线模型模式并调用对应CLI。 |
-| [scripts/internal/run_multitask_improvement.sh](../scripts/internal/run_multitask_improvement.sh) | 多任务验证的共享调度后端的Shell入口；定位项目根目录、调用可配置Conda环境并保存日志。 |
-| [scripts/internal/run_phase4_v3.sh](../scripts/internal/run_phase4_v3.sh) | 四模型基线内部流程的Shell入口；定位项目根目录、调用可配置Conda环境并保存日志。 |
-| [scripts/internal/run_verify_4level_v3.sh](../scripts/internal/run_verify_4level_v3.sh) | 五等级中的前四种配置的Shell入口；定位项目根目录、调用可配置Conda环境并保存日志。 |
-| [scripts/internal/run_verify_multitask_calibrated_v3.sh](../scripts/internal/run_verify_multitask_calibrated_v3.sh) | 冻结tracker的四偏置校准后端的Shell入口；定位项目根目录、调用可配置Conda环境并保存日志。 |
-| [scripts/internal/run_verify_multitask_pathwise_v3.sh](../scripts/internal/run_verify_multitask_pathwise_v3.sh) | pathwise的tracker源网络的Shell入口；定位项目根目录、调用可配置Conda环境并保存日志。 |
-| [scripts/internal/run_verify_multitask_tracker_v3.sh](../scripts/internal/run_verify_multitask_tracker_v3.sh) | tracker验证源网络的Shell入口；定位项目根目录、调用可配置Conda环境并保存日志。 |
-| [scripts/internal/run_verify_multitask_v3.sh](../scripts/internal/run_verify_multitask_v3.sh) | 无tracker坐标辅助验证后端的Shell入口；定位项目根目录、调用可配置Conda环境并保存日志。 |
-| [scripts/internal/verify_4level_v3.py](../scripts/internal/verify_4level_v3.py) | 五等级中的前四种配置的Python入口，设置离线模型模式并调用对应CLI。 |
-| [scripts/internal/verify_5level_v3.py](../scripts/internal/verify_5level_v3.py) | 五等级状态提示验证的Python入口，设置离线模型模式并调用对应CLI。 |
-| [scripts/internal/verify_multitask_calibrated_v3.py](../scripts/internal/verify_multitask_calibrated_v3.py) | 冻结tracker的四偏置校准后端的Python入口，设置离线模型模式并调用对应CLI。 |
-| [scripts/internal/verify_multitask_pathwise_v3.py](../scripts/internal/verify_multitask_pathwise_v3.py) | pathwise的tracker源网络的Python入口，设置离线模型模式并调用对应CLI。 |
-| [scripts/internal/verify_multitask_tracker_v3.py](../scripts/internal/verify_multitask_tracker_v3.py) | tracker验证源网络的Python入口，设置离线模型模式并调用对应CLI。 |
-| [scripts/internal/verify_multitask_v3.py](../scripts/internal/verify_multitask_v3.py) | 无tracker坐标辅助验证后端的Python入口，设置离线模型模式并调用对应CLI。 |
-| [scripts/resources/check_phase2.py](../scripts/resources/check_phase2.py) | 执行有固定上限的阶段 2 CPU 检查，不构造正式数据、不训练或下载。 |
-| [scripts/resources/fetch_pinned_models.py](../scripts/resources/fetch_pinned_models.py) | 按已发布清单下载固定模型，保留清单原文，避免下载时间等字段改变实验绑定。 |
-| [scripts/resources/inspect_upstream.py](../scripts/resources/inspect_upstream.py) | 有限检查官方单目标函数；不导入或运行上游脚本的批处理入口。 |
-| [scripts/resources/prepare_models.py](../scripts/resources/prepare_models.py) | 固定清单的断点下载和文件校验工具；公开入口为fetch_pinned_models.py。 |
-| [scripts/review_published_results.py](../scripts/review_published_results.py) | 不加载权重，以CPU重放公开预测、路径评分、验证指标和有限轮修复过程。 |
-| [scripts/run_baseline_v3.sh](../scripts/run_baseline_v3.sh) | 四模型基线的Shell入口；定位项目根目录、调用可配置Conda环境并保存日志。 |
-| [scripts/run_multitask_improvement_v3.sh](../scripts/run_multitask_improvement_v3.sh) | 多任务验证主线与2×2消融的Shell入口；定位项目根目录、调用可配置Conda环境并保存日志。 |
-| [scripts/run_pathwise_improvement_v3.sh](../scripts/run_pathwise_improvement_v3.sh) | 独立pathwise验证及2×2消融的Shell入口；定位项目根目录、调用可配置Conda环境并保存日志。 |
-| [scripts/run_repair_candidaterank_after_multitask_v3.sh](../scripts/run_repair_candidaterank_after_multitask_v3.sh) | multitask后的三候选修复的Shell入口；定位项目根目录、调用可配置Conda环境并保存日志。 |
-| [scripts/run_repair_candidaterank_after_relationset_v3.sh](../scripts/run_repair_candidaterank_after_relationset_v3.sh) | relation_set后的三候选修复的Shell入口；定位项目根目录、调用可配置Conda环境并保存日志。 |
-| [scripts/run_repair_first_action_v3.sh](../scripts/run_repair_first_action_v3.sh) | 单候选首步禁向修复的Shell入口；定位项目根目录、调用可配置Conda环境并保存日志。 |
-| [scripts/run_repair_iterative_after_multitask_pathwise_v3.sh](../scripts/run_repair_iterative_after_multitask_pathwise_v3.sh) | pathwise后的single3／single6／iterative3修复的Shell入口；定位项目根目录、调用可配置Conda环境并保存日志。 |
-| [scripts/run_verify_5level_v3.sh](../scripts/run_verify_5level_v3.sh) | 五等级状态提示验证的Shell入口；定位项目根目录、调用可配置Conda环境并保存日志。 |
-| [scripts/tools/close_interrupted_run.py](../scripts/tools/close_interrupted_run.py) | 旧 GPU 进程确认停止后，为未正常结束的会话保守结账。 |
+| [feedback.py](../src/baseline/support/feedback.py) | 生成—验证—修复共有流程；朴素与结构化验证器共用相同修复及汇总逻辑。 |
+| [layout.py](../src/baseline/support/layout.py) | 主线物理路径解析；兼容标记不产生另一份实现或实验。 |
 
-</details>
+### src/improve_repair/action_decoding
 
-<details>
-<summary>tests/（22个文件）</summary>
-
-| 文件 | 功能 |
+| 模块 | 职责 |
 | --- | --- |
-| [tests/README.md](../tests/README.md) | CPU检查分组与运行方式。 |
-| [tests/core/test_bfs.py](../tests/core/test_bfs.py) | 验证独立 BFS 的最短距离、稳定路径和边界情形。 |
-| [tests/core/test_corruptions.py](../tests/core/test_corruptions.py) | 检查原索引编辑、候选去重和双错误的反事实审计条件。 |
-| [tests/core/test_data_schema.py](../tests/core/test_data_schema.py) | 验证环境标识、布局隔离、网格回读和任务输入的信息边界。 |
-| [tests/core/test_executor.py](../tests/core/test_executor.py) | 覆盖失败位置、终点后缀和结构化轨迹的语义边界。 |
-| [tests/core/test_metrics.py](../tests/core/test_metrics.py) | 使用简短可执行示例验证评估分母、漏检及格式错误处理。 |
-| [tests/core/test_types.py](../tests/core/test_types.py) | 网格输入校验和官方矩阵表示的边界检查。 |
-| [tests/integration/test_baseline_v3_entry.py](../tests/integration/test_baseline_v3_entry.py) | 仅CPU检查命令计划，不下载、不训练、不运行神经模型。 |
-| [tests/integration/test_current_release.py](../tests/integration/test_current_release.py) | 当前公开版只依赖v3；迁移不改变固定数据与预算。 |
-| [tests/integration/test_layout.py](../tests/integration/test_layout.py) | 物理分组、稳定导入与来源路径的CPU回归。 |
-| [tests/repair/test_repair_candidaterank_after_multitask.py](../tests/repair/test_repair_candidaterank_after_multitask.py) | 三候选流程、神经选择隔离、原路径保护与同预算消融的CPU回归。 |
-| [tests/repair/test_repair_first_action_constraints.py](../tests/repair/test_repair_first_action_constraints.py) | CPU动作token语法与禁向回调检查；不下载模型。 |
-| [tests/repair/test_repair_first_action_experiment.py](../tests/repair/test_repair_first_action_experiment.py) | 修复评价接口回归：固定反馈、单调用、完整分母、序列化与消融比较。 |
-| [tests/repair/test_repair_first_action_policy.py](../tests/repair/test_repair_first_action_policy.py) | 用合成预测测试前缀修复、首步禁向、有效路径保护和无执行器决策。 |
-| [tests/repair/test_repair_iterative_pathwise_experiment_v3.py](../tests/repair/test_repair_iterative_pathwise_experiment_v3.py) | pathwise后修复：三配置、七类CSV、最终选择及第一轮精确重放。 |
-| [tests/repair/test_repair_iterative_pathwise_source_v3.py](../tests/repair/test_repair_iterative_pathwise_source_v3.py) | pathwise来源隔离、候选校准一致性与冻结输入身份。 |
-| [tests/repair/test_repair_iterative_policy_v3.py](../tests/repair/test_repair_iterative_policy_v3.py) | CPU有限轮策略、工作／保留路径分离及严格六候选预算检查。 |
-| [tests/repair/test_repair_iterative_predictor_v3.py](../tests/repair/test_repair_iterative_predictor_v3.py) | CPU三／六beam解码、请求身份、预算和缓存隔离检查。 |
-| [tests/verification/test_pathwise_study_v3.py](../tests/verification/test_pathwise_study_v3.py) | 独立pathwise的2×2消融：同损失、输入边界、来源和开发隔离。 |
-| [tests/verification/test_step_verifier.py](../tests/verification/test_step_verifier.py) | 结构化组件的小型CPU回归；不加载真实权重、不启动正式训练。 |
-| [tests/verification/test_verify_5level_v3.py](../tests/verification/test_verify_5level_v3.py) | 集合融合的输入边界、梯度、检查点恢复和完整v3 CPU重放。 |
-| [tests/verification/test_verify_multitask_pathwise_v3.py](../tests/verification/test_verify_multitask_pathwise_v3.py) | 路径级验证的CPU检查：目标、首错屏蔽、开发隔离及只读对照。 |
+| [constraints.py](../src/improve_repair/action_decoding/constraints.py) | 不访问地图的动作词语法约束与token前缀树 |
+| [prefix.py](../src/improve_repair/action_decoding/prefix.py) | 依据外部提供的验证标签保留前缀、构造局部续写提示 |
+| [selection.py](../src/improve_repair/action_decoding/selection.py) | 神经选择器不读取执行器结果；覆盖统计由外层离线评分。 |
 
-</details>
+### src/improve_repair/iterative_repair
 
-<details>
-<summary>manifests/（11个文件）</summary>
-
-| 文件 | 功能 |
+| 模块 | 职责 |
 | --- | --- |
-| [manifests/README.md](../manifests/README.md) | 可复现性清单及来源核验边界说明。 |
-| [manifests/data_audit_v3.json](../manifests/data_audit_v3.json) | 4000／200样本计数、布局隔离、错误配额与单／双事件审计结果。 |
-| [manifests/data_construction_v3.json](../manifests/data_construction_v3.json) | CPU数据构造耗时与零GPU调用记录。 |
-| [manifests/data_publication.json](../manifests/data_publication.json) | 公开构造器重建数据的完整性说明及历史指纹边界。 |
-| [manifests/dataset_v3.json](../manifests/dataset_v3.json) | 冻结数据路径、条数、文件SHA256、构造来源、配额与配对规则。 |
-| [manifests/flan_models.json](../manifests/flan_models.json) | Flan-T5-small/base的固定revision、模型文件大小与哈希。 |
-| [manifests/models.json](../manifests/models.json) | 原始T5-small/base的固定revision、模型文件大小与哈希。 |
-| [manifests/phase2_checks.json](../manifests/phase2_checks.json) | 执行器、BFS及上游一致性短检查的已保存结果。 |
-| [manifests/public_repository.json](../manifests/public_repository.json) | 公开范围、发布检查结果及逐文件大小／SHA256清单；清单不自包含自身哈希。 |
-| [manifests/result_archives.json](../manifests/result_archives.json) | 全部压缩逐例证据的相对路径、记录数与SHA256。 |
-| [manifests/upstream_probe.json](../manifests/upstream_probe.json) | 固定上游执行函数的位置、commit、源码哈希与审阅结果。 |
+| [experiment.py](../src/improve_repair/iterative_repair/experiment.py) | 完整修复组织：数据绑定、三预算、逐例构造、配对比较、评价与CPU重放 |
+| [policy.py](../src/improve_repair/iterative_repair/policy.py) | 仅由模型证据推进搜索；真值评分在整条路线确定后进行。 |
+| [predictor.py](../src/improve_repair/iterative_repair/predictor.py) | 确定性候选束生成、每请求长度／候选限制与冻结模型缓存 |
+| [source.py](../src/improve_repair/iterative_repair/source.py) | 从基线生成及完整pathwise验证读取原候选、反馈与碰撞诊断证据 |
+| [verifier.py](../src/improve_repair/iterative_repair/verifier.py) | 新候选使用冻结pathwise main同一BF16前向＋保存概率的四偏置解码。 |
 
-</details>
+### src/improve_verify
 
-<details>
-<summary>results/公共文件（3个文件）</summary>
-
-| 文件 | 功能 |
+| 模块 | 职责 |
 | --- | --- |
-| [results/README.md](../results/README.md) | 当前结果目录、证据格式与方法索引说明。 |
-| [results/release_checks.json](../results/release_checks.json) | 当前公开版的软件、逐例证据、数据重建与入口检查摘要。 |
-| [results/training_summary.json](../results/training_summary.json) | 当前方法所用训练组件的更新／暴露／耗时及真实历史GPU累计摘要。 |
+| [local_calibration.py](../src/improve_verify/local_calibration.py) | 只接收开发记录的四维偏置校准；不会接收网格或执行器供判定。 |
 
-</details>
+### src/improve_verify/coordinate_heads
 
-<details>
-<summary>results/improvement_repair_candidaterank_after_multitask_v3/（27个文件）</summary>
-
-| 文件 | 功能 |
+| 模块 | 职责 |
 | --- | --- |
-| [results/improvement_repair_candidaterank_after_multitask_v3/by_error_dev.csv](../results/improvement_repair_candidaterank_after_multitask_v3/by_error_dev.csv) | 按原始错误类别细分的修复指标，保留每组分母。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/by_error_test_id.csv](../results/improvement_repair_candidaterank_after_multitask_v3/by_error_test_id.csv) | 按原始错误类别细分的修复指标，保留每组分母。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/by_error_test_ood.csv](../results/improvement_repair_candidaterank_after_multitask_v3/by_error_test_ood.csv) | 按原始错误类别细分的修复指标，保留每组分母。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/candidate_verification_dev.csv](../results/improvement_repair_candidaterank_after_multitask_v3/candidate_verification_dev.csv) | 新修复候选的验证诊断与误判统计。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/candidate_verification_test_id.csv](../results/improvement_repair_candidaterank_after_multitask_v3/candidate_verification_test_id.csv) | 新修复候选的验证诊断与误判统计。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/candidate_verification_test_ood.csv](../results/improvement_repair_candidaterank_after_multitask_v3/candidate_verification_test_ood.csv) | 新修复候选的验证诊断与误判统计。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/metrics_dev.csv](../results/improvement_repair_candidaterank_after_multitask_v3/metrics_dev.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/metrics_test_id.csv](../results/improvement_repair_candidaterank_after_multitask_v3/metrics_test_id.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/metrics_test_ood.csv](../results/improvement_repair_candidaterank_after_multitask_v3/metrics_test_ood.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/pool_diagnostics_dev.csv](../results/improvement_repair_candidaterank_after_multitask_v3/pool_diagnostics_dev.csv) | 候选数量、去重、真实成功覆盖、选择漏失及其离线诊断。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/pool_diagnostics_test_id.csv](../results/improvement_repair_candidaterank_after_multitask_v3/pool_diagnostics_test_id.csv) | 候选数量、去重、真实成功覆盖、选择漏失及其离线诊断。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/pool_diagnostics_test_ood.csv](../results/improvement_repair_candidaterank_after_multitask_v3/pool_diagnostics_test_ood.csv) | 候选数量、去重、真实成功覆盖、选择漏失及其离线诊断。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/summary_dev.json](../results/improvement_repair_candidaterank_after_multitask_v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/summary_test_id.json](../results/improvement_repair_candidaterank_after_multitask_v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/summary_test_ood.json](../results/improvement_repair_candidaterank_after_multitask_v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/t5_base/dev/cases.jsonl.gz](../results/improvement_repair_candidaterank_after_multitask_v3/t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/t5_base/dev/review.json](../results/improvement_repair_candidaterank_after_multitask_v3/t5_base/dev/review.json) | 单组结果的CPU重放与协议完整性复核。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/t5_base/dev/summary.json](../results/improvement_repair_candidaterank_after_multitask_v3/t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/t5_base/test_id/cases.jsonl.gz](../results/improvement_repair_candidaterank_after_multitask_v3/t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/t5_base/test_id/review.json](../results/improvement_repair_candidaterank_after_multitask_v3/t5_base/test_id/review.json) | 单组结果的CPU重放与协议完整性复核。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/t5_base/test_id/summary.json](../results/improvement_repair_candidaterank_after_multitask_v3/t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/t5_base/test_ood/cases.jsonl.gz](../results/improvement_repair_candidaterank_after_multitask_v3/t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/t5_base/test_ood/review.json](../results/improvement_repair_candidaterank_after_multitask_v3/t5_base/test_ood/review.json) | 单组结果的CPU重放与协议完整性复核。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/t5_base/test_ood/summary.json](../results/improvement_repair_candidaterank_after_multitask_v3/t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/verification_dev.csv](../results/improvement_repair_candidaterank_after_multitask_v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/verification_test_id.csv](../results/improvement_repair_candidaterank_after_multitask_v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_repair_candidaterank_after_multitask_v3/verification_test_ood.csv](../results/improvement_repair_candidaterank_after_multitask_v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
+| [model.py](../src/improve_verify/coordinate_heads/model.py) | T5编码器＋预测坐标的可微融合＋诊断头；没有几何执行规则。 |
+| [objective.py](../src/improve_verify/coordinate_heads/objective.py) | 同记录坐标辅助监督。 |
+| [targets.py](../src/improve_verify/coordinate_heads/targets.py) | 仅构造训练/离线评分标签；不得在模型预测时调用。 |
 
-</details>
+### src/improve_verify/pathwise_study
 
-<details>
-<summary>results/improvement_repair_candidaterank_after_relationset_v3/（28个文件）</summary>
-
-| 文件 | 功能 |
+| 模块 | 职责 |
 | --- | --- |
-| [results/improvement_repair_candidaterank_after_relationset_v3/backend_comparison.json](../results/improvement_repair_candidaterank_after_relationset_v3/backend_comparison.json) | multitask与relation_set后修复结果的配对比较。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/by_error_dev.csv](../results/improvement_repair_candidaterank_after_relationset_v3/by_error_dev.csv) | 按原始错误类别细分的修复指标，保留每组分母。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/by_error_test_id.csv](../results/improvement_repair_candidaterank_after_relationset_v3/by_error_test_id.csv) | 按原始错误类别细分的修复指标，保留每组分母。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/by_error_test_ood.csv](../results/improvement_repair_candidaterank_after_relationset_v3/by_error_test_ood.csv) | 按原始错误类别细分的修复指标，保留每组分母。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/candidate_verification_dev.csv](../results/improvement_repair_candidaterank_after_relationset_v3/candidate_verification_dev.csv) | 新修复候选的验证诊断与误判统计。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/candidate_verification_test_id.csv](../results/improvement_repair_candidaterank_after_relationset_v3/candidate_verification_test_id.csv) | 新修复候选的验证诊断与误判统计。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/candidate_verification_test_ood.csv](../results/improvement_repair_candidaterank_after_relationset_v3/candidate_verification_test_ood.csv) | 新修复候选的验证诊断与误判统计。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/metrics_dev.csv](../results/improvement_repair_candidaterank_after_relationset_v3/metrics_dev.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/metrics_test_id.csv](../results/improvement_repair_candidaterank_after_relationset_v3/metrics_test_id.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/metrics_test_ood.csv](../results/improvement_repair_candidaterank_after_relationset_v3/metrics_test_ood.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/pool_diagnostics_dev.csv](../results/improvement_repair_candidaterank_after_relationset_v3/pool_diagnostics_dev.csv) | 候选数量、去重、真实成功覆盖、选择漏失及其离线诊断。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/pool_diagnostics_test_id.csv](../results/improvement_repair_candidaterank_after_relationset_v3/pool_diagnostics_test_id.csv) | 候选数量、去重、真实成功覆盖、选择漏失及其离线诊断。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/pool_diagnostics_test_ood.csv](../results/improvement_repair_candidaterank_after_relationset_v3/pool_diagnostics_test_ood.csv) | 候选数量、去重、真实成功覆盖、选择漏失及其离线诊断。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/summary_dev.json](../results/improvement_repair_candidaterank_after_relationset_v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/summary_test_id.json](../results/improvement_repair_candidaterank_after_relationset_v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/summary_test_ood.json](../results/improvement_repair_candidaterank_after_relationset_v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/t5_base/dev/cases.jsonl.gz](../results/improvement_repair_candidaterank_after_relationset_v3/t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/t5_base/dev/review.json](../results/improvement_repair_candidaterank_after_relationset_v3/t5_base/dev/review.json) | 单组结果的CPU重放与协议完整性复核。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/t5_base/dev/summary.json](../results/improvement_repair_candidaterank_after_relationset_v3/t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/t5_base/test_id/cases.jsonl.gz](../results/improvement_repair_candidaterank_after_relationset_v3/t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/t5_base/test_id/review.json](../results/improvement_repair_candidaterank_after_relationset_v3/t5_base/test_id/review.json) | 单组结果的CPU重放与协议完整性复核。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/t5_base/test_id/summary.json](../results/improvement_repair_candidaterank_after_relationset_v3/t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/t5_base/test_ood/cases.jsonl.gz](../results/improvement_repair_candidaterank_after_relationset_v3/t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/t5_base/test_ood/review.json](../results/improvement_repair_candidaterank_after_relationset_v3/t5_base/test_ood/review.json) | 单组结果的CPU重放与协议完整性复核。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/t5_base/test_ood/summary.json](../results/improvement_repair_candidaterank_after_relationset_v3/t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/verification_dev.csv](../results/improvement_repair_candidaterank_after_relationset_v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/verification_test_id.csv](../results/improvement_repair_candidaterank_after_relationset_v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_repair_candidaterank_after_relationset_v3/verification_test_ood.csv](../results/improvement_repair_candidaterank_after_relationset_v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
+| [cli.py](../src/improve_verify/pathwise_study/cli.py) | 独立pathwise方法的tracker × calibration四组消融。 |
+| [config.py](../src/improve_verify/pathwise_study/config.py) | 两分支训练配置、完成权重、开发冻结及测试使用身份 |
+| [network.py](../src/improve_verify/pathwise_study/network.py) | 无tracker：格式输入、独立神经坐标头与同一个pathwise诊断目标。 |
+| [reporting.py](../src/improve_verify/pathwise_study/reporting.py) | pathwise内部2×2消融、逐例复核和完整验证指标。 |
+| [runtime.py](../src/improve_verify/pathwise_study/runtime.py) | 无tracker等源分数、校准文件与四配置结果的运行和复用 |
+| [training.py](../src/improve_verify/pathwise_study/training.py) | 无tracker分支独立三遍训练；不续训其他验证方法的权重。 |
 
-</details>
+### src/improve_verify/pathwise_tracker
 
-<details>
-<summary>results/improvement_repair_first_action_v3/（19个文件）</summary>
-
-| 文件 | 功能 |
+| 模块 | 职责 |
 | --- | --- |
-| [results/improvement_repair_first_action_v3/metrics_dev.csv](../results/improvement_repair_first_action_v3/metrics_dev.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_repair_first_action_v3/metrics_test_id.csv](../results/improvement_repair_first_action_v3/metrics_test_id.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_repair_first_action_v3/metrics_test_ood.csv](../results/improvement_repair_first_action_v3/metrics_test_ood.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_repair_first_action_v3/summary_dev.json](../results/improvement_repair_first_action_v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_repair_first_action_v3/summary_test_id.json](../results/improvement_repair_first_action_v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_repair_first_action_v3/summary_test_ood.json](../results/improvement_repair_first_action_v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_repair_first_action_v3/t5_base/dev/cases.jsonl.gz](../results/improvement_repair_first_action_v3/t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_repair_first_action_v3/t5_base/dev/review.json](../results/improvement_repair_first_action_v3/t5_base/dev/review.json) | 单组结果的CPU重放与协议完整性复核。 |
-| [results/improvement_repair_first_action_v3/t5_base/dev/summary.json](../results/improvement_repair_first_action_v3/t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_repair_first_action_v3/t5_base/development_lock.json](../results/improvement_repair_first_action_v3/t5_base/development_lock.json) | 开发身份、使用配置或选项集合的冻结证据。 |
-| [results/improvement_repair_first_action_v3/t5_base/test_id/cases.jsonl.gz](../results/improvement_repair_first_action_v3/t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_repair_first_action_v3/t5_base/test_id/review.json](../results/improvement_repair_first_action_v3/t5_base/test_id/review.json) | 单组结果的CPU重放与协议完整性复核。 |
-| [results/improvement_repair_first_action_v3/t5_base/test_id/summary.json](../results/improvement_repair_first_action_v3/t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_repair_first_action_v3/t5_base/test_ood/cases.jsonl.gz](../results/improvement_repair_first_action_v3/t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_repair_first_action_v3/t5_base/test_ood/review.json](../results/improvement_repair_first_action_v3/t5_base/test_ood/review.json) | 单组结果的CPU重放与协议完整性复核。 |
-| [results/improvement_repair_first_action_v3/t5_base/test_ood/summary.json](../results/improvement_repair_first_action_v3/t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_repair_first_action_v3/verification_dev.csv](../results/improvement_repair_first_action_v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_repair_first_action_v3/verification_test_id.csv](../results/improvement_repair_first_action_v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_repair_first_action_v3/verification_test_ood.csv](../results/improvement_repair_first_action_v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
+| [calibration.py](../src/improve_verify/pathwise_tracker/calibration.py) | 仅用开发200记录拟合原四偏置；逐步argmax并返回最早模型错误。 |
+| [config.py](../src/improve_verify/pathwise_tracker/config.py) | tracker训练配方、固定记录、来源、权重和设备／预算检查 |
+| [objective.py](../src/improve_verify/pathwise_tracker/objective.py) | 二元结论平衡＋最难合法位置监督；不增加训练记录或输入事实。 |
+| [reporting.py](../src/improve_verify/pathwise_tracker/reporting.py) | 原候选验证的分面指标。 |
+| [runtime.py](../src/improve_verify/pathwise_tracker/runtime.py) | tracker源推理、开发校准、冻结及评价 |
+| [training.py](../src/improve_verify/pathwise_tracker/training.py) | 独立原始初始化、V1000最多三遍；原有模型与运行目录只读。 |
 
-</details>
+### src/improve_verify/tracker_components
 
-<details>
-<summary>results/improvement_repair_iterative_after_multitask_pathwise_v3/（52个文件）</summary>
-
-| 文件 | 功能 |
+| 模块 | 职责 |
 | --- | --- |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/by_error_dev.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/by_error_dev.csv) | 按原始错误类别细分的修复指标，保留每组分母。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/by_error_test_id.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/by_error_test_id.csv) | 按原始错误类别细分的修复指标，保留每组分母。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/by_error_test_ood.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/by_error_test_ood.csv) | 按原始错误类别细分的修复指标，保留每组分母。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/candidate_verification_dev.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/candidate_verification_dev.csv) | 新修复候选的验证诊断与误判统计。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/candidate_verification_test_id.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/candidate_verification_test_id.csv) | 新修复候选的验证诊断与误判统计。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/candidate_verification_test_ood.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/candidate_verification_test_ood.csv) | 新修复候选的验证诊断与误判统计。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/costs_dev.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/costs_dev.csv) | 实际前向、缓存、调用位、耗时及可用的内存成本统计。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/costs_test_id.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/costs_test_id.csv) | 实际前向、缓存、调用位、耗时及可用的内存成本统计。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/costs_test_ood.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/costs_test_ood.csv) | 实际前向、缓存、调用位、耗时及可用的内存成本统计。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/metrics_dev.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/metrics_dev.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/metrics_test_id.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/metrics_test_id.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/metrics_test_ood.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/metrics_test_ood.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/pool_diagnostics_dev.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/pool_diagnostics_dev.csv) | 候选数量、去重、真实成功覆盖、选择漏失及其离线诊断。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/pool_diagnostics_test_id.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/pool_diagnostics_test_id.csv) | 候选数量、去重、真实成功覆盖、选择漏失及其离线诊断。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/pool_diagnostics_test_ood.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/pool_diagnostics_test_ood.csv) | 候选数量、去重、真实成功覆盖、选择漏失及其离线诊断。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/rounds_dev.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/rounds_dev.csv) | 每轮修复的输入、调用、停止、成功变化及增损统计。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/rounds_test_id.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/rounds_test_id.csv) | 每轮修复的输入、调用、停止、成功变化及增损统计。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/rounds_test_ood.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/rounds_test_ood.csv) | 每轮修复的输入、调用、停止、成功变化及增损统计。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/summary_dev.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/summary_test_id.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/summary_test_ood.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/analysis.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/analysis.json) | 保存预测的CPU汇总分析和配对诊断。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/dev/iterative3/cases.jsonl.gz](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/dev/iterative3/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/dev/iterative3/review.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/dev/iterative3/review.json) | 单组结果的CPU重放与协议完整性复核。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/dev/iterative3/summary.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/dev/iterative3/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/dev/single3/cases.jsonl.gz](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/dev/single3/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/dev/single3/review.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/dev/single3/review.json) | 单组结果的CPU重放与协议完整性复核。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/dev/single3/summary.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/dev/single3/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/dev/single6/cases.jsonl.gz](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/dev/single6/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/dev/single6/review.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/dev/single6/review.json) | 单组结果的CPU重放与协议完整性复核。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/dev/single6/summary.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/dev/single6/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_id/iterative3/cases.jsonl.gz](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_id/iterative3/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_id/iterative3/review.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_id/iterative3/review.json) | 单组结果的CPU重放与协议完整性复核。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_id/iterative3/summary.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_id/iterative3/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_id/single3/cases.jsonl.gz](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_id/single3/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_id/single3/review.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_id/single3/review.json) | 单组结果的CPU重放与协议完整性复核。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_id/single3/summary.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_id/single3/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_id/single6/cases.jsonl.gz](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_id/single6/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_id/single6/review.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_id/single6/review.json) | 单组结果的CPU重放与协议完整性复核。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_id/single6/summary.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_id/single6/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_ood/iterative3/cases.jsonl.gz](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_ood/iterative3/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_ood/iterative3/review.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_ood/iterative3/review.json) | 单组结果的CPU重放与协议完整性复核。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_ood/iterative3/summary.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_ood/iterative3/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_ood/single3/cases.jsonl.gz](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_ood/single3/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_ood/single3/review.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_ood/single3/review.json) | 单组结果的CPU重放与协议完整性复核。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_ood/single3/summary.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_ood/single3/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_ood/single6/cases.jsonl.gz](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_ood/single6/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_ood/single6/review.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_ood/single6/review.json) | 单组结果的CPU重放与协议完整性复核。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_ood/single6/summary.json](../results/improvement_repair_iterative_after_multitask_pathwise_v3/t5_base/test_ood/single6/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/verification_dev.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/verification_test_id.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_repair_iterative_after_multitask_pathwise_v3/verification_test_ood.csv](../results/improvement_repair_iterative_after_multitask_pathwise_v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
+| [config.py](../src/improve_verify/tracker_components/config.py) | 路径级递推网络的固定结构配置。 |
+| [diagnostics.py](../src/improve_verify/tracker_components/diagnostics.py) | 模型状态与空间头的离线评价；不回填预测。 |
+| [features.py](../src/improve_verify/tracker_components/features.py) | 静态输入抄录与离线辅助标签严格分离；预测不计算执行轨迹。 |
+| [model.py](../src/improve_verify/tracker_components/model.py) | 可学习动作位移递推；空间关系由神经头判断，无执行器/规则标签回填。 |
+| [objective.py](../src/improve_verify/tracker_components/objective.py) | 同一条V记录内的诊断、状态和空间辅助监督，不增加训练记录或遍历。 |
+| [training.py](../src/improve_verify/tracker_components/training.py) | 更新暴露计数与原子开发诊断。 |
+| [verification.py](../src/improve_verify/tracker_components/verification.py) | 一次神经前向同时预测状态与诊断；没有执行器或坐标真值输入。 |
 
-</details>
+### src/test_7x7
 
-<details>
-<summary>results/improvement_verify_5level_v3/（9个文件）</summary>
-
-| 文件 | 功能 |
+| 模块 | 职责 |
 | --- | --- |
-| [results/improvement_verify_5level_v3/comparison_dev.json](../results/improvement_verify_5level_v3/comparison_dev.json) | 该分区同数据、同生成器的配置比较，含配对一致性检查与分项结果。 |
-| [results/improvement_verify_5level_v3/comparison_metrics_dev.csv](../results/improvement_verify_5level_v3/comparison_metrics_dev.csv) | 同一候选上不同验证配置的路径与修复指标对比。 |
-| [results/improvement_verify_5level_v3/comparison_metrics_test_id.csv](../results/improvement_verify_5level_v3/comparison_metrics_test_id.csv) | 同一候选上不同验证配置的路径与修复指标对比。 |
-| [results/improvement_verify_5level_v3/comparison_metrics_test_ood.csv](../results/improvement_verify_5level_v3/comparison_metrics_test_ood.csv) | 同一候选上不同验证配置的路径与修复指标对比。 |
-| [results/improvement_verify_5level_v3/comparison_test_id.json](../results/improvement_verify_5level_v3/comparison_test_id.json) | 该分区同数据、同生成器的配置比较，含配对一致性检查与分项结果。 |
-| [results/improvement_verify_5level_v3/comparison_test_ood.json](../results/improvement_verify_5level_v3/comparison_test_ood.json) | 该分区同数据、同生成器的配置比较，含配对一致性检查与分项结果。 |
-| [results/improvement_verify_5level_v3/comparison_verification_dev.csv](../results/improvement_verify_5level_v3/comparison_verification_dev.csv) | 同一候选上不同验证配置的分类与首错诊断对比。 |
-| [results/improvement_verify_5level_v3/comparison_verification_test_id.csv](../results/improvement_verify_5level_v3/comparison_verification_test_id.csv) | 同一候选上不同验证配置的分类与首错诊断对比。 |
-| [results/improvement_verify_5level_v3/comparison_verification_test_ood.csv](../results/improvement_verify_5level_v3/comparison_verification_test_ood.csv) | 同一候选上不同验证配置的分类与首错诊断对比。 |
+| [cli.py](../src/test_7x7/cli.py) | 7×7测试入口；没有训练、校准拟合或模型选择命令。 |
+| [config.py](../src/test_7x7/config.py) | 额外迁移评价的固定来源、独立目录与累计资源预算。 |
+| [data.py](../src/test_7x7/data.py) | 7×7单错／双错固定测试面板；纯CPU，不改变任何6×6记录。 |
+| [maintenance.py](../src/test_7x7/maintenance.py) | 仅CPU修正已保存的辅助统计，保留全部神经预测与核心评价。 |
+| [reporting.py](../src/test_7x7/reporting.py) | 与6×6同口径的细分导出及跨尺寸描述性比较；不使用7×7选参。 |
+| [runtime.py](../src/test_7x7/runtime.py) | 7×7正式推理：同一6×6模型、同一开发偏置，结果单独保存。 |
+| [verifier.py](../src/test_7x7/verifier.py) | 冻结6×6网络的尺寸适配；只输入公开网格尺寸，不计算真实路径状态。 |
 
-</details>
+## 5. results：从汇总到逐例证据
 
-<details>
-<summary>results/improvement_verify_format_v3/（24个文件）</summary>
+### 6×6主线结果
 
-| 文件 | 功能 |
+| 目录／文件 | 内容 |
 | --- | --- |
-| [results/improvement_verify_format_v3/metrics_dev.csv](../results/improvement_verify_format_v3/metrics_dev.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_format_v3/metrics_test_id.csv](../results/improvement_verify_format_v3/metrics_test_id.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_format_v3/metrics_test_ood.csv](../results/improvement_verify_format_v3/metrics_test_ood.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_format_v3/review_dev.json](../results/improvement_verify_format_v3/review_dev.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_format_v3/review_test_id.json](../results/improvement_verify_format_v3/review_test_id.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_format_v3/review_test_ood.json](../results/improvement_verify_format_v3/review_test_ood.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_format_v3/summary_dev.json](../results/improvement_verify_format_v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_format_v3/summary_test_id.json](../results/improvement_verify_format_v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_format_v3/summary_test_ood.json](../results/improvement_verify_format_v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_format_v3/t5_base/dev/cases.jsonl.gz](../results/improvement_verify_format_v3/t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_format_v3/t5_base/dev/summary.json](../results/improvement_verify_format_v3/t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_format_v3/t5_base/dev/task_record_audit.json](../results/improvement_verify_format_v3/t5_base/dev/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_format_v3/t5_base/dev/verification_cases.jsonl.gz](../results/improvement_verify_format_v3/t5_base/dev/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_format_v3/t5_base/test_id/cases.jsonl.gz](../results/improvement_verify_format_v3/t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_format_v3/t5_base/test_id/summary.json](../results/improvement_verify_format_v3/t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_format_v3/t5_base/test_id/task_record_audit.json](../results/improvement_verify_format_v3/t5_base/test_id/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_format_v3/t5_base/test_id/verification_cases.jsonl.gz](../results/improvement_verify_format_v3/t5_base/test_id/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_format_v3/t5_base/test_ood/cases.jsonl.gz](../results/improvement_verify_format_v3/t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_format_v3/t5_base/test_ood/summary.json](../results/improvement_verify_format_v3/t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_format_v3/t5_base/test_ood/task_record_audit.json](../results/improvement_verify_format_v3/t5_base/test_ood/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_format_v3/t5_base/test_ood/verification_cases.jsonl.gz](../results/improvement_verify_format_v3/t5_base/test_ood/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_format_v3/verification_dev.csv](../results/improvement_verify_format_v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_format_v3/verification_test_id.csv](../results/improvement_verify_format_v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_format_v3/verification_test_ood.csv](../results/improvement_verify_format_v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
+| results/README.md | 结果口径和文件阅读入口 |
+| results/baseline/metrics_&lt;split&gt;.csv | 四模型直接生成与四路线修复的成功、可行、最优和分母 |
+| results/baseline/verification_&lt;split&gt;.csv | 朴素模型／执行器的C140、原G及无效80验证指标 |
+| results/baseline/summary_&lt;split&gt;.json、review_&lt;split&gt;.json | 跨模型完整汇总和CPU重放状态 |
+| results/baseline/&lt;model&gt;/&lt;split&gt;/ | 单模型逐例、完整汇总、来源绑定与调用位审计 |
+| results/improvement_verify_multitask_pathwise/raw/ | 两源网络在6×6各分区的未校准预测；tracker底层目录可能使用balanced标记 |
+| results/improvement_verify_multitask_pathwise/&lt;model&gt;/&lt;split&gt;/&lt;variant&gt;/ | main、no_tracker、no_calibration、no_tracker_no_calibration的逐例解码及指标 |
+| results/improvement_verify_multitask_pathwise/verification_&lt;split&gt;.csv、by_error_&lt;split&gt;.csv | 验证总体和各首错类型指标；完整子组见summary |
+| results/improvement_verify_multitask_pathwise/protocols/ | 开发冻结、校准和测试使用的来源／协议记录 |
+| results/improvement_repair_iterative_after_multitask_pathwise/&lt;model&gt;/&lt;split&gt;/&lt;variant&gt;/ | single3／single6／iterative3完整候选、轮次与结果 |
+| results/improvement_repair_iterative_after_multitask_pathwise/*_&lt;split&gt;.csv | 路径、验证、错误类型、候选覆盖、新候选诊断、轮次和成本；名称含义见下表 |
+| [results/comparison/pipeline.csv](../results/comparison/pipeline.csv) | 基线—验证改进—修复改进的端到端路径指标 |
+| [results/comparison/verification.csv](../results/comparison/verification.csv) | 原C与G派生验证的贯通对照 |
+| [results/comparison/selection.json](../results/comparison/selection.json) | 只基于开发成绩的最终方法选择依据 |
+| [results/analysis/cases.json](../results/analysis/cases.json) | 6×6案例、具体sample_id及保存的路径轨迹 |
 
-</details>
+### 7×7目录及汇总表
 
-<details>
-<summary>results/improvement_verify_multitask_calibrated_v3/（36个文件）</summary>
-
-| 文件 | 功能 |
+| 路径 | 用途 |
 | --- | --- |
-| [results/improvement_verify_multitask_calibrated_v3/comparison_coordinates_dev.csv](../results/improvement_verify_multitask_calibrated_v3/comparison_coordinates_dev.csv) | 同一候选上不同网络的辅助坐标指标对比。 |
-| [results/improvement_verify_multitask_calibrated_v3/comparison_coordinates_test_id.csv](../results/improvement_verify_multitask_calibrated_v3/comparison_coordinates_test_id.csv) | 同一候选上不同网络的辅助坐标指标对比。 |
-| [results/improvement_verify_multitask_calibrated_v3/comparison_coordinates_test_ood.csv](../results/improvement_verify_multitask_calibrated_v3/comparison_coordinates_test_ood.csv) | 同一候选上不同网络的辅助坐标指标对比。 |
-| [results/improvement_verify_multitask_calibrated_v3/comparison_dev.json](../results/improvement_verify_multitask_calibrated_v3/comparison_dev.json) | 该分区同数据、同生成器的配置比较，含配对一致性检查与分项结果。 |
-| [results/improvement_verify_multitask_calibrated_v3/comparison_metrics_dev.csv](../results/improvement_verify_multitask_calibrated_v3/comparison_metrics_dev.csv) | 同一候选上不同验证配置的路径与修复指标对比。 |
-| [results/improvement_verify_multitask_calibrated_v3/comparison_metrics_test_id.csv](../results/improvement_verify_multitask_calibrated_v3/comparison_metrics_test_id.csv) | 同一候选上不同验证配置的路径与修复指标对比。 |
-| [results/improvement_verify_multitask_calibrated_v3/comparison_metrics_test_ood.csv](../results/improvement_verify_multitask_calibrated_v3/comparison_metrics_test_ood.csv) | 同一候选上不同验证配置的路径与修复指标对比。 |
-| [results/improvement_verify_multitask_calibrated_v3/comparison_test_id.json](../results/improvement_verify_multitask_calibrated_v3/comparison_test_id.json) | 该分区同数据、同生成器的配置比较，含配对一致性检查与分项结果。 |
-| [results/improvement_verify_multitask_calibrated_v3/comparison_test_ood.json](../results/improvement_verify_multitask_calibrated_v3/comparison_test_ood.json) | 该分区同数据、同生成器的配置比较，含配对一致性检查与分项结果。 |
-| [results/improvement_verify_multitask_calibrated_v3/comparison_verification_dev.csv](../results/improvement_verify_multitask_calibrated_v3/comparison_verification_dev.csv) | 同一候选上不同验证配置的分类与首错诊断对比。 |
-| [results/improvement_verify_multitask_calibrated_v3/comparison_verification_test_id.csv](../results/improvement_verify_multitask_calibrated_v3/comparison_verification_test_id.csv) | 同一候选上不同验证配置的分类与首错诊断对比。 |
-| [results/improvement_verify_multitask_calibrated_v3/comparison_verification_test_ood.csv](../results/improvement_verify_multitask_calibrated_v3/comparison_verification_test_ood.csv) | 同一候选上不同验证配置的分类与首错诊断对比。 |
-| [results/improvement_verify_multitask_calibrated_v3/metrics_dev.csv](../results/improvement_verify_multitask_calibrated_v3/metrics_dev.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_calibrated_v3/metrics_test_id.csv](../results/improvement_verify_multitask_calibrated_v3/metrics_test_id.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_calibrated_v3/metrics_test_ood.csv](../results/improvement_verify_multitask_calibrated_v3/metrics_test_ood.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_calibrated_v3/review_dev.json](../results/improvement_verify_multitask_calibrated_v3/review_dev.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_calibrated_v3/review_test_id.json](../results/improvement_verify_multitask_calibrated_v3/review_test_id.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_calibrated_v3/review_test_ood.json](../results/improvement_verify_multitask_calibrated_v3/review_test_ood.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_calibrated_v3/summary_dev.json](../results/improvement_verify_multitask_calibrated_v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_calibrated_v3/summary_test_id.json](../results/improvement_verify_multitask_calibrated_v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_calibrated_v3/summary_test_ood.json](../results/improvement_verify_multitask_calibrated_v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_calibrated_v3/t5_base/dev/cases.jsonl.gz](../results/improvement_verify_multitask_calibrated_v3/t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_calibrated_v3/t5_base/dev/summary.json](../results/improvement_verify_multitask_calibrated_v3/t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_calibrated_v3/t5_base/dev/task_record_audit.json](../results/improvement_verify_multitask_calibrated_v3/t5_base/dev/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_calibrated_v3/t5_base/dev/verification_cases.jsonl.gz](../results/improvement_verify_multitask_calibrated_v3/t5_base/dev/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_calibrated_v3/t5_base/test_id/cases.jsonl.gz](../results/improvement_verify_multitask_calibrated_v3/t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_calibrated_v3/t5_base/test_id/summary.json](../results/improvement_verify_multitask_calibrated_v3/t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_calibrated_v3/t5_base/test_id/task_record_audit.json](../results/improvement_verify_multitask_calibrated_v3/t5_base/test_id/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_calibrated_v3/t5_base/test_id/verification_cases.jsonl.gz](../results/improvement_verify_multitask_calibrated_v3/t5_base/test_id/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_calibrated_v3/t5_base/test_ood/cases.jsonl.gz](../results/improvement_verify_multitask_calibrated_v3/t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_calibrated_v3/t5_base/test_ood/summary.json](../results/improvement_verify_multitask_calibrated_v3/t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_calibrated_v3/t5_base/test_ood/task_record_audit.json](../results/improvement_verify_multitask_calibrated_v3/t5_base/test_ood/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_calibrated_v3/t5_base/test_ood/verification_cases.jsonl.gz](../results/improvement_verify_multitask_calibrated_v3/t5_base/test_ood/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_calibrated_v3/verification_dev.csv](../results/improvement_verify_multitask_calibrated_v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_multitask_calibrated_v3/verification_test_id.csv](../results/improvement_verify_multitask_calibrated_v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_multitask_calibrated_v3/verification_test_ood.csv](../results/improvement_verify_multitask_calibrated_v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
+| results/test_7x7/baseline/&lt;model&gt;/&lt;split&gt;/ | 四模型的7×7基线生成、朴素验证、提示／前缀修复 |
+| results/test_7x7/verify_raw/&lt;model&gt;/&lt;split&gt;/&lt;geometry&gt;/&lt;network&gt;/ | 两源网络未校准证据 |
+| results/test_7x7/verify/&lt;model&gt;/&lt;split&gt;/&lt;geometry&gt;/&lt;variant&gt;/ | 四种验证配置最终报告 |
+| results/test_7x7/repair/&lt;model&gt;/&lt;split&gt;/&lt;geometry&gt;/&lt;variant&gt;/ | 三修复预算，各两反馈×grammar／hard |
+| results/test_7x7/summary.json | 所请求矩阵的完整性、完成组数与缺失组 |
+| metrics.csv | G及受控无效80的直接／修复路径指标 |
+| verification.csv、by_error.csv | 原候选验证和按错误类型拆分的验证／修复指标 |
+| candidate_verification.csv | 新生成修复候选的验证能力，不是原G诊断的重复值 |
+| pool_diagnostics.csv | 候选覆盖、重复、成功候选漏选和候选数量 |
+| rounds.csv、paired_budgets.csv | 每轮增损与三个预算逐样本配对比较 |
+| costs.csv | 实际调用、缓存命中、会话时间与显存峰值 |
+| strata.csv | 参考路径使用新增行列／仍在旧范围内的离线分组 |
+| comparison_6x6.csv | 6×6与7×7不同环境之间的描述性指标比较，非逐样本配对 |
+表中无目录前缀的CSV均在results/test_7x7；6×6修复目录也使用metrics、verification、by_error、candidate_verification、pool_diagnostics、rounds、costs这些名称，并附分区后缀。`geometry`当前默认size_aware，fixed6_boundary为单独的可选诊断，不能混为同一实验结果。
 
-</details>
+### 一组运行产物内部如何阅读
 
-<details>
-<summary>results/improvement_verify_multitask_no_aux_v3/（24个文件）</summary>
-
-| 文件 | 功能 |
+| 文件／目录 | 功能 |
 | --- | --- |
-| [results/improvement_verify_multitask_no_aux_v3/metrics_dev.csv](../results/improvement_verify_multitask_no_aux_v3/metrics_dev.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_no_aux_v3/metrics_test_id.csv](../results/improvement_verify_multitask_no_aux_v3/metrics_test_id.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_no_aux_v3/metrics_test_ood.csv](../results/improvement_verify_multitask_no_aux_v3/metrics_test_ood.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_no_aux_v3/review_dev.json](../results/improvement_verify_multitask_no_aux_v3/review_dev.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_no_aux_v3/review_test_id.json](../results/improvement_verify_multitask_no_aux_v3/review_test_id.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_no_aux_v3/review_test_ood.json](../results/improvement_verify_multitask_no_aux_v3/review_test_ood.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_no_aux_v3/summary_dev.json](../results/improvement_verify_multitask_no_aux_v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_no_aux_v3/summary_test_id.json](../results/improvement_verify_multitask_no_aux_v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_no_aux_v3/summary_test_ood.json](../results/improvement_verify_multitask_no_aux_v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_no_aux_v3/t5_base/dev/cases.jsonl.gz](../results/improvement_verify_multitask_no_aux_v3/t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_no_aux_v3/t5_base/dev/summary.json](../results/improvement_verify_multitask_no_aux_v3/t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_no_aux_v3/t5_base/dev/task_record_audit.json](../results/improvement_verify_multitask_no_aux_v3/t5_base/dev/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_no_aux_v3/t5_base/dev/verification_cases.jsonl.gz](../results/improvement_verify_multitask_no_aux_v3/t5_base/dev/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_no_aux_v3/t5_base/test_id/cases.jsonl.gz](../results/improvement_verify_multitask_no_aux_v3/t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_no_aux_v3/t5_base/test_id/summary.json](../results/improvement_verify_multitask_no_aux_v3/t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_no_aux_v3/t5_base/test_id/task_record_audit.json](../results/improvement_verify_multitask_no_aux_v3/t5_base/test_id/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_no_aux_v3/t5_base/test_id/verification_cases.jsonl.gz](../results/improvement_verify_multitask_no_aux_v3/t5_base/test_id/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_no_aux_v3/t5_base/test_ood/cases.jsonl.gz](../results/improvement_verify_multitask_no_aux_v3/t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_no_aux_v3/t5_base/test_ood/summary.json](../results/improvement_verify_multitask_no_aux_v3/t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_no_aux_v3/t5_base/test_ood/task_record_audit.json](../results/improvement_verify_multitask_no_aux_v3/t5_base/test_ood/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_no_aux_v3/t5_base/test_ood/verification_cases.jsonl.gz](../results/improvement_verify_multitask_no_aux_v3/t5_base/test_ood/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_no_aux_v3/verification_dev.csv](../results/improvement_verify_multitask_no_aux_v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_multitask_no_aux_v3/verification_test_id.csv](../results/improvement_verify_multitask_no_aux_v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_multitask_no_aux_v3/verification_test_ood.csv](../results/improvement_verify_multitask_no_aux_v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
+| summary.json | 完整指标、分面、实际分母、配置、来源与逐例文件哈希 |
+| cases/sample_*.json | 单例生成、验证或修复证据；内容随阶段变化 |
+| verification_cases/sample_*.json | 基线对独立C140候选的朴素验证证据 |
+| binding.json | 固定数据、源码、权重、校准及上游结果身份，阻止错误续跑 |
+| review.json | CPU保存预测重放结果；不是重新训练或重新推理成绩 |
+| task_records/、task_record_audit.json | 基线逻辑调用位及输入审计，不是新增独立样本 |
+| _cache/、cache/、generate_cache/、verify_cache/ | 精确请求推理缓存，不能当作新的独立实验或公开权重 |
+保留原始分数有助于复算校准与消融；只看结果可先读CSV和summary。不要随意删除某个中间目录或修改binding，后续修复、重放和断点校验可能依赖它。
 
-</details>
+## 6. 来源清单、模型、日志与本地材料
 
-<details>
-<summary>results/improvement_verify_multitask_no_tracker_calibrated_v3/（24个文件）</summary>
+### manifests中的证据
 
-| 文件 | 功能 |
+| 文件／目录 | 作用 |
 | --- | --- |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/metrics_dev.csv](../results/improvement_verify_multitask_no_tracker_calibrated_v3/metrics_dev.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/metrics_test_id.csv](../results/improvement_verify_multitask_no_tracker_calibrated_v3/metrics_test_id.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/metrics_test_ood.csv](../results/improvement_verify_multitask_no_tracker_calibrated_v3/metrics_test_ood.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/review_dev.json](../results/improvement_verify_multitask_no_tracker_calibrated_v3/review_dev.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/review_test_id.json](../results/improvement_verify_multitask_no_tracker_calibrated_v3/review_test_id.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/review_test_ood.json](../results/improvement_verify_multitask_no_tracker_calibrated_v3/review_test_ood.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/summary_dev.json](../results/improvement_verify_multitask_no_tracker_calibrated_v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/summary_test_id.json](../results/improvement_verify_multitask_no_tracker_calibrated_v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/summary_test_ood.json](../results/improvement_verify_multitask_no_tracker_calibrated_v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/dev/cases.jsonl.gz](../results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/dev/summary.json](../results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/dev/task_record_audit.json](../results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/dev/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/dev/verification_cases.jsonl.gz](../results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/dev/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/test_id/cases.jsonl.gz](../results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/test_id/summary.json](../results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/test_id/task_record_audit.json](../results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/test_id/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/test_id/verification_cases.jsonl.gz](../results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/test_id/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/test_ood/cases.jsonl.gz](../results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/test_ood/summary.json](../results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/test_ood/task_record_audit.json](../results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/test_ood/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/test_ood/verification_cases.jsonl.gz](../results/improvement_verify_multitask_no_tracker_calibrated_v3/t5_base/test_ood/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/verification_dev.csv](../results/improvement_verify_multitask_no_tracker_calibrated_v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/verification_test_id.csv](../results/improvement_verify_multitask_no_tracker_calibrated_v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_multitask_no_tracker_calibrated_v3/verification_test_ood.csv](../results/improvement_verify_multitask_no_tracker_calibrated_v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
+| [manifests/models.json](../manifests/models.json)、[manifests/flan_models.json](../manifests/flan_models.json) | 原始模型revision、文件大小和校验值 |
+| [manifests/dataset.json](../manifests/dataset.json) | 6×6固定数据文件、计数、SHA256与构造来源 |
+| [manifests/data_audit.json](../manifests/data_audit.json)、[manifests/data_construction.json](../manifests/data_construction.json) | 独立样本、环境隔离、正负候选和构造审计 |
+| [manifests/upstream_probe.json](../manifests/upstream_probe.json)、[manifests/phase2_checks.json](../manifests/phase2_checks.json) | 固定上游与严格执行器语义一致性证据 |
+| [manifests/runtime_paths.json](../manifests/runtime_paths.json) | 资源的运行时路径记录，公开副本移除个人路径 |
+| `manifests/mainline_imports.json`（独立运行生成） | 工作目录中已完成产物的显式来源迁移兼容清单；不代表训练更新 |
+| [manifests/gpu_budget_total.json](../manifests/gpu_budget_total.json)、gpu_budget_total.lock | 累计GPU会话账本与并发写锁；不通过删除重置历史成本 |
+| manifests/test_7x7/dataset.json | 7×7固定配方、10份JSONL、计数及文件哈希 |
+| manifests/test_7x7/data_audit.json、official_checks.json | 7×7配额、环境隔离、新坐标覆盖及官方语义一致性检查 |
+| manifests/test_7x7/software_checks.json | 软件检查的记录快照，最新检查以实际日志为准 |
+| manifests/test_7x7/prepared/baseline/&lt;model&gt;.json | CPU准备时的基线权重、来源与分词长度核对 |
+| manifests/test_7x7/prepared/improvement/&lt;geometry&gt;/&lt;model&gt;.json | 改进验证两网络、校准、尺寸协议与长度核对 |
+| [manifests/test_7x7/metrics_refresh.json](../manifests/test_7x7/metrics_refresh.json) | 辅助坐标统计修正的文件哈希记录，无新增推理 |
+公开副本还可能提供`manifests/result_archives.json`、`manifests/public_repository.json`和`results/release_checks.json`，分别记录压缩逐例哈希、发布文件清单和公开检查结果；这些由发布整理产生，不应与本地训练恢复清单混用。
 
-</details>
+### 本地资源与产物
 
-<details>
-<summary>results/improvement_verify_multitask_no_tracker_v3/（36个文件）</summary>
-
-| 文件 | 功能 |
+| 路径模板 | 用途与边界 |
 | --- | --- |
-| [results/improvement_verify_multitask_no_tracker_v3/comparison_coordinates_dev.csv](../results/improvement_verify_multitask_no_tracker_v3/comparison_coordinates_dev.csv) | 同一候选上不同网络的辅助坐标指标对比。 |
-| [results/improvement_verify_multitask_no_tracker_v3/comparison_coordinates_test_id.csv](../results/improvement_verify_multitask_no_tracker_v3/comparison_coordinates_test_id.csv) | 同一候选上不同网络的辅助坐标指标对比。 |
-| [results/improvement_verify_multitask_no_tracker_v3/comparison_coordinates_test_ood.csv](../results/improvement_verify_multitask_no_tracker_v3/comparison_coordinates_test_ood.csv) | 同一候选上不同网络的辅助坐标指标对比。 |
-| [results/improvement_verify_multitask_no_tracker_v3/comparison_dev.json](../results/improvement_verify_multitask_no_tracker_v3/comparison_dev.json) | 该分区同数据、同生成器的配置比较，含配对一致性检查与分项结果。 |
-| [results/improvement_verify_multitask_no_tracker_v3/comparison_metrics_dev.csv](../results/improvement_verify_multitask_no_tracker_v3/comparison_metrics_dev.csv) | 同一候选上不同验证配置的路径与修复指标对比。 |
-| [results/improvement_verify_multitask_no_tracker_v3/comparison_metrics_test_id.csv](../results/improvement_verify_multitask_no_tracker_v3/comparison_metrics_test_id.csv) | 同一候选上不同验证配置的路径与修复指标对比。 |
-| [results/improvement_verify_multitask_no_tracker_v3/comparison_metrics_test_ood.csv](../results/improvement_verify_multitask_no_tracker_v3/comparison_metrics_test_ood.csv) | 同一候选上不同验证配置的路径与修复指标对比。 |
-| [results/improvement_verify_multitask_no_tracker_v3/comparison_test_id.json](../results/improvement_verify_multitask_no_tracker_v3/comparison_test_id.json) | 该分区同数据、同生成器的配置比较，含配对一致性检查与分项结果。 |
-| [results/improvement_verify_multitask_no_tracker_v3/comparison_test_ood.json](../results/improvement_verify_multitask_no_tracker_v3/comparison_test_ood.json) | 该分区同数据、同生成器的配置比较，含配对一致性检查与分项结果。 |
-| [results/improvement_verify_multitask_no_tracker_v3/comparison_verification_dev.csv](../results/improvement_verify_multitask_no_tracker_v3/comparison_verification_dev.csv) | 同一候选上不同验证配置的分类与首错诊断对比。 |
-| [results/improvement_verify_multitask_no_tracker_v3/comparison_verification_test_id.csv](../results/improvement_verify_multitask_no_tracker_v3/comparison_verification_test_id.csv) | 同一候选上不同验证配置的分类与首错诊断对比。 |
-| [results/improvement_verify_multitask_no_tracker_v3/comparison_verification_test_ood.csv](../results/improvement_verify_multitask_no_tracker_v3/comparison_verification_test_ood.csv) | 同一候选上不同验证配置的分类与首错诊断对比。 |
-| [results/improvement_verify_multitask_no_tracker_v3/metrics_dev.csv](../results/improvement_verify_multitask_no_tracker_v3/metrics_dev.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_no_tracker_v3/metrics_test_id.csv](../results/improvement_verify_multitask_no_tracker_v3/metrics_test_id.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_no_tracker_v3/metrics_test_ood.csv](../results/improvement_verify_multitask_no_tracker_v3/metrics_test_ood.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_no_tracker_v3/review_dev.json](../results/improvement_verify_multitask_no_tracker_v3/review_dev.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_no_tracker_v3/review_test_id.json](../results/improvement_verify_multitask_no_tracker_v3/review_test_id.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_no_tracker_v3/review_test_ood.json](../results/improvement_verify_multitask_no_tracker_v3/review_test_ood.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_no_tracker_v3/summary_dev.json](../results/improvement_verify_multitask_no_tracker_v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_no_tracker_v3/summary_test_id.json](../results/improvement_verify_multitask_no_tracker_v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_no_tracker_v3/summary_test_ood.json](../results/improvement_verify_multitask_no_tracker_v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_no_tracker_v3/t5_base/dev/cases.jsonl.gz](../results/improvement_verify_multitask_no_tracker_v3/t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_no_tracker_v3/t5_base/dev/summary.json](../results/improvement_verify_multitask_no_tracker_v3/t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_no_tracker_v3/t5_base/dev/task_record_audit.json](../results/improvement_verify_multitask_no_tracker_v3/t5_base/dev/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_no_tracker_v3/t5_base/dev/verification_cases.jsonl.gz](../results/improvement_verify_multitask_no_tracker_v3/t5_base/dev/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_no_tracker_v3/t5_base/test_id/cases.jsonl.gz](../results/improvement_verify_multitask_no_tracker_v3/t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_no_tracker_v3/t5_base/test_id/summary.json](../results/improvement_verify_multitask_no_tracker_v3/t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_no_tracker_v3/t5_base/test_id/task_record_audit.json](../results/improvement_verify_multitask_no_tracker_v3/t5_base/test_id/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_no_tracker_v3/t5_base/test_id/verification_cases.jsonl.gz](../results/improvement_verify_multitask_no_tracker_v3/t5_base/test_id/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_no_tracker_v3/t5_base/test_ood/cases.jsonl.gz](../results/improvement_verify_multitask_no_tracker_v3/t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_no_tracker_v3/t5_base/test_ood/summary.json](../results/improvement_verify_multitask_no_tracker_v3/t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_no_tracker_v3/t5_base/test_ood/task_record_audit.json](../results/improvement_verify_multitask_no_tracker_v3/t5_base/test_ood/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_no_tracker_v3/t5_base/test_ood/verification_cases.jsonl.gz](../results/improvement_verify_multitask_no_tracker_v3/t5_base/test_ood/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_no_tracker_v3/verification_dev.csv](../results/improvement_verify_multitask_no_tracker_v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_multitask_no_tracker_v3/verification_test_id.csv](../results/improvement_verify_multitask_no_tracker_v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_multitask_no_tracker_v3/verification_test_ood.csv](../results/improvement_verify_multitask_no_tracker_v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
+| models/{t5-base,t5-small,flan-t5-base,flan-t5-small}/ | 预训练模型、配置与分词器；不是微调权重，不进入Git |
+| checkpoints/baseline/&lt;model&gt;/{generate,verify}/ | 分别训练的G/V组件，生成G同时供修复复用 |
+| checkpoints/improvement_verify_multitask_pathwise/ | tracker及no_tracker两种改进验证网络 |
+| 检查点内run.json、progress.json、completed.json、pilot_report.json | 运行配置、步数／暴露进度、完成证据和pilot成本 |
+| 检查点内latest、_states/及模型文件 | 末次权重、优化器与随机状态等恢复资源；不上传 |
+| logs/test_7x7/*.log及其他运行日志 | 标准输出、报错和运行过程，不是科学结果的唯一来源 |
+| third_party/ppnl_upstream/ | 固定上游执行器代码，只用于资源及语义核对 |
+| github_repository/*/ | 队友工作参考副本，不导入、不作为主线训练或测试输入 |
+| archive/experiments_20261205/ | 归档方法、实现及产物，主线不从中导入 |
+| .pytest_cache/、**/__pycache__/ | 自动产生的软件缓存，可以重建，不作为实验数据 |
+## 7. tests逐文件说明
 
-</details>
+检查使用CPU小型网络、固定输入和保存结果，不启动正式训练或长时间模型推理。当前完整软件检查为242项。源码／协议改动应按影响范围复核；文档编辑无需重新运行正式实验。
 
-<details>
-<summary>results/improvement_verify_multitask_pathwise_v3/（51个文件）</summary>
-
-| 文件 | 功能 |
+| 测试文件 | 覆盖内容 |
 | --- | --- |
-| [results/improvement_verify_multitask_pathwise_v3/analysis_completed.json](../results/improvement_verify_multitask_pathwise_v3/analysis_completed.json) | 完整实验运行后的CPU复核、指标重算与来源检查。 |
-| [results/improvement_verify_multitask_pathwise_v3/by_error_dev.csv](../results/improvement_verify_multitask_pathwise_v3/by_error_dev.csv) | 按原始错误类别细分的修复指标，保留每组分母。 |
-| [results/improvement_verify_multitask_pathwise_v3/by_error_test_id.csv](../results/improvement_verify_multitask_pathwise_v3/by_error_test_id.csv) | 按原始错误类别细分的修复指标，保留每组分母。 |
-| [results/improvement_verify_multitask_pathwise_v3/by_error_test_ood.csv](../results/improvement_verify_multitask_pathwise_v3/by_error_test_ood.csv) | 按原始错误类别细分的修复指标，保留每组分母。 |
-| [results/improvement_verify_multitask_pathwise_v3/calibration/t5_base/no_tracker.json](../results/improvement_verify_multitask_pathwise_v3/calibration/t5_base/no_tracker.json) | 对应网络的开发集四偏置、拟合目标、来源及适用的五折留出诊断；属于公开证据，不自动复制为新运行校准。 |
-| [results/improvement_verify_multitask_pathwise_v3/calibration/t5_base/tracker.json](../results/improvement_verify_multitask_pathwise_v3/calibration/t5_base/tracker.json) | 对应网络的开发集四偏置、拟合目标、来源及适用的五折留出诊断；属于公开证据，不自动复制为新运行校准。 |
-| [results/improvement_verify_multitask_pathwise_v3/raw/balanced/t5_base/dev/cases.jsonl.gz](../results/improvement_verify_multitask_pathwise_v3/raw/balanced/t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_pathwise_v3/raw/balanced/t5_base/dev/summary.json](../results/improvement_verify_multitask_pathwise_v3/raw/balanced/t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_pathwise_v3/raw/balanced/t5_base/test_id/cases.jsonl.gz](../results/improvement_verify_multitask_pathwise_v3/raw/balanced/t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_pathwise_v3/raw/balanced/t5_base/test_id/summary.json](../results/improvement_verify_multitask_pathwise_v3/raw/balanced/t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_pathwise_v3/raw/balanced/t5_base/test_ood/cases.jsonl.gz](../results/improvement_verify_multitask_pathwise_v3/raw/balanced/t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_pathwise_v3/raw/balanced/t5_base/test_ood/summary.json](../results/improvement_verify_multitask_pathwise_v3/raw/balanced/t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_pathwise_v3/raw/no_tracker/t5_base/dev/cases.jsonl.gz](../results/improvement_verify_multitask_pathwise_v3/raw/no_tracker/t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_pathwise_v3/raw/no_tracker/t5_base/dev/summary.json](../results/improvement_verify_multitask_pathwise_v3/raw/no_tracker/t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_pathwise_v3/raw/no_tracker/t5_base/test_id/cases.jsonl.gz](../results/improvement_verify_multitask_pathwise_v3/raw/no_tracker/t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_pathwise_v3/raw/no_tracker/t5_base/test_id/summary.json](../results/improvement_verify_multitask_pathwise_v3/raw/no_tracker/t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_pathwise_v3/raw/no_tracker/t5_base/test_ood/cases.jsonl.gz](../results/improvement_verify_multitask_pathwise_v3/raw/no_tracker/t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_pathwise_v3/raw/no_tracker/t5_base/test_ood/summary.json](../results/improvement_verify_multitask_pathwise_v3/raw/no_tracker/t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_pathwise_v3/review_dev.json](../results/improvement_verify_multitask_pathwise_v3/review_dev.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_pathwise_v3/review_test_id.json](../results/improvement_verify_multitask_pathwise_v3/review_test_id.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_pathwise_v3/review_test_ood.json](../results/improvement_verify_multitask_pathwise_v3/review_test_ood.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_pathwise_v3/summary_dev.json](../results/improvement_verify_multitask_pathwise_v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_pathwise_v3/summary_test_id.json](../results/improvement_verify_multitask_pathwise_v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_pathwise_v3/summary_test_ood.json](../results/improvement_verify_multitask_pathwise_v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/dev/main/cases.jsonl.gz](../results/improvement_verify_multitask_pathwise_v3/t5_base/dev/main/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/dev/main/summary.json](../results/improvement_verify_multitask_pathwise_v3/t5_base/dev/main/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/dev/no_calibration/cases.jsonl.gz](../results/improvement_verify_multitask_pathwise_v3/t5_base/dev/no_calibration/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/dev/no_calibration/summary.json](../results/improvement_verify_multitask_pathwise_v3/t5_base/dev/no_calibration/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/dev/no_tracker/cases.jsonl.gz](../results/improvement_verify_multitask_pathwise_v3/t5_base/dev/no_tracker/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/dev/no_tracker/summary.json](../results/improvement_verify_multitask_pathwise_v3/t5_base/dev/no_tracker/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/dev/no_tracker_no_calibration/cases.jsonl.gz](../results/improvement_verify_multitask_pathwise_v3/t5_base/dev/no_tracker_no_calibration/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/dev/no_tracker_no_calibration/summary.json](../results/improvement_verify_multitask_pathwise_v3/t5_base/dev/no_tracker_no_calibration/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/test_id/main/cases.jsonl.gz](../results/improvement_verify_multitask_pathwise_v3/t5_base/test_id/main/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/test_id/main/summary.json](../results/improvement_verify_multitask_pathwise_v3/t5_base/test_id/main/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/test_id/no_calibration/cases.jsonl.gz](../results/improvement_verify_multitask_pathwise_v3/t5_base/test_id/no_calibration/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/test_id/no_calibration/summary.json](../results/improvement_verify_multitask_pathwise_v3/t5_base/test_id/no_calibration/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/test_id/no_tracker/cases.jsonl.gz](../results/improvement_verify_multitask_pathwise_v3/t5_base/test_id/no_tracker/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/test_id/no_tracker/summary.json](../results/improvement_verify_multitask_pathwise_v3/t5_base/test_id/no_tracker/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/test_id/no_tracker_no_calibration/cases.jsonl.gz](../results/improvement_verify_multitask_pathwise_v3/t5_base/test_id/no_tracker_no_calibration/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/test_id/no_tracker_no_calibration/summary.json](../results/improvement_verify_multitask_pathwise_v3/t5_base/test_id/no_tracker_no_calibration/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/test_ood/main/cases.jsonl.gz](../results/improvement_verify_multitask_pathwise_v3/t5_base/test_ood/main/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/test_ood/main/summary.json](../results/improvement_verify_multitask_pathwise_v3/t5_base/test_ood/main/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/test_ood/no_calibration/cases.jsonl.gz](../results/improvement_verify_multitask_pathwise_v3/t5_base/test_ood/no_calibration/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/test_ood/no_calibration/summary.json](../results/improvement_verify_multitask_pathwise_v3/t5_base/test_ood/no_calibration/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/test_ood/no_tracker/cases.jsonl.gz](../results/improvement_verify_multitask_pathwise_v3/t5_base/test_ood/no_tracker/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/test_ood/no_tracker/summary.json](../results/improvement_verify_multitask_pathwise_v3/t5_base/test_ood/no_tracker/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/test_ood/no_tracker_no_calibration/cases.jsonl.gz](../results/improvement_verify_multitask_pathwise_v3/t5_base/test_ood/no_tracker_no_calibration/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_pathwise_v3/t5_base/test_ood/no_tracker_no_calibration/summary.json](../results/improvement_verify_multitask_pathwise_v3/t5_base/test_ood/no_tracker_no_calibration/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_pathwise_v3/verification_dev.csv](../results/improvement_verify_multitask_pathwise_v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_multitask_pathwise_v3/verification_test_id.csv](../results/improvement_verify_multitask_pathwise_v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_multitask_pathwise_v3/verification_test_ood.csv](../results/improvement_verify_multitask_pathwise_v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
+| [tests/fixtures_tokenizer.py](../tests/fixtures_tokenizer.py) | 测试专用小型分词器，避免下载资源 |
+| [tests/test_bfs.py](../tests/test_bfs.py) | 最短路、可达性与路径长度 |
+| [tests/test_executor.py](../tests/test_executor.py) | 严格动作、边界、碰撞、终点与首次错误语义 |
+| [tests/test_types.py](../tests/test_types.py) | 网格、坐标和错误类型约束 |
+| [tests/test_data_schema.py](../tests/test_data_schema.py) | 环境／布局身份及序列化 |
+| [tests/test_corruptions.py](../tests/test_corruptions.py) | 受控单错／双错编辑、反事实条件与复算 |
+| [tests/test_metrics.py](../tests/test_metrics.py) | 生成、验证和修复指标及分母 |
+| [tests/test_mainline.py](../tests/test_mainline.py) | 主线布局、包依赖方向和独立迁移包边界 |
+| [tests/test_provenance.py](../tests/test_provenance.py) | 来源兼容登记和不匹配拒绝 |
+| [tests/test_step_verifier.py](../tests/test_step_verifier.py) | 逐步神经验证模型、特征和诊断 |
+| [tests/test_pathwise_study.py](../tests/test_pathwise_study.py) | 路径级目标、两网络、校准及消融流程 |
+| [tests/test_repair_action_decoding_constraints.py](../tests/test_repair_action_decoding_constraints.py) | 动作语法和首动作约束 |
+| [tests/test_repair_iterative_policy.py](../tests/test_repair_iterative_policy.py) | 保留／工作路径、候选选择、轮次与停止规则 |
+| [tests/test_repair_iterative_predictor.py](../tests/test_repair_iterative_predictor.py) | 候选生成请求、预算和缓存 |
+| [tests/test_transfer_7x7.py](../tests/test_transfer_7x7.py) | 尺寸接口、冻结参数、完整矩阵、分母、统计修正与保存重放 |
+## 8. 按问题快速定位
 
-</details>
-
-<details>
-<summary>results/improvement_verify_multitask_tracker_no_coordinate_v3/（24个文件）</summary>
-
-| 文件 | 功能 |
+| 想了解什么 | 推荐阅读顺序 |
 | --- | --- |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/metrics_dev.csv](../results/improvement_verify_multitask_tracker_no_coordinate_v3/metrics_dev.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/metrics_test_id.csv](../results/improvement_verify_multitask_tracker_no_coordinate_v3/metrics_test_id.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/metrics_test_ood.csv](../results/improvement_verify_multitask_tracker_no_coordinate_v3/metrics_test_ood.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/review_dev.json](../results/improvement_verify_multitask_tracker_no_coordinate_v3/review_dev.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/review_test_id.json](../results/improvement_verify_multitask_tracker_no_coordinate_v3/review_test_id.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/review_test_ood.json](../results/improvement_verify_multitask_tracker_no_coordinate_v3/review_test_ood.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/summary_dev.json](../results/improvement_verify_multitask_tracker_no_coordinate_v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/summary_test_id.json](../results/improvement_verify_multitask_tracker_no_coordinate_v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/summary_test_ood.json](../results/improvement_verify_multitask_tracker_no_coordinate_v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/dev/cases.jsonl.gz](../results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/dev/summary.json](../results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/dev/task_record_audit.json](../results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/dev/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/dev/verification_cases.jsonl.gz](../results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/dev/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/test_id/cases.jsonl.gz](../results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/test_id/summary.json](../results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/test_id/task_record_audit.json](../results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/test_id/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/test_id/verification_cases.jsonl.gz](../results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/test_id/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/test_ood/cases.jsonl.gz](../results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/test_ood/summary.json](../results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/test_ood/task_record_audit.json](../results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/test_ood/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/test_ood/verification_cases.jsonl.gz](../results/improvement_verify_multitask_tracker_no_coordinate_v3/t5_base/test_ood/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/verification_dev.csv](../results/improvement_verify_multitask_tracker_no_coordinate_v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/verification_test_id.csv](../results/improvement_verify_multitask_tracker_no_coordinate_v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_multitask_tracker_no_coordinate_v3/verification_test_ood.csv](../results/improvement_verify_multitask_tracker_no_coordinate_v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
+| 项目做了什么 | README → pipeline_results → 方法文档 |
+| 数据是否符合配额 | phase3 → configs/dataset.yaml → data/shared → manifests/data_audit.json |
+| 生成基线如何训练 | phase4 → baseline/training.py → configs/baseline/training.yaml |
+| 验证如何预测 | 验证方法文档 → pathwise_study → pathwise_tracker → tracker_components |
+| 验证与执行器是否混用 | 特征／verification模块 → common/executor.py → 对应feedback分支 |
+| 修复如何选候选 | 修复方法文档 → iterative_repair/policy.py → action_decoding/selection.py |
+| 7×7修复是否复用6×6权重 | test_7x7/config.py、verifier.py、runtime.py → test_7x7.md第3–4节 |
+| 怎样从零复现 | reproduce → create_run.py → 资源准备 → 各阶段CLI |
+| 怎样追查一条失败 | summary／CSV确定分面 → cases/sample_id.json → 路线候选与full_trace |
+| 哪些内容适合公开 | 代码、配置、固定输入、方法文档、CSV／JSON和压缩逐例；排除本地资源、恢复缓存、报告及私人环境信息 |
 
-</details>
+本文只解释目录，不改变运行、数据或保存预测。工作目录与发布目录分开维护；不能把工作目录的权重绑定直接套到重新训练的公开副本上。
 
-<details>
-<summary>results/improvement_verify_multitask_tracker_v3/（36个文件）</summary>
-
-| 文件 | 功能 |
-| --- | --- |
-| [results/improvement_verify_multitask_tracker_v3/comparison_coordinates_dev.csv](../results/improvement_verify_multitask_tracker_v3/comparison_coordinates_dev.csv) | 同一候选上不同网络的辅助坐标指标对比。 |
-| [results/improvement_verify_multitask_tracker_v3/comparison_coordinates_test_id.csv](../results/improvement_verify_multitask_tracker_v3/comparison_coordinates_test_id.csv) | 同一候选上不同网络的辅助坐标指标对比。 |
-| [results/improvement_verify_multitask_tracker_v3/comparison_coordinates_test_ood.csv](../results/improvement_verify_multitask_tracker_v3/comparison_coordinates_test_ood.csv) | 同一候选上不同网络的辅助坐标指标对比。 |
-| [results/improvement_verify_multitask_tracker_v3/comparison_dev.json](../results/improvement_verify_multitask_tracker_v3/comparison_dev.json) | 该分区同数据、同生成器的配置比较，含配对一致性检查与分项结果。 |
-| [results/improvement_verify_multitask_tracker_v3/comparison_metrics_dev.csv](../results/improvement_verify_multitask_tracker_v3/comparison_metrics_dev.csv) | 同一候选上不同验证配置的路径与修复指标对比。 |
-| [results/improvement_verify_multitask_tracker_v3/comparison_metrics_test_id.csv](../results/improvement_verify_multitask_tracker_v3/comparison_metrics_test_id.csv) | 同一候选上不同验证配置的路径与修复指标对比。 |
-| [results/improvement_verify_multitask_tracker_v3/comparison_metrics_test_ood.csv](../results/improvement_verify_multitask_tracker_v3/comparison_metrics_test_ood.csv) | 同一候选上不同验证配置的路径与修复指标对比。 |
-| [results/improvement_verify_multitask_tracker_v3/comparison_test_id.json](../results/improvement_verify_multitask_tracker_v3/comparison_test_id.json) | 该分区同数据、同生成器的配置比较，含配对一致性检查与分项结果。 |
-| [results/improvement_verify_multitask_tracker_v3/comparison_test_ood.json](../results/improvement_verify_multitask_tracker_v3/comparison_test_ood.json) | 该分区同数据、同生成器的配置比较，含配对一致性检查与分项结果。 |
-| [results/improvement_verify_multitask_tracker_v3/comparison_verification_dev.csv](../results/improvement_verify_multitask_tracker_v3/comparison_verification_dev.csv) | 同一候选上不同验证配置的分类与首错诊断对比。 |
-| [results/improvement_verify_multitask_tracker_v3/comparison_verification_test_id.csv](../results/improvement_verify_multitask_tracker_v3/comparison_verification_test_id.csv) | 同一候选上不同验证配置的分类与首错诊断对比。 |
-| [results/improvement_verify_multitask_tracker_v3/comparison_verification_test_ood.csv](../results/improvement_verify_multitask_tracker_v3/comparison_verification_test_ood.csv) | 同一候选上不同验证配置的分类与首错诊断对比。 |
-| [results/improvement_verify_multitask_tracker_v3/metrics_dev.csv](../results/improvement_verify_multitask_tracker_v3/metrics_dev.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_tracker_v3/metrics_test_id.csv](../results/improvement_verify_multitask_tracker_v3/metrics_test_id.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_tracker_v3/metrics_test_ood.csv](../results/improvement_verify_multitask_tracker_v3/metrics_test_ood.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_tracker_v3/review_dev.json](../results/improvement_verify_multitask_tracker_v3/review_dev.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_tracker_v3/review_test_id.json](../results/improvement_verify_multitask_tracker_v3/review_test_id.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_tracker_v3/review_test_ood.json](../results/improvement_verify_multitask_tracker_v3/review_test_ood.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_tracker_v3/summary_dev.json](../results/improvement_verify_multitask_tracker_v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_tracker_v3/summary_test_id.json](../results/improvement_verify_multitask_tracker_v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_tracker_v3/summary_test_ood.json](../results/improvement_verify_multitask_tracker_v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_tracker_v3/t5_base/dev/cases.jsonl.gz](../results/improvement_verify_multitask_tracker_v3/t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_tracker_v3/t5_base/dev/summary.json](../results/improvement_verify_multitask_tracker_v3/t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_tracker_v3/t5_base/dev/task_record_audit.json](../results/improvement_verify_multitask_tracker_v3/t5_base/dev/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_tracker_v3/t5_base/dev/verification_cases.jsonl.gz](../results/improvement_verify_multitask_tracker_v3/t5_base/dev/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_tracker_v3/t5_base/test_id/cases.jsonl.gz](../results/improvement_verify_multitask_tracker_v3/t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_tracker_v3/t5_base/test_id/summary.json](../results/improvement_verify_multitask_tracker_v3/t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_tracker_v3/t5_base/test_id/task_record_audit.json](../results/improvement_verify_multitask_tracker_v3/t5_base/test_id/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_tracker_v3/t5_base/test_id/verification_cases.jsonl.gz](../results/improvement_verify_multitask_tracker_v3/t5_base/test_id/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_tracker_v3/t5_base/test_ood/cases.jsonl.gz](../results/improvement_verify_multitask_tracker_v3/t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_tracker_v3/t5_base/test_ood/summary.json](../results/improvement_verify_multitask_tracker_v3/t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_tracker_v3/t5_base/test_ood/task_record_audit.json](../results/improvement_verify_multitask_tracker_v3/t5_base/test_ood/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_tracker_v3/t5_base/test_ood/verification_cases.jsonl.gz](../results/improvement_verify_multitask_tracker_v3/t5_base/test_ood/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_tracker_v3/verification_dev.csv](../results/improvement_verify_multitask_tracker_v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_multitask_tracker_v3/verification_test_id.csv](../results/improvement_verify_multitask_tracker_v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_multitask_tracker_v3/verification_test_ood.csv](../results/improvement_verify_multitask_tracker_v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-
-</details>
-
-<details>
-<summary>results/improvement_verify_multitask_v3/（14个文件）</summary>
-
-| 文件 | 功能 |
-| --- | --- |
-| [results/improvement_verify_multitask_v3/coordinates_dev.csv](../results/improvement_verify_multitask_v3/coordinates_dev.csv) | 神经坐标／辅助状态预测的离线准确率及分组。 |
-| [results/improvement_verify_multitask_v3/coordinates_test_id.csv](../results/improvement_verify_multitask_v3/coordinates_test_id.csv) | 神经坐标／辅助状态预测的离线准确率及分组。 |
-| [results/improvement_verify_multitask_v3/coordinates_test_ood.csv](../results/improvement_verify_multitask_v3/coordinates_test_ood.csv) | 神经坐标／辅助状态预测的离线准确率及分组。 |
-| [results/improvement_verify_multitask_v3/index.json](../results/improvement_verify_multitask_v3/index.json) | 统一研究选项到源网络／后端结果目录的导航映射。 |
-| [results/improvement_verify_multitask_v3/metrics_dev.csv](../results/improvement_verify_multitask_v3/metrics_dev.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_v3/metrics_test_id.csv](../results/improvement_verify_multitask_v3/metrics_test_id.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_v3/metrics_test_ood.csv](../results/improvement_verify_multitask_v3/metrics_test_ood.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_v3/namespace_checks.json](../results/improvement_verify_multitask_v3/namespace_checks.json) | 公开方法命名、后端映射和流程来源一致性检查记录。 |
-| [results/improvement_verify_multitask_v3/summary_dev.json](../results/improvement_verify_multitask_v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_v3/summary_test_id.json](../results/improvement_verify_multitask_v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_v3/summary_test_ood.json](../results/improvement_verify_multitask_v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_v3/verification_dev.csv](../results/improvement_verify_multitask_v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_multitask_v3/verification_test_id.csv](../results/improvement_verify_multitask_v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_multitask_v3/verification_test_ood.csv](../results/improvement_verify_multitask_v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-
-</details>
-
-<details>
-<summary>results/improvement_verify_multitask_zero_bias_v3/（24个文件）</summary>
-
-| 文件 | 功能 |
-| --- | --- |
-| [results/improvement_verify_multitask_zero_bias_v3/metrics_dev.csv](../results/improvement_verify_multitask_zero_bias_v3/metrics_dev.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_zero_bias_v3/metrics_test_id.csv](../results/improvement_verify_multitask_zero_bias_v3/metrics_test_id.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_zero_bias_v3/metrics_test_ood.csv](../results/improvement_verify_multitask_zero_bias_v3/metrics_test_ood.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_multitask_zero_bias_v3/review_dev.json](../results/improvement_verify_multitask_zero_bias_v3/review_dev.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_zero_bias_v3/review_test_id.json](../results/improvement_verify_multitask_zero_bias_v3/review_test_id.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_zero_bias_v3/review_test_ood.json](../results/improvement_verify_multitask_zero_bias_v3/review_test_ood.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_multitask_zero_bias_v3/summary_dev.json](../results/improvement_verify_multitask_zero_bias_v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_zero_bias_v3/summary_test_id.json](../results/improvement_verify_multitask_zero_bias_v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_zero_bias_v3/summary_test_ood.json](../results/improvement_verify_multitask_zero_bias_v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_multitask_zero_bias_v3/t5_base/dev/cases.jsonl.gz](../results/improvement_verify_multitask_zero_bias_v3/t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_zero_bias_v3/t5_base/dev/summary.json](../results/improvement_verify_multitask_zero_bias_v3/t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_zero_bias_v3/t5_base/dev/task_record_audit.json](../results/improvement_verify_multitask_zero_bias_v3/t5_base/dev/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_zero_bias_v3/t5_base/dev/verification_cases.jsonl.gz](../results/improvement_verify_multitask_zero_bias_v3/t5_base/dev/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_zero_bias_v3/t5_base/test_id/cases.jsonl.gz](../results/improvement_verify_multitask_zero_bias_v3/t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_zero_bias_v3/t5_base/test_id/summary.json](../results/improvement_verify_multitask_zero_bias_v3/t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_zero_bias_v3/t5_base/test_id/task_record_audit.json](../results/improvement_verify_multitask_zero_bias_v3/t5_base/test_id/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_zero_bias_v3/t5_base/test_id/verification_cases.jsonl.gz](../results/improvement_verify_multitask_zero_bias_v3/t5_base/test_id/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_zero_bias_v3/t5_base/test_ood/cases.jsonl.gz](../results/improvement_verify_multitask_zero_bias_v3/t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_multitask_zero_bias_v3/t5_base/test_ood/summary.json](../results/improvement_verify_multitask_zero_bias_v3/t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_multitask_zero_bias_v3/t5_base/test_ood/task_record_audit.json](../results/improvement_verify_multitask_zero_bias_v3/t5_base/test_ood/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_multitask_zero_bias_v3/t5_base/test_ood/verification_cases.jsonl.gz](../results/improvement_verify_multitask_zero_bias_v3/t5_base/test_ood/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_multitask_zero_bias_v3/verification_dev.csv](../results/improvement_verify_multitask_zero_bias_v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_multitask_zero_bias_v3/verification_test_id.csv](../results/improvement_verify_multitask_zero_bias_v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_multitask_zero_bias_v3/verification_test_ood.csv](../results/improvement_verify_multitask_zero_bias_v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-
-</details>
-
-<details>
-<summary>results/improvement_verify_relation_set_v3/（24个文件）</summary>
-
-| 文件 | 功能 |
-| --- | --- |
-| [results/improvement_verify_relation_set_v3/metrics_dev.csv](../results/improvement_verify_relation_set_v3/metrics_dev.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_relation_set_v3/metrics_test_id.csv](../results/improvement_verify_relation_set_v3/metrics_test_id.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_relation_set_v3/metrics_test_ood.csv](../results/improvement_verify_relation_set_v3/metrics_test_ood.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_relation_set_v3/review_dev.json](../results/improvement_verify_relation_set_v3/review_dev.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_relation_set_v3/review_test_id.json](../results/improvement_verify_relation_set_v3/review_test_id.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_relation_set_v3/review_test_ood.json](../results/improvement_verify_relation_set_v3/review_test_ood.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_relation_set_v3/summary_dev.json](../results/improvement_verify_relation_set_v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_relation_set_v3/summary_test_id.json](../results/improvement_verify_relation_set_v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_relation_set_v3/summary_test_ood.json](../results/improvement_verify_relation_set_v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_relation_set_v3/t5_base/dev/cases.jsonl.gz](../results/improvement_verify_relation_set_v3/t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_relation_set_v3/t5_base/dev/summary.json](../results/improvement_verify_relation_set_v3/t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_relation_set_v3/t5_base/dev/task_record_audit.json](../results/improvement_verify_relation_set_v3/t5_base/dev/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_relation_set_v3/t5_base/dev/verification_cases.jsonl.gz](../results/improvement_verify_relation_set_v3/t5_base/dev/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_relation_set_v3/t5_base/test_id/cases.jsonl.gz](../results/improvement_verify_relation_set_v3/t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_relation_set_v3/t5_base/test_id/summary.json](../results/improvement_verify_relation_set_v3/t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_relation_set_v3/t5_base/test_id/task_record_audit.json](../results/improvement_verify_relation_set_v3/t5_base/test_id/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_relation_set_v3/t5_base/test_id/verification_cases.jsonl.gz](../results/improvement_verify_relation_set_v3/t5_base/test_id/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_relation_set_v3/t5_base/test_ood/cases.jsonl.gz](../results/improvement_verify_relation_set_v3/t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_relation_set_v3/t5_base/test_ood/summary.json](../results/improvement_verify_relation_set_v3/t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_relation_set_v3/t5_base/test_ood/task_record_audit.json](../results/improvement_verify_relation_set_v3/t5_base/test_ood/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_relation_set_v3/t5_base/test_ood/verification_cases.jsonl.gz](../results/improvement_verify_relation_set_v3/t5_base/test_ood/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_relation_set_v3/verification_dev.csv](../results/improvement_verify_relation_set_v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_relation_set_v3/verification_test_id.csv](../results/improvement_verify_relation_set_v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_relation_set_v3/verification_test_ood.csv](../results/improvement_verify_relation_set_v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-
-</details>
-
-<details>
-<summary>results/improvement_verify_relation_v3/（24个文件）</summary>
-
-| 文件 | 功能 |
-| --- | --- |
-| [results/improvement_verify_relation_v3/metrics_dev.csv](../results/improvement_verify_relation_v3/metrics_dev.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_relation_v3/metrics_test_id.csv](../results/improvement_verify_relation_v3/metrics_test_id.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_relation_v3/metrics_test_ood.csv](../results/improvement_verify_relation_v3/metrics_test_ood.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_relation_v3/review_dev.json](../results/improvement_verify_relation_v3/review_dev.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_relation_v3/review_test_id.json](../results/improvement_verify_relation_v3/review_test_id.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_relation_v3/review_test_ood.json](../results/improvement_verify_relation_v3/review_test_ood.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_relation_v3/summary_dev.json](../results/improvement_verify_relation_v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_relation_v3/summary_test_id.json](../results/improvement_verify_relation_v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_relation_v3/summary_test_ood.json](../results/improvement_verify_relation_v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_relation_v3/t5_base/dev/cases.jsonl.gz](../results/improvement_verify_relation_v3/t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_relation_v3/t5_base/dev/summary.json](../results/improvement_verify_relation_v3/t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_relation_v3/t5_base/dev/task_record_audit.json](../results/improvement_verify_relation_v3/t5_base/dev/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_relation_v3/t5_base/dev/verification_cases.jsonl.gz](../results/improvement_verify_relation_v3/t5_base/dev/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_relation_v3/t5_base/test_id/cases.jsonl.gz](../results/improvement_verify_relation_v3/t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_relation_v3/t5_base/test_id/summary.json](../results/improvement_verify_relation_v3/t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_relation_v3/t5_base/test_id/task_record_audit.json](../results/improvement_verify_relation_v3/t5_base/test_id/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_relation_v3/t5_base/test_id/verification_cases.jsonl.gz](../results/improvement_verify_relation_v3/t5_base/test_id/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_relation_v3/t5_base/test_ood/cases.jsonl.gz](../results/improvement_verify_relation_v3/t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_relation_v3/t5_base/test_ood/summary.json](../results/improvement_verify_relation_v3/t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_relation_v3/t5_base/test_ood/task_record_audit.json](../results/improvement_verify_relation_v3/t5_base/test_ood/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_relation_v3/t5_base/test_ood/verification_cases.jsonl.gz](../results/improvement_verify_relation_v3/t5_base/test_ood/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_relation_v3/verification_dev.csv](../results/improvement_verify_relation_v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_relation_v3/verification_test_id.csv](../results/improvement_verify_relation_v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_relation_v3/verification_test_ood.csv](../results/improvement_verify_relation_v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-
-</details>
-
-<details>
-<summary>results/improvement_verify_rule_facts_v3/（24个文件）</summary>
-
-| 文件 | 功能 |
-| --- | --- |
-| [results/improvement_verify_rule_facts_v3/metrics_dev.csv](../results/improvement_verify_rule_facts_v3/metrics_dev.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_rule_facts_v3/metrics_test_id.csv](../results/improvement_verify_rule_facts_v3/metrics_test_id.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_rule_facts_v3/metrics_test_ood.csv](../results/improvement_verify_rule_facts_v3/metrics_test_ood.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_rule_facts_v3/review_dev.json](../results/improvement_verify_rule_facts_v3/review_dev.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_rule_facts_v3/review_test_id.json](../results/improvement_verify_rule_facts_v3/review_test_id.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_rule_facts_v3/review_test_ood.json](../results/improvement_verify_rule_facts_v3/review_test_ood.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_rule_facts_v3/summary_dev.json](../results/improvement_verify_rule_facts_v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_rule_facts_v3/summary_test_id.json](../results/improvement_verify_rule_facts_v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_rule_facts_v3/summary_test_ood.json](../results/improvement_verify_rule_facts_v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_rule_facts_v3/t5_base/dev/cases.jsonl.gz](../results/improvement_verify_rule_facts_v3/t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_rule_facts_v3/t5_base/dev/summary.json](../results/improvement_verify_rule_facts_v3/t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_rule_facts_v3/t5_base/dev/task_record_audit.json](../results/improvement_verify_rule_facts_v3/t5_base/dev/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_rule_facts_v3/t5_base/dev/verification_cases.jsonl.gz](../results/improvement_verify_rule_facts_v3/t5_base/dev/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_rule_facts_v3/t5_base/test_id/cases.jsonl.gz](../results/improvement_verify_rule_facts_v3/t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_rule_facts_v3/t5_base/test_id/summary.json](../results/improvement_verify_rule_facts_v3/t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_rule_facts_v3/t5_base/test_id/task_record_audit.json](../results/improvement_verify_rule_facts_v3/t5_base/test_id/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_rule_facts_v3/t5_base/test_id/verification_cases.jsonl.gz](../results/improvement_verify_rule_facts_v3/t5_base/test_id/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_rule_facts_v3/t5_base/test_ood/cases.jsonl.gz](../results/improvement_verify_rule_facts_v3/t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_rule_facts_v3/t5_base/test_ood/summary.json](../results/improvement_verify_rule_facts_v3/t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_rule_facts_v3/t5_base/test_ood/task_record_audit.json](../results/improvement_verify_rule_facts_v3/t5_base/test_ood/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_rule_facts_v3/t5_base/test_ood/verification_cases.jsonl.gz](../results/improvement_verify_rule_facts_v3/t5_base/test_ood/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_rule_facts_v3/verification_dev.csv](../results/improvement_verify_rule_facts_v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_rule_facts_v3/verification_test_id.csv](../results/improvement_verify_rule_facts_v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_rule_facts_v3/verification_test_ood.csv](../results/improvement_verify_rule_facts_v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-
-</details>
-
-<details>
-<summary>results/improvement_verify_state_v3/（24个文件）</summary>
-
-| 文件 | 功能 |
-| --- | --- |
-| [results/improvement_verify_state_v3/metrics_dev.csv](../results/improvement_verify_state_v3/metrics_dev.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_state_v3/metrics_test_id.csv](../results/improvement_verify_state_v3/metrics_test_id.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_state_v3/metrics_test_ood.csv](../results/improvement_verify_state_v3/metrics_test_ood.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/improvement_verify_state_v3/review_dev.json](../results/improvement_verify_state_v3/review_dev.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_state_v3/review_test_id.json](../results/improvement_verify_state_v3/review_test_id.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_state_v3/review_test_ood.json](../results/improvement_verify_state_v3/review_test_ood.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/improvement_verify_state_v3/summary_dev.json](../results/improvement_verify_state_v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_state_v3/summary_test_id.json](../results/improvement_verify_state_v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_state_v3/summary_test_ood.json](../results/improvement_verify_state_v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/improvement_verify_state_v3/t5_base/dev/cases.jsonl.gz](../results/improvement_verify_state_v3/t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_state_v3/t5_base/dev/summary.json](../results/improvement_verify_state_v3/t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_state_v3/t5_base/dev/task_record_audit.json](../results/improvement_verify_state_v3/t5_base/dev/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_state_v3/t5_base/dev/verification_cases.jsonl.gz](../results/improvement_verify_state_v3/t5_base/dev/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_state_v3/t5_base/test_id/cases.jsonl.gz](../results/improvement_verify_state_v3/t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_state_v3/t5_base/test_id/summary.json](../results/improvement_verify_state_v3/t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_state_v3/t5_base/test_id/task_record_audit.json](../results/improvement_verify_state_v3/t5_base/test_id/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_state_v3/t5_base/test_id/verification_cases.jsonl.gz](../results/improvement_verify_state_v3/t5_base/test_id/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_state_v3/t5_base/test_ood/cases.jsonl.gz](../results/improvement_verify_state_v3/t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/improvement_verify_state_v3/t5_base/test_ood/summary.json](../results/improvement_verify_state_v3/t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/improvement_verify_state_v3/t5_base/test_ood/task_record_audit.json](../results/improvement_verify_state_v3/t5_base/test_ood/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/improvement_verify_state_v3/t5_base/test_ood/verification_cases.jsonl.gz](../results/improvement_verify_state_v3/t5_base/test_ood/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/improvement_verify_state_v3/verification_dev.csv](../results/improvement_verify_state_v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_state_v3/verification_test_id.csv](../results/improvement_verify_state_v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/improvement_verify_state_v3/verification_test_ood.csv](../results/improvement_verify_state_v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-
-</details>
-
-<details>
-<summary>results/v3/（62个文件）</summary>
-
-| 文件 | 功能 |
-| --- | --- |
-| [results/v3/analysis_summary.json](../results/v3/analysis_summary.json) | 基线12组评价的汇总分析、数据统计及详细指标。 |
-| [results/v3/flan_t5_base/dev/cases.jsonl.gz](../results/v3/flan_t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/v3/flan_t5_base/dev/summary.json](../results/v3/flan_t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/v3/flan_t5_base/dev/task_record_audit.json](../results/v3/flan_t5_base/dev/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/v3/flan_t5_base/dev/verification_cases.jsonl.gz](../results/v3/flan_t5_base/dev/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/v3/flan_t5_base/test_id/cases.jsonl.gz](../results/v3/flan_t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/v3/flan_t5_base/test_id/summary.json](../results/v3/flan_t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/v3/flan_t5_base/test_id/task_record_audit.json](../results/v3/flan_t5_base/test_id/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/v3/flan_t5_base/test_id/verification_cases.jsonl.gz](../results/v3/flan_t5_base/test_id/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/v3/flan_t5_base/test_ood/cases.jsonl.gz](../results/v3/flan_t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/v3/flan_t5_base/test_ood/summary.json](../results/v3/flan_t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/v3/flan_t5_base/test_ood/task_record_audit.json](../results/v3/flan_t5_base/test_ood/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/v3/flan_t5_base/test_ood/verification_cases.jsonl.gz](../results/v3/flan_t5_base/test_ood/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/v3/flan_t5_small/dev/cases.jsonl.gz](../results/v3/flan_t5_small/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/v3/flan_t5_small/dev/summary.json](../results/v3/flan_t5_small/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/v3/flan_t5_small/dev/task_record_audit.json](../results/v3/flan_t5_small/dev/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/v3/flan_t5_small/dev/verification_cases.jsonl.gz](../results/v3/flan_t5_small/dev/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/v3/flan_t5_small/test_id/cases.jsonl.gz](../results/v3/flan_t5_small/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/v3/flan_t5_small/test_id/summary.json](../results/v3/flan_t5_small/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/v3/flan_t5_small/test_id/task_record_audit.json](../results/v3/flan_t5_small/test_id/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/v3/flan_t5_small/test_id/verification_cases.jsonl.gz](../results/v3/flan_t5_small/test_id/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/v3/flan_t5_small/test_ood/cases.jsonl.gz](../results/v3/flan_t5_small/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/v3/flan_t5_small/test_ood/summary.json](../results/v3/flan_t5_small/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/v3/flan_t5_small/test_ood/task_record_audit.json](../results/v3/flan_t5_small/test_ood/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/v3/flan_t5_small/test_ood/verification_cases.jsonl.gz](../results/v3/flan_t5_small/test_ood/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/v3/metrics_dev.csv](../results/v3/metrics_dev.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/v3/metrics_test_id.csv](../results/v3/metrics_test_id.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/v3/metrics_test_ood.csv](../results/v3/metrics_test_ood.csv) | 直接／修复路径的成功、可行、最优性、长度、接口与任务分项指标。 |
-| [results/v3/model_selection_dev.json](../results/v3/model_selection_dev.json) | 只依据开发结果的四模型排序及主模型选择记录。 |
-| [results/v3/review_dev.json](../results/v3/review_dev.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/v3/review_test_id.json](../results/v3/review_test_id.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/v3/review_test_ood.json](../results/v3/review_test_ood.json) | 该分区保存预测的CPU重放、计数和协议核验结果。 |
-| [results/v3/summary_dev.json](../results/v3/summary_dev.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/v3/summary_test_id.json](../results/v3/summary_test_id.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/v3/summary_test_ood.json](../results/v3/summary_test_ood.json) | 该分区已完成模型／配置的完整汇总指标与运行状态。 |
-| [results/v3/t5_base/dev/cases.jsonl.gz](../results/v3/t5_base/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/v3/t5_base/dev/summary.json](../results/v3/t5_base/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/v3/t5_base/dev/task_record_audit.json](../results/v3/t5_base/dev/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/v3/t5_base/dev/verification_cases.jsonl.gz](../results/v3/t5_base/dev/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/v3/t5_base/test_id/cases.jsonl.gz](../results/v3/t5_base/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/v3/t5_base/test_id/summary.json](../results/v3/t5_base/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/v3/t5_base/test_id/task_record_audit.json](../results/v3/t5_base/test_id/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/v3/t5_base/test_id/verification_cases.jsonl.gz](../results/v3/t5_base/test_id/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/v3/t5_base/test_ood/cases.jsonl.gz](../results/v3/t5_base/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/v3/t5_base/test_ood/summary.json](../results/v3/t5_base/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/v3/t5_base/test_ood/task_record_audit.json](../results/v3/t5_base/test_ood/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/v3/t5_base/test_ood/verification_cases.jsonl.gz](../results/v3/t5_base/test_ood/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/v3/t5_small/dev/cases.jsonl.gz](../results/v3/t5_small/dev/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/v3/t5_small/dev/summary.json](../results/v3/t5_small/dev/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/v3/t5_small/dev/task_record_audit.json](../results/v3/t5_small/dev/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/v3/t5_small/dev/verification_cases.jsonl.gz](../results/v3/t5_small/dev/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/v3/t5_small/test_id/cases.jsonl.gz](../results/v3/t5_small/test_id/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/v3/t5_small/test_id/summary.json](../results/v3/t5_small/test_id/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/v3/t5_small/test_id/task_record_audit.json](../results/v3/t5_small/test_id/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/v3/t5_small/test_id/verification_cases.jsonl.gz](../results/v3/t5_small/test_id/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/v3/t5_small/test_ood/cases.jsonl.gz](../results/v3/t5_small/test_ood/cases.jsonl.gz) | 完整逐例预测证据；按所在目录保存初始路径、验证结果、修复输出或候选／轮次信息。 |
-| [results/v3/t5_small/test_ood/summary.json](../results/v3/t5_small/test_ood/summary.json) | 单模型、单分区（及指定配置）的完整指标、分母、成本和方法元数据。 |
-| [results/v3/t5_small/test_ood/task_record_audit.json](../results/v3/t5_small/test_ood/task_record_audit.json) | 820个调用位与200独立样本、共享子集及跳过状态的计数审计。 |
-| [results/v3/t5_small/test_ood/verification_cases.jsonl.gz](../results/v3/t5_small/test_ood/verification_cases.jsonl.gz) | C140固定候选的逐例模型验证输出、真值及适用的诊断细节。 |
-| [results/v3/verification_dev.csv](../results/v3/verification_dev.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/v3/verification_test_id.csv](../results/v3/verification_test_id.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-| [results/v3/verification_test_ood.csv](../results/v3/verification_test_ood.csv) | 原候选有效性、Macro-F1、首错定位、类型及联合诊断指标。 |
-
-</details>
-
+公开副本不包含上述本地资源与恢复目录。逐例证据使用同级`cases.jsonl.gz`／`verification_cases.jsonl.gz`保存；可用`python scripts/review_published_results.py`核验，`python scripts/audit_release.py`核对发布清单。

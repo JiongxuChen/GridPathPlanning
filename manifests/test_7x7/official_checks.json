@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "canonical_path_checks": 340,
+  "skipped_empty_or_noncanonical_paths": 60,
+  "mismatch_count": 0,
+  "official_source_sha256": "375462625e1c133d5b469037c03a18cbc33160a31b2ba88a0da89a127364a6e4",
+  "dataset_sha256": "8143a5b401b45d4206f58d9065acc1ed9184a7daa00da2432c5cbd34d45a3ec2",
+  "gpu_calls": 0,
+  "scope": "官方返回码核对规范非空动作；严格非法词和首次错误定位由已审阅适配器补充。"
+}

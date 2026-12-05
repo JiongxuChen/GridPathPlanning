@@ -1,0 +1,2256 @@
+{
+  "selection": "按固定条件及sample_id选首个真实记录；说明性分析，不增加样本。",
+  "cases": [
+    {
+      "title": "自然碰撞经两轮修复成功",
+      "split": "test_id",
+      "source": "results/improvement_repair_iterative_after_multitask_pathwise/t5_base/test_id/iterative3/cases/sample_090bae767355c1fd86ec392d.json",
+      "route": "self_hard",
+      "row": {
+        "atomic_error_count": 1,
+        "base_plan": [
+          "up",
+          "left",
+          "up",
+          "up",
+          "left",
+          "left",
+          "left"
+        ],
+        "candidate_plan": [
+          "up",
+          "right",
+          "left",
+          "up",
+          "up",
+          "left",
+          "left",
+          "left"
+        ],
+        "environment_id": "environment_3fcb32e310fc3a0cfb1c655c",
+        "error_events": [
+          {
+            "index": 1,
+            "kind": "insert",
+            "primitive_token_edits": 1,
+            "tokens": [
+              "right"
+            ]
+          }
+        ],
+        "error_reason": "out_of_bounds",
+        "goal": [
+          1,
+          1
+        ],
+        "grid_size": [
+          6,
+          6
+        ],
+        "input_text": "VERIFY\nGrid 6 by 6. Zero-based ( row , col ). Rows increase down; columns increase right. Start ( 4 , 5 ). Goal ( 1 , 1 ). Obstacles ( 0 , 4 ) ; ( 2 , 5 ) ; ( 5 , 0 ).\nActions: up row minus 1; down row plus 1; left col minus 1; right col plus 1. Stay inside the grid; avoid obstacles. Execute all actions; end at the goal.\nCandidate: up right left up up left left left\nJudge the entire candidate. Return valid if it ends at the goal without errors. Otherwise return invalid | step=N | reason=TYPE. Steps are one-based; if actions end before reaching the goal, step is action count plus one. TYPE is obstacle_collision, out_of_bounds, invalid_action_token, or goal_not_reached. Return only the label.",
+        "is_valid": false,
+        "layout_id": "layout_d57f949ef552b033f2c0a207",
+        "obstacles": [
+          [
+            0,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            5,
+            0
+          ]
+        ],
+        "paired_id": "pair_ecaa47e9b552021a3c4ef690",
+        "positive_construction": null,
+        "primitive_token_edits": 1,
+        "reference_plan": [
+          "up",
+          "left",
+          "up",
+          "up",
+          "left",
+          "left",
+          "left"
+        ],
+        "sample_id": "sample_090bae767355c1fd86ec392d",
+        "shortest_distance": 7,
+        "single_counterfactual_candidates": [
+          [
+            "up",
+            "right",
+            "left",
+            "up",
+            "up",
+            "left",
+            "left",
+            "left"
+          ]
+        ],
+        "split": "test_id",
+        "start": [
+          4,
+          5
+        ],
+        "target_text": "invalid | step=2 | reason=out_of_bounds",
+        "task": "VERIFY",
+        "trace_labels": [
+          0,
+          2,
+          -100,
+          -100,
+          -100,
+          -100,
+          -100,
+          -100,
+          -100
+        ],
+        "unchecked_endpoint_is_goal": false,
+        "verification_label": "invalid | step=2 | reason=out_of_bounds",
+        "version": "gridpath.task.v2"
+      },
+      "initial": {
+        "text": "up right left up up left left left",
+        "generated_tokens": 0,
+        "failure": null
+      },
+      "final": {
+        "text": "up left up up left left left",
+        "generated_tokens": 7,
+        "failure": null
+      },
+      "initial_trace": {
+        "success": false,
+        "feasible": false,
+        "first_error_step": 2,
+        "error_reason": "out_of_bounds",
+        "final_position": [
+          3,
+          5
+        ],
+        "executed_steps": 1,
+        "full_trace": [
+          {
+            "step": 1,
+            "action": "up",
+            "position_before": [
+              4,
+              5
+            ],
+            "attempted_position": [
+              3,
+              5
+            ],
+            "position_after": [
+              3,
+              5
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 2,
+            "action": "right",
+            "position_before": [
+              3,
+              5
+            ],
+            "attempted_position": [
+              3,
+              6
+            ],
+            "position_after": [
+              3,
+              5
+            ],
+            "error_reason": "out_of_bounds"
+          }
+        ],
+        "actions": [
+          "up",
+          "right",
+          "left",
+          "up",
+          "up",
+          "left",
+          "left",
+          "left"
+        ],
+        "verification_label": "invalid | step=2 | reason=out_of_bounds"
+      },
+      "final_trace": {
+        "success": true,
+        "feasible": true,
+        "first_error_step": null,
+        "error_reason": null,
+        "final_position": [
+          1,
+          1
+        ],
+        "executed_steps": 7,
+        "full_trace": [
+          {
+            "step": 1,
+            "action": "up",
+            "position_before": [
+              4,
+              5
+            ],
+            "attempted_position": [
+              3,
+              5
+            ],
+            "position_after": [
+              3,
+              5
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 2,
+            "action": "left",
+            "position_before": [
+              3,
+              5
+            ],
+            "attempted_position": [
+              3,
+              4
+            ],
+            "position_after": [
+              3,
+              4
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 3,
+            "action": "up",
+            "position_before": [
+              3,
+              4
+            ],
+            "attempted_position": [
+              2,
+              4
+            ],
+            "position_after": [
+              2,
+              4
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 4,
+            "action": "up",
+            "position_before": [
+              2,
+              4
+            ],
+            "attempted_position": [
+              1,
+              4
+            ],
+            "position_after": [
+              1,
+              4
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 5,
+            "action": "left",
+            "position_before": [
+              1,
+              4
+            ],
+            "attempted_position": [
+              1,
+              3
+            ],
+            "position_after": [
+              1,
+              3
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 6,
+            "action": "left",
+            "position_before": [
+              1,
+              3
+            ],
+            "attempted_position": [
+              1,
+              2
+            ],
+            "position_after": [
+              1,
+              2
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 7,
+            "action": "left",
+            "position_before": [
+              1,
+              2
+            ],
+            "attempted_position": [
+              1,
+              1
+            ],
+            "position_after": [
+              1,
+              1
+            ],
+            "error_reason": null
+          }
+        ],
+        "actions": [
+          "up",
+          "left",
+          "up",
+          "up",
+          "left",
+          "left",
+          "left"
+        ],
+        "verification_label": "valid"
+      },
+      "feedback": "invalid | step=2 | reason=out_of_bounds",
+      "rounds": [
+        {
+          "number": 1,
+          "input_prediction": {
+            "text": "up right left up up left left left",
+            "generated_tokens": 0,
+            "failure": null
+          },
+          "feedback": "invalid | step=2 | reason=out_of_bounds",
+          "detail": {
+            "variant": "avoid",
+            "feedback": "invalid | step=2 | reason=out_of_bounds",
+            "model_calls": 1,
+            "constrained": true,
+            "forbidden_first": "right",
+            "constraint_triggered": true,
+            "claimed_step": 2,
+            "prefix": [
+              "up"
+            ],
+            "max_actions": 72,
+            "reason": "out_of_bounds",
+            "remaining_actions": 71,
+            "subproblem": {
+              "grid_size": [
+                6,
+                6
+              ],
+              "obstacles": [
+                [
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  5
+                ],
+                [
+                  5,
+                  0
+                ]
+              ],
+              "start": [
+                3,
+                5
+              ],
+              "goal": [
+                1,
+                1
+              ]
+            },
+            "status": "prefix_regeneration",
+            "prompt": "GENERATE\nGrid 6 by 6. Zero-based ( row , col ). Rows increase down; columns increase right. Start ( 3 , 5 ). Goal ( 1 , 1 ). Obstacles ( 0 , 4 ) ; ( 2 , 5 ) ; ( 5 , 0 ).\nActions: up row minus 1; down row plus 1; left col minus 1; right col plus 1. Stay inside the grid; avoid obstacles. Execute all actions; end at the goal.\nReturn only a shortest path as space-separated actions.",
+            "suffix": {
+              "text": "up up left left left left left",
+              "generated_tokens": 8,
+              "failure": null
+            },
+            "interface_failure": null
+          },
+          "request": {
+            "prompt": "GENERATE\nGrid 6 by 6. Zero-based ( row , col ). Rows increase down; columns increase right. Start ( 3 , 5 ). Goal ( 1 , 1 ). Obstacles ( 0 , 4 ) ; ( 2 , 5 ) ; ( 5 , 0 ).\nActions: up row minus 1; down row plus 1; left col minus 1; right col plus 1. Stay inside the grid; avoid obstacles. Execute all actions; end at the goal.\nReturn only a shortest path as space-separated actions.",
+            "options": {
+              "constrained": true,
+              "forbidden_first": "right",
+              "max_actions": 71,
+              "num_candidates": 3
+            }
+          },
+          "candidate_indices": [
+            0,
+            1,
+            2
+          ],
+          "new_path_count": 3,
+          "working_index": 1,
+          "final_index": 1,
+          "final_prediction": {
+            "text": "up up up left left left left",
+            "generated_tokens": 7,
+            "failure": null
+          },
+          "final_success": false,
+          "input_truth_feedback": "invalid | step=2 | reason=out_of_bounds",
+          "feedback_correct": true
+        },
+        {
+          "number": 2,
+          "input_prediction": {
+            "text": "up up up left left left left",
+            "generated_tokens": 7,
+            "failure": null
+          },
+          "feedback": "invalid | step=2 | reason=obstacle_collision",
+          "detail": {
+            "variant": "avoid",
+            "feedback": "invalid | step=2 | reason=obstacle_collision",
+            "model_calls": 1,
+            "constrained": true,
+            "forbidden_first": "up",
+            "constraint_triggered": true,
+            "claimed_step": 2,
+            "prefix": [
+              "up"
+            ],
+            "max_actions": 72,
+            "reason": "obstacle_collision",
+            "remaining_actions": 71,
+            "subproblem": {
+              "grid_size": [
+                6,
+                6
+              ],
+              "obstacles": [
+                [
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  5
+                ],
+                [
+                  5,
+                  0
+                ]
+              ],
+              "start": [
+                3,
+                5
+              ],
+              "goal": [
+                1,
+                1
+              ]
+            },
+            "status": "prefix_regeneration",
+            "prompt": "GENERATE\nGrid 6 by 6. Zero-based ( row , col ). Rows increase down; columns increase right. Start ( 3 , 5 ). Goal ( 1 , 1 ). Obstacles ( 0 , 4 ) ; ( 2 , 5 ) ; ( 5 , 0 ).\nActions: up row minus 1; down row plus 1; left col minus 1; right col plus 1. Stay inside the grid; avoid obstacles. Execute all actions; end at the goal.\nReturn only a shortest path as space-separated actions.",
+            "suffix": {
+              "text": "left up up left left left left",
+              "generated_tokens": 8,
+              "failure": null
+            },
+            "interface_failure": null
+          },
+          "request": {
+            "prompt": "GENERATE\nGrid 6 by 6. Zero-based ( row , col ). Rows increase down; columns increase right. Start ( 3 , 5 ). Goal ( 1 , 1 ). Obstacles ( 0 , 4 ) ; ( 2 , 5 ) ; ( 5 , 0 ).\nActions: up row minus 1; down row plus 1; left col minus 1; right col plus 1. Stay inside the grid; avoid obstacles. Execute all actions; end at the goal.\nReturn only a shortest path as space-separated actions.",
+            "options": {
+              "constrained": true,
+              "forbidden_first": "up",
+              "max_actions": 71,
+              "num_candidates": 3
+            }
+          },
+          "candidate_indices": [
+            3,
+            4,
+            5
+          ],
+          "new_path_count": 3,
+          "working_index": 4,
+          "final_index": 4,
+          "final_prediction": {
+            "text": "up left up up left left left",
+            "generated_tokens": 7,
+            "failure": null
+          },
+          "final_success": true,
+          "input_truth_feedback": "invalid | step=2 | reason=obstacle_collision",
+          "feedback_correct": true
+        }
+      ]
+    },
+    {
+      "title": "基线验证漏检使无效路径被保留",
+      "split": "test_id",
+      "source": "results/baseline/t5_base/test_id/cases/sample_0455075b8c0d4327af680a86.json",
+      "route": "self_prefix",
+      "row": {
+        "atomic_error_count": 1,
+        "base_plan": [
+          "down",
+          "down",
+          "down",
+          "down",
+          "left",
+          "left",
+          "left"
+        ],
+        "candidate_plan": [
+          "up",
+          "down",
+          "down",
+          "down",
+          "left",
+          "left",
+          "left"
+        ],
+        "environment_id": "environment_918adefd46cb099acae32d2c",
+        "error_events": [
+          {
+            "index": 0,
+            "kind": "substitute",
+            "primitive_token_edits": 1,
+            "tokens": [
+              "up"
+            ]
+          }
+        ],
+        "error_reason": "out_of_bounds",
+        "goal": [
+          4,
+          1
+        ],
+        "grid_size": [
+          6,
+          6
+        ],
+        "input_text": "VERIFY\nGrid 6 by 6. Zero-based ( row , col ). Rows increase down; columns increase right. Start ( 0 , 4 ). Goal ( 4 , 1 ). Obstacles ( 1 , 5 ).\nActions: up row minus 1; down row plus 1; left col minus 1; right col plus 1. Stay inside the grid; avoid obstacles. Execute all actions; end at the goal.\nCandidate: up down down down left left left\nJudge the entire candidate. Return valid if it ends at the goal without errors. Otherwise return invalid | step=N | reason=TYPE. Steps are one-based; if actions end before reaching the goal, step is action count plus one. TYPE is obstacle_collision, out_of_bounds, invalid_action_token, or goal_not_reached. Return only the label.",
+        "is_valid": false,
+        "layout_id": "layout_878b8034d60b330d306fa7bc",
+        "obstacles": [
+          [
+            1,
+            5
+          ]
+        ],
+        "paired_id": "pair_66497c4659089cbd13dd565a",
+        "positive_construction": null,
+        "primitive_token_edits": 1,
+        "reference_plan": [
+          "down",
+          "down",
+          "down",
+          "down",
+          "left",
+          "left",
+          "left"
+        ],
+        "sample_id": "sample_0455075b8c0d4327af680a86",
+        "shortest_distance": 7,
+        "single_counterfactual_candidates": [
+          [
+            "up",
+            "down",
+            "down",
+            "down",
+            "left",
+            "left",
+            "left"
+          ]
+        ],
+        "split": "test_id",
+        "start": [
+          0,
+          4
+        ],
+        "target_text": "invalid | step=1 | reason=out_of_bounds",
+        "task": "VERIFY",
+        "trace_labels": [
+          2,
+          -100,
+          -100,
+          -100,
+          -100,
+          -100,
+          -100,
+          -100
+        ],
+        "unchecked_endpoint_is_goal": false,
+        "verification_label": "invalid | step=1 | reason=out_of_bounds",
+        "version": "gridpath.task.v2"
+      },
+      "initial": {
+        "text": "up down down down left left left",
+        "generated_tokens": 0,
+        "failure": null
+      },
+      "final": {
+        "text": "up down down down left left left",
+        "generated_tokens": 0,
+        "failure": null
+      },
+      "initial_trace": {
+        "success": false,
+        "feasible": false,
+        "first_error_step": 1,
+        "error_reason": "out_of_bounds",
+        "final_position": [
+          0,
+          4
+        ],
+        "executed_steps": 0,
+        "full_trace": [
+          {
+            "step": 1,
+            "action": "up",
+            "position_before": [
+              0,
+              4
+            ],
+            "attempted_position": [
+              -1,
+              4
+            ],
+            "position_after": [
+              0,
+              4
+            ],
+            "error_reason": "out_of_bounds"
+          }
+        ],
+        "actions": [
+          "up",
+          "down",
+          "down",
+          "down",
+          "left",
+          "left",
+          "left"
+        ],
+        "verification_label": "invalid | step=1 | reason=out_of_bounds"
+      },
+      "final_trace": {
+        "success": false,
+        "feasible": false,
+        "first_error_step": 1,
+        "error_reason": "out_of_bounds",
+        "final_position": [
+          0,
+          4
+        ],
+        "executed_steps": 0,
+        "full_trace": [
+          {
+            "step": 1,
+            "action": "up",
+            "position_before": [
+              0,
+              4
+            ],
+            "attempted_position": [
+              -1,
+              4
+            ],
+            "position_after": [
+              0,
+              4
+            ],
+            "error_reason": "out_of_bounds"
+          }
+        ],
+        "actions": [
+          "up",
+          "down",
+          "down",
+          "down",
+          "left",
+          "left",
+          "left"
+        ],
+        "verification_label": "invalid | step=1 | reason=out_of_bounds"
+      },
+      "feedback": "valid",
+      "rounds": []
+    },
+    {
+      "title": "基线首错位置误报",
+      "split": "test_id",
+      "source": "results/baseline/t5_base/test_id/cases/sample_7f5ecc92704b0e7e8b92265c.json",
+      "route": "self_prefix",
+      "row": {
+        "atomic_error_count": 1,
+        "base_plan": [
+          "up",
+          "up",
+          "right",
+          "right"
+        ],
+        "candidate_plan": [
+          "up",
+          "up",
+          "jump",
+          "right",
+          "right"
+        ],
+        "environment_id": "environment_c48b1fdd9783ebf5fba581e2",
+        "error_events": [
+          {
+            "index": 2,
+            "kind": "insert_invalid_token",
+            "primitive_token_edits": 1,
+            "tokens": [
+              "jump"
+            ]
+          }
+        ],
+        "error_reason": "invalid_action_token",
+        "goal": [
+          1,
+          2
+        ],
+        "grid_size": [
+          6,
+          6
+        ],
+        "input_text": "VERIFY\nGrid 6 by 6. Zero-based ( row , col ). Rows increase down; columns increase right. Start ( 3 , 0 ). Goal ( 1 , 2 ). Obstacles ( 0 , 1 ) ; ( 1 , 3 ) ; ( 3 , 1 ) ; ( 5 , 4 ).\nActions: up row minus 1; down row plus 1; left col minus 1; right col plus 1. Stay inside the grid; avoid obstacles. Execute all actions; end at the goal.\nCandidate: up up jump right right\nJudge the entire candidate. Return valid if it ends at the goal without errors. Otherwise return invalid | step=N | reason=TYPE. Steps are one-based; if actions end before reaching the goal, step is action count plus one. TYPE is obstacle_collision, out_of_bounds, invalid_action_token, or goal_not_reached. Return only the label.",
+        "is_valid": false,
+        "layout_id": "layout_2eecb8c18f6d496421f8a8ab",
+        "obstacles": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            5,
+            4
+          ]
+        ],
+        "paired_id": "pair_92c81c21c031444db05896d8",
+        "positive_construction": null,
+        "primitive_token_edits": 1,
+        "reference_plan": [
+          "up",
+          "up",
+          "right",
+          "right"
+        ],
+        "sample_id": "sample_7f5ecc92704b0e7e8b92265c",
+        "shortest_distance": 4,
+        "single_counterfactual_candidates": [
+          [
+            "up",
+            "up",
+            "jump",
+            "right",
+            "right"
+          ]
+        ],
+        "split": "test_id",
+        "start": [
+          3,
+          0
+        ],
+        "target_text": "invalid | step=3 | reason=invalid_action_token",
+        "task": "VERIFY",
+        "trace_labels": [
+          0,
+          0,
+          3,
+          -100,
+          -100,
+          -100
+        ],
+        "unchecked_endpoint_is_goal": true,
+        "verification_label": "invalid | step=3 | reason=invalid_action_token",
+        "version": "gridpath.task.v2"
+      },
+      "initial": {
+        "text": "up up jump right right",
+        "generated_tokens": 0,
+        "failure": null
+      },
+      "final": {
+        "text": "up up right right",
+        "generated_tokens": 4,
+        "failure": null
+      },
+      "initial_trace": {
+        "success": false,
+        "feasible": false,
+        "first_error_step": 3,
+        "error_reason": "invalid_action_token",
+        "final_position": [
+          1,
+          0
+        ],
+        "executed_steps": 2,
+        "full_trace": [
+          {
+            "step": 1,
+            "action": "up",
+            "position_before": [
+              3,
+              0
+            ],
+            "attempted_position": [
+              2,
+              0
+            ],
+            "position_after": [
+              2,
+              0
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 2,
+            "action": "up",
+            "position_before": [
+              2,
+              0
+            ],
+            "attempted_position": [
+              1,
+              0
+            ],
+            "position_after": [
+              1,
+              0
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 3,
+            "action": "jump",
+            "position_before": [
+              1,
+              0
+            ],
+            "attempted_position": null,
+            "position_after": [
+              1,
+              0
+            ],
+            "error_reason": "invalid_action_token"
+          }
+        ],
+        "actions": [
+          "up",
+          "up",
+          "jump",
+          "right",
+          "right"
+        ],
+        "verification_label": "invalid | step=3 | reason=invalid_action_token"
+      },
+      "final_trace": {
+        "success": true,
+        "feasible": true,
+        "first_error_step": null,
+        "error_reason": null,
+        "final_position": [
+          1,
+          2
+        ],
+        "executed_steps": 4,
+        "full_trace": [
+          {
+            "step": 1,
+            "action": "up",
+            "position_before": [
+              3,
+              0
+            ],
+            "attempted_position": [
+              2,
+              0
+            ],
+            "position_after": [
+              2,
+              0
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 2,
+            "action": "up",
+            "position_before": [
+              2,
+              0
+            ],
+            "attempted_position": [
+              1,
+              0
+            ],
+            "position_after": [
+              1,
+              0
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 3,
+            "action": "right",
+            "position_before": [
+              1,
+              0
+            ],
+            "attempted_position": [
+              1,
+              1
+            ],
+            "position_after": [
+              1,
+              1
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 4,
+            "action": "right",
+            "position_before": [
+              1,
+              1
+            ],
+            "attempted_position": [
+              1,
+              2
+            ],
+            "position_after": [
+              1,
+              2
+            ],
+            "error_reason": null
+          }
+        ],
+        "actions": [
+          "up",
+          "up",
+          "right",
+          "right"
+        ],
+        "verification_label": "valid"
+      },
+      "feedback": "invalid | step=2 | reason=invalid_action_token",
+      "rounds": []
+    },
+    {
+      "title": "验证误报时保留原有效路径",
+      "split": "test_id",
+      "source": "results/improvement_repair_iterative_after_multitask_pathwise/t5_base/test_id/iterative3/cases/sample_363a08037a6215caa74fe529.json",
+      "route": "self_hard",
+      "row": {
+        "environment_id": "environment_5ea2ad859cfa99fe76aa8786",
+        "goal": [
+          0,
+          5
+        ],
+        "grid_size": [
+          6,
+          6
+        ],
+        "input_text": "GENERATE\nGrid 6 by 6. Zero-based ( row , col ). Rows increase down; columns increase right. Start ( 4 , 1 ). Goal ( 0 , 5 ). Obstacles ( 2 , 3 ).\nActions: up row minus 1; down row plus 1; left col minus 1; right col plus 1. Stay inside the grid; avoid obstacles. Execute all actions; end at the goal.\nReturn only a shortest path as space-separated actions.",
+        "layout_id": "layout_ec5ad721390105e5b8760bb8",
+        "obstacles": [
+          [
+            2,
+            3
+          ]
+        ],
+        "paired_id": "pair_57edcfec955e4425a2456f84",
+        "reference_plan": [
+          "up",
+          "up",
+          "up",
+          "up",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "sample_id": "sample_363a08037a6215caa74fe529",
+        "shortest_distance": 8,
+        "split": "test_id",
+        "start": [
+          4,
+          1
+        ],
+        "target_text": "up up up up right right right right",
+        "task": "GENERATE",
+        "version": "gridpath.task.v2"
+      },
+      "initial": {
+        "text": "up up up up right right right right",
+        "generated_tokens": 9,
+        "failure": null
+      },
+      "final": {
+        "text": "up up up up right right right right",
+        "generated_tokens": 9,
+        "failure": null
+      },
+      "initial_trace": {
+        "success": true,
+        "feasible": true,
+        "first_error_step": null,
+        "error_reason": null,
+        "final_position": [
+          0,
+          5
+        ],
+        "executed_steps": 8,
+        "full_trace": [
+          {
+            "step": 1,
+            "action": "up",
+            "position_before": [
+              4,
+              1
+            ],
+            "attempted_position": [
+              3,
+              1
+            ],
+            "position_after": [
+              3,
+              1
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 2,
+            "action": "up",
+            "position_before": [
+              3,
+              1
+            ],
+            "attempted_position": [
+              2,
+              1
+            ],
+            "position_after": [
+              2,
+              1
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 3,
+            "action": "up",
+            "position_before": [
+              2,
+              1
+            ],
+            "attempted_position": [
+              1,
+              1
+            ],
+            "position_after": [
+              1,
+              1
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 4,
+            "action": "up",
+            "position_before": [
+              1,
+              1
+            ],
+            "attempted_position": [
+              0,
+              1
+            ],
+            "position_after": [
+              0,
+              1
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 5,
+            "action": "right",
+            "position_before": [
+              0,
+              1
+            ],
+            "attempted_position": [
+              0,
+              2
+            ],
+            "position_after": [
+              0,
+              2
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 6,
+            "action": "right",
+            "position_before": [
+              0,
+              2
+            ],
+            "attempted_position": [
+              0,
+              3
+            ],
+            "position_after": [
+              0,
+              3
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 7,
+            "action": "right",
+            "position_before": [
+              0,
+              3
+            ],
+            "attempted_position": [
+              0,
+              4
+            ],
+            "position_after": [
+              0,
+              4
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 8,
+            "action": "right",
+            "position_before": [
+              0,
+              4
+            ],
+            "attempted_position": [
+              0,
+              5
+            ],
+            "position_after": [
+              0,
+              5
+            ],
+            "error_reason": null
+          }
+        ],
+        "actions": [
+          "up",
+          "up",
+          "up",
+          "up",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "verification_label": "valid"
+      },
+      "final_trace": {
+        "success": true,
+        "feasible": true,
+        "first_error_step": null,
+        "error_reason": null,
+        "final_position": [
+          0,
+          5
+        ],
+        "executed_steps": 8,
+        "full_trace": [
+          {
+            "step": 1,
+            "action": "up",
+            "position_before": [
+              4,
+              1
+            ],
+            "attempted_position": [
+              3,
+              1
+            ],
+            "position_after": [
+              3,
+              1
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 2,
+            "action": "up",
+            "position_before": [
+              3,
+              1
+            ],
+            "attempted_position": [
+              2,
+              1
+            ],
+            "position_after": [
+              2,
+              1
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 3,
+            "action": "up",
+            "position_before": [
+              2,
+              1
+            ],
+            "attempted_position": [
+              1,
+              1
+            ],
+            "position_after": [
+              1,
+              1
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 4,
+            "action": "up",
+            "position_before": [
+              1,
+              1
+            ],
+            "attempted_position": [
+              0,
+              1
+            ],
+            "position_after": [
+              0,
+              1
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 5,
+            "action": "right",
+            "position_before": [
+              0,
+              1
+            ],
+            "attempted_position": [
+              0,
+              2
+            ],
+            "position_after": [
+              0,
+              2
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 6,
+            "action": "right",
+            "position_before": [
+              0,
+              2
+            ],
+            "attempted_position": [
+              0,
+              3
+            ],
+            "position_after": [
+              0,
+              3
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 7,
+            "action": "right",
+            "position_before": [
+              0,
+              3
+            ],
+            "attempted_position": [
+              0,
+              4
+            ],
+            "position_after": [
+              0,
+              4
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 8,
+            "action": "right",
+            "position_before": [
+              0,
+              4
+            ],
+            "attempted_position": [
+              0,
+              5
+            ],
+            "position_after": [
+              0,
+              5
+            ],
+            "error_reason": null
+          }
+        ],
+        "actions": [
+          "up",
+          "up",
+          "up",
+          "up",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "verification_label": "valid"
+      },
+      "feedback": "invalid | step=9 | reason=goal_not_reached",
+      "rounds": [
+        {
+          "number": 1,
+          "input_prediction": {
+            "text": "up up up up right right right right",
+            "generated_tokens": 9,
+            "failure": null
+          },
+          "feedback": "invalid | step=9 | reason=goal_not_reached",
+          "detail": {
+            "variant": "avoid",
+            "feedback": "invalid | step=9 | reason=goal_not_reached",
+            "model_calls": 0,
+            "constrained": true,
+            "forbidden_first": null,
+            "constraint_triggered": false,
+            "claimed_step": 9,
+            "prefix": [
+              "up",
+              "up",
+              "up",
+              "up",
+              "right",
+              "right",
+              "right",
+              "right"
+            ],
+            "max_actions": 72,
+            "reason": "goal_not_reached",
+            "remaining_actions": 64,
+            "subproblem": {
+              "grid_size": [
+                6,
+                6
+              ],
+              "obstacles": [
+                [
+                  2,
+                  3
+                ]
+              ],
+              "start": [
+                0,
+                5
+              ],
+              "goal": [
+                0,
+                5
+              ]
+            },
+            "status": "empty_suffix_at_goal",
+            "interface_failure": null
+          },
+          "request": null,
+          "candidate_indices": [
+            0
+          ],
+          "new_path_count": 0,
+          "working_index": null,
+          "final_index": null,
+          "final_prediction": {
+            "text": "up up up up right right right right",
+            "generated_tokens": 9,
+            "failure": null
+          },
+          "final_success": true,
+          "input_truth_feedback": "valid",
+          "feedback_correct": false
+        }
+      ]
+    },
+    {
+      "title": "双错路径修复后仍失败",
+      "split": "test_ood",
+      "source": "results/improvement_repair_iterative_after_multitask_pathwise/t5_base/test_ood/iterative3/cases/sample_153e150ebf07cf205db04b6c.json",
+      "route": "self_hard",
+      "row": {
+        "atomic_error_count": 2,
+        "base_plan": [
+          "up",
+          "up",
+          "left",
+          "left",
+          "left",
+          "left",
+          "down"
+        ],
+        "candidate_plan": [
+          "up",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "down",
+          "left"
+        ],
+        "environment_id": "environment_f41bd27ef4e422047eb25a57",
+        "error_events": [
+          {
+            "index": 7,
+            "kind": "insert",
+            "primitive_token_edits": 1,
+            "tokens": [
+              "left"
+            ]
+          },
+          {
+            "index": 1,
+            "kind": "substitute",
+            "primitive_token_edits": 1,
+            "tokens": [
+              "left"
+            ]
+          }
+        ],
+        "error_reason": "obstacle_collision",
+        "goal": [
+          1,
+          0
+        ],
+        "grid_size": [
+          6,
+          6
+        ],
+        "input_text": "VERIFY\nGrid 6 by 6. Zero-based ( row , col ). Rows increase down; columns increase right. Start ( 2 , 4 ). Goal ( 1 , 0 ). Obstacles ( 1 , 1 ) ; ( 2 , 2 ) ; ( 3 , 0 ) ; ( 5 , 3 ).\nActions: up row minus 1; down row plus 1; left col minus 1; right col plus 1. Stay inside the grid; avoid obstacles. Execute all actions; end at the goal.\nCandidate: up left left left left left down left\nJudge the entire candidate. Return valid if it ends at the goal without errors. Otherwise return invalid | step=N | reason=TYPE. Steps are one-based; if actions end before reaching the goal, step is action count plus one. TYPE is obstacle_collision, out_of_bounds, invalid_action_token, or goal_not_reached. Return only the label.",
+        "is_valid": false,
+        "layout_id": "layout_145bae67b76d581c6284875d",
+        "obstacles": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "paired_id": "pair_4739372ac27043d1dc23913e",
+        "positive_construction": null,
+        "primitive_token_edits": 2,
+        "reference_plan": [
+          "up",
+          "up",
+          "left",
+          "left",
+          "left",
+          "left",
+          "down"
+        ],
+        "sample_id": "sample_153e150ebf07cf205db04b6c",
+        "shortest_distance": 7,
+        "single_counterfactual_candidates": [
+          [
+            "up",
+            "up",
+            "left",
+            "left",
+            "left",
+            "left",
+            "down",
+            "left"
+          ],
+          [
+            "up",
+            "left",
+            "left",
+            "left",
+            "left",
+            "left",
+            "down"
+          ]
+        ],
+        "split": "test_ood",
+        "start": [
+          2,
+          4
+        ],
+        "target_text": "invalid | step=4 | reason=obstacle_collision",
+        "task": "VERIFY",
+        "trace_labels": [
+          0,
+          0,
+          0,
+          1,
+          -100,
+          -100,
+          -100,
+          -100,
+          -100
+        ],
+        "unchecked_endpoint_is_goal": false,
+        "verification_label": "invalid | step=4 | reason=obstacle_collision",
+        "version": "gridpath.task.v2"
+      },
+      "initial": {
+        "text": "up left left left left left down left",
+        "generated_tokens": 0,
+        "failure": null
+      },
+      "final": {
+        "text": "up left left left left",
+        "generated_tokens": 3,
+        "failure": null
+      },
+      "initial_trace": {
+        "success": false,
+        "feasible": false,
+        "first_error_step": 4,
+        "error_reason": "obstacle_collision",
+        "final_position": [
+          1,
+          2
+        ],
+        "executed_steps": 3,
+        "full_trace": [
+          {
+            "step": 1,
+            "action": "up",
+            "position_before": [
+              2,
+              4
+            ],
+            "attempted_position": [
+              1,
+              4
+            ],
+            "position_after": [
+              1,
+              4
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 2,
+            "action": "left",
+            "position_before": [
+              1,
+              4
+            ],
+            "attempted_position": [
+              1,
+              3
+            ],
+            "position_after": [
+              1,
+              3
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 3,
+            "action": "left",
+            "position_before": [
+              1,
+              3
+            ],
+            "attempted_position": [
+              1,
+              2
+            ],
+            "position_after": [
+              1,
+              2
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 4,
+            "action": "left",
+            "position_before": [
+              1,
+              2
+            ],
+            "attempted_position": [
+              1,
+              1
+            ],
+            "position_after": [
+              1,
+              2
+            ],
+            "error_reason": "obstacle_collision"
+          }
+        ],
+        "actions": [
+          "up",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "down",
+          "left"
+        ],
+        "verification_label": "invalid | step=4 | reason=obstacle_collision"
+      },
+      "final_trace": {
+        "success": false,
+        "feasible": false,
+        "first_error_step": 4,
+        "error_reason": "obstacle_collision",
+        "final_position": [
+          1,
+          2
+        ],
+        "executed_steps": 3,
+        "full_trace": [
+          {
+            "step": 1,
+            "action": "up",
+            "position_before": [
+              2,
+              4
+            ],
+            "attempted_position": [
+              1,
+              4
+            ],
+            "position_after": [
+              1,
+              4
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 2,
+            "action": "left",
+            "position_before": [
+              1,
+              4
+            ],
+            "attempted_position": [
+              1,
+              3
+            ],
+            "position_after": [
+              1,
+              3
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 3,
+            "action": "left",
+            "position_before": [
+              1,
+              3
+            ],
+            "attempted_position": [
+              1,
+              2
+            ],
+            "position_after": [
+              1,
+              2
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 4,
+            "action": "left",
+            "position_before": [
+              1,
+              2
+            ],
+            "attempted_position": [
+              1,
+              1
+            ],
+            "position_after": [
+              1,
+              2
+            ],
+            "error_reason": "obstacle_collision"
+          }
+        ],
+        "actions": [
+          "up",
+          "left",
+          "left",
+          "left",
+          "left"
+        ],
+        "verification_label": "invalid | step=4 | reason=obstacle_collision"
+      },
+      "feedback": "invalid | step=4 | reason=obstacle_collision",
+      "rounds": [
+        {
+          "number": 1,
+          "input_prediction": {
+            "text": "up left left left left left down left",
+            "generated_tokens": 0,
+            "failure": null
+          },
+          "feedback": "invalid | step=4 | reason=obstacle_collision",
+          "detail": {
+            "variant": "avoid",
+            "feedback": "invalid | step=4 | reason=obstacle_collision",
+            "model_calls": 1,
+            "constrained": true,
+            "forbidden_first": "left",
+            "constraint_triggered": true,
+            "claimed_step": 4,
+            "prefix": [
+              "up",
+              "left",
+              "left"
+            ],
+            "max_actions": 72,
+            "reason": "obstacle_collision",
+            "remaining_actions": 69,
+            "subproblem": {
+              "grid_size": [
+                6,
+                6
+              ],
+              "obstacles": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  5,
+                  3
+                ]
+              ],
+              "start": [
+                1,
+                2
+              ],
+              "goal": [
+                1,
+                0
+              ]
+            },
+            "status": "prefix_regeneration",
+            "prompt": "GENERATE\nGrid 6 by 6. Zero-based ( row , col ). Rows increase down; columns increase right. Start ( 1 , 2 ). Goal ( 1 , 0 ). Obstacles ( 1 , 1 ) ; ( 2 , 2 ) ; ( 3 , 0 ) ; ( 5 , 3 ).\nActions: up row minus 1; down row plus 1; left col minus 1; right col plus 1. Stay inside the grid; avoid obstacles. Execute all actions; end at the goal.\nReturn only a shortest path as space-separated actions.",
+            "suffix": {
+              "text": "up left left",
+              "generated_tokens": 4,
+              "failure": null
+            },
+            "interface_failure": null
+          },
+          "request": {
+            "prompt": "GENERATE\nGrid 6 by 6. Zero-based ( row , col ). Rows increase down; columns increase right. Start ( 1 , 2 ). Goal ( 1 , 0 ). Obstacles ( 1 , 1 ) ; ( 2 , 2 ) ; ( 3 , 0 ) ; ( 5 , 3 ).\nActions: up row minus 1; down row plus 1; left col minus 1; right col plus 1. Stay inside the grid; avoid obstacles. Execute all actions; end at the goal.\nReturn only a shortest path as space-separated actions.",
+            "options": {
+              "constrained": true,
+              "forbidden_first": "left",
+              "max_actions": 69,
+              "num_candidates": 3
+            }
+          },
+          "candidate_indices": [
+            0,
+            1,
+            2
+          ],
+          "new_path_count": 3,
+          "working_index": 1,
+          "final_index": 1,
+          "final_prediction": {
+            "text": "up left left down left left",
+            "generated_tokens": 4,
+            "failure": null
+          },
+          "final_success": false,
+          "input_truth_feedback": "invalid | step=4 | reason=obstacle_collision",
+          "feedback_correct": true
+        },
+        {
+          "number": 2,
+          "input_prediction": {
+            "text": "up left left down left left",
+            "generated_tokens": 4,
+            "failure": null
+          },
+          "feedback": "invalid | step=4 | reason=obstacle_collision",
+          "detail": {
+            "variant": "avoid",
+            "feedback": "invalid | step=4 | reason=obstacle_collision",
+            "model_calls": 1,
+            "constrained": true,
+            "forbidden_first": "down",
+            "constraint_triggered": true,
+            "claimed_step": 4,
+            "prefix": [
+              "up",
+              "left",
+              "left"
+            ],
+            "max_actions": 72,
+            "reason": "obstacle_collision",
+            "remaining_actions": 69,
+            "subproblem": {
+              "grid_size": [
+                6,
+                6
+              ],
+              "obstacles": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  5,
+                  3
+                ]
+              ],
+              "start": [
+                1,
+                2
+              ],
+              "goal": [
+                1,
+                0
+              ]
+            },
+            "status": "prefix_regeneration",
+            "prompt": "GENERATE\nGrid 6 by 6. Zero-based ( row , col ). Rows increase down; columns increase right. Start ( 1 , 2 ). Goal ( 1 , 0 ). Obstacles ( 1 , 1 ) ; ( 2 , 2 ) ; ( 3 , 0 ) ; ( 5 , 3 ).\nActions: up row minus 1; down row plus 1; left col minus 1; right col plus 1. Stay inside the grid; avoid obstacles. Execute all actions; end at the goal.\nReturn only a shortest path as space-separated actions.",
+            "suffix": {
+              "text": "left left",
+              "generated_tokens": 3,
+              "failure": null
+            },
+            "interface_failure": null
+          },
+          "request": {
+            "prompt": "GENERATE\nGrid 6 by 6. Zero-based ( row , col ). Rows increase down; columns increase right. Start ( 1 , 2 ). Goal ( 1 , 0 ). Obstacles ( 1 , 1 ) ; ( 2 , 2 ) ; ( 3 , 0 ) ; ( 5 , 3 ).\nActions: up row minus 1; down row plus 1; left col minus 1; right col plus 1. Stay inside the grid; avoid obstacles. Execute all actions; end at the goal.\nReturn only a shortest path as space-separated actions.",
+            "options": {
+              "constrained": true,
+              "forbidden_first": "down",
+              "max_actions": 69,
+              "num_candidates": 3
+            }
+          },
+          "candidate_indices": [
+            3,
+            4,
+            5
+          ],
+          "new_path_count": 2,
+          "working_index": 3,
+          "final_index": 3,
+          "final_prediction": {
+            "text": "up left left left left",
+            "generated_tokens": 3,
+            "failure": null
+          },
+          "final_success": false,
+          "input_truth_feedback": "invalid | step=4 | reason=obstacle_collision",
+          "feedback_correct": true
+        }
+      ]
+    },
+    {
+      "title": "修复成功但仍有多余动作",
+      "split": "test_id",
+      "source": "results/improvement_repair_iterative_after_multitask_pathwise/t5_base/test_id/iterative3/cases/sample_253d127dc00cfe8696167603.json",
+      "route": "self_hard",
+      "row": {
+        "atomic_error_count": 1,
+        "base_plan": [
+          "right",
+          "right"
+        ],
+        "candidate_plan": [
+          "right",
+          "down"
+        ],
+        "environment_id": "environment_4acc1cc00d720b77844aeeeb",
+        "error_events": [
+          {
+            "index": 1,
+            "kind": "substitute",
+            "primitive_token_edits": 1,
+            "tokens": [
+              "down"
+            ]
+          }
+        ],
+        "error_reason": "goal_not_reached",
+        "goal": [
+          4,
+          2
+        ],
+        "grid_size": [
+          6,
+          6
+        ],
+        "input_text": "VERIFY\nGrid 6 by 6. Zero-based ( row , col ). Rows increase down; columns increase right. Start ( 4 , 0 ). Goal ( 4 , 2 ). Obstacles ( 0 , 0 ) ; ( 2 , 4 ) ; ( 3 , 0 ).\nActions: up row minus 1; down row plus 1; left col minus 1; right col plus 1. Stay inside the grid; avoid obstacles. Execute all actions; end at the goal.\nCandidate: right down\nJudge the entire candidate. Return valid if it ends at the goal without errors. Otherwise return invalid | step=N | reason=TYPE. Steps are one-based; if actions end before reaching the goal, step is action count plus one. TYPE is obstacle_collision, out_of_bounds, invalid_action_token, or goal_not_reached. Return only the label.",
+        "is_valid": false,
+        "layout_id": "layout_8c7df14354fff48a1100f91f",
+        "obstacles": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "paired_id": "pair_f19dbccf2a232ee26983a1ae",
+        "positive_construction": null,
+        "primitive_token_edits": 1,
+        "reference_plan": [
+          "right",
+          "right"
+        ],
+        "sample_id": "sample_253d127dc00cfe8696167603",
+        "shortest_distance": 2,
+        "single_counterfactual_candidates": [
+          [
+            "right",
+            "down"
+          ]
+        ],
+        "split": "test_id",
+        "start": [
+          4,
+          0
+        ],
+        "target_text": "invalid | step=3 | reason=goal_not_reached",
+        "task": "VERIFY",
+        "trace_labels": [
+          0,
+          0,
+          5
+        ],
+        "unchecked_endpoint_is_goal": false,
+        "verification_label": "invalid | step=3 | reason=goal_not_reached",
+        "version": "gridpath.task.v2"
+      },
+      "initial": {
+        "text": "right down",
+        "generated_tokens": 0,
+        "failure": null
+      },
+      "final": {
+        "text": "right down right up",
+        "generated_tokens": 3,
+        "failure": null
+      },
+      "initial_trace": {
+        "success": false,
+        "feasible": true,
+        "first_error_step": 3,
+        "error_reason": "goal_not_reached",
+        "final_position": [
+          5,
+          1
+        ],
+        "executed_steps": 2,
+        "full_trace": [
+          {
+            "step": 1,
+            "action": "right",
+            "position_before": [
+              4,
+              0
+            ],
+            "attempted_position": [
+              4,
+              1
+            ],
+            "position_after": [
+              4,
+              1
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 2,
+            "action": "down",
+            "position_before": [
+              4,
+              1
+            ],
+            "attempted_position": [
+              5,
+              1
+            ],
+            "position_after": [
+              5,
+              1
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 3,
+            "action": null,
+            "position_before": [
+              5,
+              1
+            ],
+            "attempted_position": null,
+            "position_after": [
+              5,
+              1
+            ],
+            "error_reason": "goal_not_reached"
+          }
+        ],
+        "actions": [
+          "right",
+          "down"
+        ],
+        "verification_label": "invalid | step=3 | reason=goal_not_reached"
+      },
+      "final_trace": {
+        "success": true,
+        "feasible": true,
+        "first_error_step": null,
+        "error_reason": null,
+        "final_position": [
+          4,
+          2
+        ],
+        "executed_steps": 4,
+        "full_trace": [
+          {
+            "step": 1,
+            "action": "right",
+            "position_before": [
+              4,
+              0
+            ],
+            "attempted_position": [
+              4,
+              1
+            ],
+            "position_after": [
+              4,
+              1
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 2,
+            "action": "down",
+            "position_before": [
+              4,
+              1
+            ],
+            "attempted_position": [
+              5,
+              1
+            ],
+            "position_after": [
+              5,
+              1
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 3,
+            "action": "right",
+            "position_before": [
+              5,
+              1
+            ],
+            "attempted_position": [
+              5,
+              2
+            ],
+            "position_after": [
+              5,
+              2
+            ],
+            "error_reason": null
+          },
+          {
+            "step": 4,
+            "action": "up",
+            "position_before": [
+              5,
+              2
+            ],
+            "attempted_position": [
+              4,
+              2
+            ],
+            "position_after": [
+              4,
+              2
+            ],
+            "error_reason": null
+          }
+        ],
+        "actions": [
+          "right",
+          "down",
+          "right",
+          "up"
+        ],
+        "verification_label": "valid"
+      },
+      "feedback": "invalid | step=3 | reason=goal_not_reached",
+      "rounds": [
+        {
+          "number": 1,
+          "input_prediction": {
+            "text": "right down",
+            "generated_tokens": 0,
+            "failure": null
+          },
+          "feedback": "invalid | step=3 | reason=goal_not_reached",
+          "detail": {
+            "variant": "avoid",
+            "feedback": "invalid | step=3 | reason=goal_not_reached",
+            "model_calls": 1,
+            "constrained": true,
+            "forbidden_first": null,
+            "constraint_triggered": false,
+            "claimed_step": 3,
+            "prefix": [
+              "right",
+              "down"
+            ],
+            "max_actions": 72,
+            "reason": "goal_not_reached",
+            "remaining_actions": 70,
+            "subproblem": {
+              "grid_size": [
+                6,
+                6
+              ],
+              "obstacles": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  0
+                ]
+              ],
+              "start": [
+                5,
+                1
+              ],
+              "goal": [
+                4,
+                2
+              ]
+            },
+            "status": "prefix_regeneration",
+            "prompt": "GENERATE\nGrid 6 by 6. Zero-based ( row , col ). Rows increase down; columns increase right. Start ( 5 , 1 ). Goal ( 4 , 2 ). Obstacles ( 0 , 0 ) ; ( 2 , 4 ) ; ( 3 , 0 ).\nActions: up row minus 1; down row plus 1; left col minus 1; right col plus 1. Stay inside the grid; avoid obstacles. Execute all actions; end at the goal.\nReturn only a shortest path as space-separated actions.",
+            "suffix": {
+              "text": "up right",
+              "generated_tokens": 3,
+              "failure": null
+            },
+            "interface_failure": null
+          },
+          "request": {
+            "prompt": "GENERATE\nGrid 6 by 6. Zero-based ( row , col ). Rows increase down; columns increase right. Start ( 5 , 1 ). Goal ( 4 , 2 ). Obstacles ( 0 , 0 ) ; ( 2 , 4 ) ; ( 3 , 0 ).\nActions: up row minus 1; down row plus 1; left col minus 1; right col plus 1. Stay inside the grid; avoid obstacles. Execute all actions; end at the goal.\nReturn only a shortest path as space-separated actions.",
+            "options": {
+              "constrained": true,
+              "forbidden_first": null,
+              "max_actions": 70,
+              "num_candidates": 3
+            }
+          },
+          "candidate_indices": [
+            0,
+            1,
+            2
+          ],
+          "new_path_count": 3,
+          "working_index": 2,
+          "final_index": 2,
+          "final_prediction": {
+            "text": "right down right up",
+            "generated_tokens": 3,
+            "failure": null
+          },
+          "final_success": true,
+          "input_truth_feedback": "invalid | step=3 | reason=goal_not_reached",
+          "feedback_correct": true
+        }
+      ]
+    }
+  ]
+}

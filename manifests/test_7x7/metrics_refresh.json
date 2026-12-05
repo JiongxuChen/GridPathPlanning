@@ -1,0 +1,84 @@
+{
+  "purpose": "修正辅助坐标单次计数",
+  "gpu_calls": 0,
+  "training_updates": 0,
+  "prediction_values_changed": false,
+  "changes": [
+    {
+      "path": "results/test_7x7/verify/t5_base/test_single/size_aware/main/summary.json",
+      "before": "f75221cdbd053397e13c0399af98de846dfc1c5d48ccf8efd5e3d8a581afee4b",
+      "after": "7cdc8b64609442dcc7ea6e84a86f306f814e75abc6f9cbc9c4cb43a02782c402"
+    },
+    {
+      "path": "results/test_7x7/verify/t5_base/test_single/size_aware/no_tracker/summary.json",
+      "before": "08f02c0384e994cbecfb744048d3dd55f4834f3027d55ba6c062975497853c67",
+      "after": "710fcab8c53cf2ace58d3abec7d7b8a38b8a2f57e4d671eb34d20a0689664549"
+    },
+    {
+      "path": "results/test_7x7/verify/t5_base/test_single/size_aware/no_calibration/summary.json",
+      "before": "554389dbcfd8814cb7b9b30af4b8abafdb34ae1468b2b7f06638b8fd23e0a60d",
+      "after": "b1669bbf39f1fd2b4b51cce68e48d93ca0d667741b3bc7ba3d517858f6bdc5e1"
+    },
+    {
+      "path": "results/test_7x7/verify/t5_base/test_single/size_aware/no_tracker_no_calibration/summary.json",
+      "before": "543a2bf1185065ae3472eb3984c37c4031359cd0f81eee8fcd1f86fa16b1f8ab",
+      "after": "8eb87e7513145f65337926e6e6ebef243ce34fa9f3779617c410ea0f379bf6aa"
+    },
+    {
+      "path": "results/test_7x7/verify/t5_base/test_double/size_aware/main/summary.json",
+      "before": "b7094bdeaefcb1bbf219436c43ffe4d13c905a80daccb206018f9851f72634f5",
+      "after": "02635d8041d5ddc406185a85f25311a933edc8d7373a083e2b4cf481a60d6d4c"
+    },
+    {
+      "path": "results/test_7x7/verify/t5_base/test_double/size_aware/no_tracker/summary.json",
+      "before": "9c7dcdb4277751f29d9971a5bd34115c6a2cb20731059cb926044fee69363f1d",
+      "after": "a2f0424555accd4a268ca407dd6f534039a73a3599c3d6d715e5748a68514804"
+    },
+    {
+      "path": "results/test_7x7/verify/t5_base/test_double/size_aware/no_calibration/summary.json",
+      "before": "1fbf09beee19e2c3d00f013b05c5be147cd45658f17031e3ab74910f6d74dfdd",
+      "after": "6eb044cd1e74a615827b642b9878ae41e8e5c97131be2a9ace47993cd6c525d0"
+    },
+    {
+      "path": "results/test_7x7/verify/t5_base/test_double/size_aware/no_tracker_no_calibration/summary.json",
+      "before": "92c881f38afd5776c69fa1d82a2973a7161333b08196e991d47fa3131eddcd60",
+      "after": "121eb242242deb2df95fa4c5112fa3988ac472d4505b3ad3acf4adc504144139"
+    },
+    {
+      "path": "results/test_7x7/repair/t5_base/test_single/size_aware/single3/summary.json",
+      "before": "c40541d9b2b011ace61468d323ea6a8df7c2610fb79bdfb2846f7d3c63b0ccd5",
+      "after": "99ec2d266828ccc624ad3b06fc505fbeda0d87125fc720d2f4abe7e22722c124",
+      "change": "仅更新验证汇总来源及逐例绑定，预测和评价不变"
+    },
+    {
+      "path": "results/test_7x7/repair/t5_base/test_single/size_aware/single6/summary.json",
+      "before": "a1b79dcc9e2d18bee15bcae63c41bef3c84fbe0cab112ed6fdec75bb967a5a55",
+      "after": "b2f4fbb29a84b7ba06de6183dbaf8ba71093b87bbb95ab1de3f66691db2c1952",
+      "change": "仅更新验证汇总来源及逐例绑定，预测和评价不变"
+    },
+    {
+      "path": "results/test_7x7/repair/t5_base/test_single/size_aware/iterative3/summary.json",
+      "before": "087c3cc554643c8b5c46eb456fe06ad1f6e4477bf71d5dcfc67236860d6eb46b",
+      "after": "e73eb3b61b590190c69b01bf1877a002ca7ebed6ce8c21b4eb5c7e73086cba9d",
+      "change": "仅更新验证汇总来源及逐例绑定，预测和评价不变"
+    },
+    {
+      "path": "results/test_7x7/repair/t5_base/test_double/size_aware/single3/summary.json",
+      "before": "e9cad160a516645381ae32ac2213f3f673463556d15d325559923ef35f0e0f43",
+      "after": "7c381d1d978805ab97c806c0b3df4cd358ad94f6cb7759ed8ad5ebdd6d4d24e7",
+      "change": "仅更新验证汇总来源及逐例绑定，预测和评价不变"
+    },
+    {
+      "path": "results/test_7x7/repair/t5_base/test_double/size_aware/single6/summary.json",
+      "before": "3d6cde2ca1c457415b5de0a1c382b0c58eb16bbe9f1abd0e44257b8e61af2875",
+      "after": "82a278f27317406de58e477583fcf08627056cc24d2c87fa0b5b1137206eed73",
+      "change": "仅更新验证汇总来源及逐例绑定，预测和评价不变"
+    },
+    {
+      "path": "results/test_7x7/repair/t5_base/test_double/size_aware/iterative3/summary.json",
+      "before": "2af6c4d74c7ad5d23578049a0c3c705c2ef97642271468ab6fdd3fb61e6da05e",
+      "after": "f98b84d969d02332b59a27b48d321df2e8855defce6fa775cfe863149ca9e24b",
+      "change": "仅更新验证汇总来源及逐例绑定，预测和评价不变"
+    }
+  ]
+}

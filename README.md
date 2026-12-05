@@ -1,85 +1,39 @@
 # GridPathPlanning
 
-面向6×6单目标网格的语言模型路径生成、路径验证与反馈修复研究。比较T5-small、T5-base、Flan-T5-small、Flan-T5-base四个基线，并以T5-base研究状态提示、集合融合、多任务状态学习、路径级诊断及有限轮候选修复。
+单目标6×6网格的语言模型生成、模型验证与反馈修复。主线使用唯一冻结数据协议：G3000＋V1000训练，开发／单错测试／双错测试各G60＋C140＝200独立实例；C140无效80共享修复。基线比较四模型，验证和修复改进默认开发集选出的T5-base。
 
-仓库提供数据、实现、详细方法说明、CSV／JSON指标和压缩逐例预测。原始预训练权重、微调权重及优化器状态不包含在仓库中；固定检查点获取和从零复现见[复现指南](docs/reproduce.md)。
-
-## 从哪里开始
-
-| 目的 | 入口 |
-| --- | --- |
-| 查看目录和逐文件功能 | [项目结构](docs/structure.md) |
-| 理解任务、样本和方法关系 | [研究方案](plan.md)、[实验协议与指标](docs/evaluation_protocol.md) |
-| 查阅当前基线和改进结果 | [结果总览](docs/results_overview.md)及下表方法文档 |
-| 无权重复核已发表路径评分 | `python scripts/review_published_results.py` |
-| 下载固定预训练模型并独立训练 | [完整复现步骤](docs/reproduce.md) |
-| 查阅逐例路径、反馈和候选概率 | [复现与结果文件说明](docs/reproduce.md) |
-
-## 三条验证改进路线
-
-三条验证路线共享baseline v3、T5-base、G3000／V1000训练预算和G60＋C140评价面板，各自提供明确的信息边界及消融。pathwise独立训练自己的验证网络，既不续训multitask权重，也不依赖五等级验证。验证效果与修复收益分别评价。
-
-| 路线 | 设计与信息边界 | 消融与评价 | 文档 |
-| --- | --- | --- | --- |
-| 状态提示验证（5level） | 格式、状态、关系、规则事实，以及关系文本＋学习式集合融合；程序辅助程度逐项披露 | 五配置；C140、G60及四种反馈修复 | [5level](docs/improvement_verify_5level_v3.md) |
-| 多任务验证（multitask） | 学习式tracker、空间辅助监督及T5文本残差；不输入正确中间状态 | tracker×开发校准2×2；原候选诊断及四种反馈修复 | [multitask](docs/improvement_verify_multitask_v3.md) |
-| 路径级多任务验证（pathwise） | 在同记录上平衡决定位置监督，并惩罚路径中最危险合法位置的假报警 | 自有tracker×校准2×2；C140、G60及五折开发留出诊断 | [pathwise](docs/improvement_verify_multitask_pathwise_v3.md) |
-
-有限轮修复使用pathwise完整验证器和冻结baseline生成器，对比单轮三候选、单轮六候选、两轮各三候选，分别评价模型／执行器反馈×grammar／hard。每轮新路径均重新神经验证，执行器真值只用于离线评分及显式执行器反馈分支。没有追加训练，也不按测试挑选策略。
-
-## 方法与实验
-
-| 方法 | 数据与训练 | 文档 |
+| 内容 | 文档 | 入口 |
 | --- | --- | --- |
-| baseline v3 | G3000＋V1000；开发／测试G60＋C140，invalid80共享修复 | [数据](docs/phase3_v3.md)、[方法与结果](docs/phase4_v3.md) |
-| 状态提示验证（5level）v3 | 前四配置＋关系辅助与可学习集合融合 | [方法与结果](docs/improvement_verify_5level_v3.md) |
-| 多任务验证（multitask）v3 | multitask＋tracker＋开发校准，2×2消融 | [方法与结果](docs/improvement_verify_multitask_v3.md) |
-| 路径级多任务验证 v3 | 决定位置＋路径内最危险合法位置损失，tracker×校准2×2 | [方法与结果](docs/improvement_verify_multitask_pathwise_v3.md) |
-| pathwise后有限轮候选修复 v3 | 三种候选／轮次安排，四路线逐例评价 | [方法与结果](docs/improvement_repair_iterative_after_multitask_pathwise_v3.md) |
-| 首步禁向修复 v3 | 根据首错反馈局部约束，单候选对照 | [方法与结果](docs/improvement_repair_first_action_v3.md) |
-| multitask后候选排序修复 v3 | grammar／hard三候选，冻结multitask复核 | [方法与结果](docs/improvement_repair_candidaterank_after_multitask_v3.md) |
-| relation_set后候选排序修复 v3 | 相同候选协议，换用relation_set复核 | [方法与结果](docs/improvement_repair_candidaterank_after_relationset_v3.md) |
+| 环境与固定资源 | [阶段一](docs/phase1.md) | scripts/resources/ |
+| 执行器、BFS与指标 | [阶段二](docs/phase2.md) | src/baseline/common/executor.py |
+| 唯一数据划分与构造 | [阶段三](docs/phase3.md) | python scripts/prepare_data.py |
+| 四模型基线 | [阶段四](docs/phase4.md) | bash scripts/run_baseline.sh |
+| 路径级多任务验证 | [验证改进](docs/improvement_verify_multitask_pathwise.md) | bash scripts/run_improvement_verify_multitask_pathwise.sh |
+| 对应有限轮修复 | [修复改进](docs/improvement_repair_iterative_after_multitask_pathwise.md) | bash scripts/run_improvement_repair_iterative_after_multitask_pathwise.sh |
+| 真实案例 | [逐步轨迹](docs/case_studies.md) | python scripts/analyze_cases.py |
 
-当前评价协议为G60＋C140。每套开发、单错测试和双错测试各200独立记录：G60生成，C140验证（60有效＋80无效），其中80无效候选同时用于修复，每类错误20条。G派生验证和修复不增加独立样本。训练总量G3000＋V1000，各子集最多三遍；Part 2不重训生成模型。
+完整指标、开发选择依据与单／双错解释见[全流程结果对照](docs/pipeline_results.md)。
 
-本仓库公开baseline v3及其对应改进，结果统一保存在`results/<方法名>/`。环境、执行器准备分别见[phase1](docs/phase1.md)、[phase2](docs/phase2.md)。
+先读[复现指南](docs/reproduce.md)和[文件结构](docs/structure.md)。主线运行只读取data/shared中的4000／200／200／200记录，不从归档导入额外任务样本。生成与修复使用同一冻结G；验证提供tracker×开发校准完整2×2，修复比较单轮三候选、单轮六候选、两轮各三候选及两反馈×两策略。
 
-## 主要发现
+当前固定测试结果已经查看，不将其表述为新盲测。参数拟合只用开发数据；测试成绩不重新选模型或隐藏负向结果。公开证据保留真实神经输出、概率、执行轨迹和科学指标；资源汇总见results/training_summary.json。公开文件不用于恢复原训练运行。序列化记录内的协议标记和原始方法ID作为不可变来源保留，当前目录及运行入口不带版本后缀。
 
-- T5-base的baseline v3共享测试G直接成功47/60，单错C140验证Macro-F1为0.5623，空间诊断是主要弱项。
-- multitask＋tracker＋校准使单错／双错C140 Macro-F1均达到0.9481；测试G首错联合13/13，但仍误报6条原有效路径。
-- pathwise完整验证的单错／双错C140 Macro-F1为0.9635／0.9780，联合诊断76/80／80/80；共享测试G分类59/60、联合13/13，仍误报1/47有效路径。
-- pathwise后两轮hard修复将测试G成功从47/60提高到55/60，最优成功53/60，修好8/13原失败且原成功零破坏。模型反馈无效80单错／双错修复71/80、69/80，单轮六候选为70/80、70/80；迭代并非在所有面板更好。
-- relation_set在三套C140及G派生验证上均正确；这使用了程序计算的未检查位移与障碍相对坐标，不能解读成无辅助的完整空间推理。
-- relation_set后候选排序hard在单错／双错无效80上成功69/80、68/80；multitask对应为61/80、60/80。共享测试G两条路线均成功51/60，未破坏原有效路径；剩余失败主要受候选覆盖限制。
+本仓库不包含预训练／微调权重、日志、推理缓存或归档研究。固定模型可按清单下载；微调权重没有公开下载地址，需按配方训练。已发表指标与压缩逐例证据可直接查阅；正式训练和批量推理由使用者显式启动。
 
-更多调用、程序信息辅助和神经架构变化分别披露。两个测试面板G60共享原题，不能按120条独立自然生成样本解释。测试已在项目探索中反复查看，结果属于固定面板配对评价，不宣称新盲测。不同面板分母应分别说明；只对相同协议和样本进行方法增益比较。
+可选尺寸迁移评价见[test_7x7](docs/test_7x7.md)：复用冻结6×6模型及开发校准，在独立的7×7单错／双错G60＋C140上重复基线、验证消融和修复预算实验，不新增训练。
 
-## 环境与快速检查
+## 快速查阅与核验
 
-Python 3.10、PyTorch 2.5.1、Transformers 4.40.1；完整依赖见requirements文件。正式训练需要支持所选精度且显存充足的CUDA GPU，具体型号不限。CPU可用于查阅、单元测试和已发表路径评分复核。
+Python3.10，依赖与安装命令见[复现指南](docs/reproduce.md)。完成依赖安装后：
 
 ```bash
-conda create -n gridpath python=3.10 pip -y
-conda activate gridpath
-# 根据CUDA兼容性安装PyTorch；下面为CUDA 12.1构建示例
-python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
-python -m pip install -r requirements.txt safetensors==0.8.0
-python -m pip install --no-deps --no-build-isolation -e .
 python -m pytest -q
 python scripts/review_published_results.py
-# 发布文件完整性、隐私与文档链接检查
 python scripts/audit_release.py
 ```
 
-脚本通过PATH中的`conda`启动环境；可用`GRIDPATH_CONDA`、`GRIDPATH_ENV`设置自己的环境。详细资源与执行器准备见[phase1](docs/phase1.md)、[phase2](docs/phase2.md)。所有训练和批量推理由使用者显式启动。
+这三项检查无需权重或下载，不启动正式训练或神经推理。逐例证据以JSONL.GZ保存，数据仍为普通JSONL。原结果与从零复现使用不同身份，训练请先创建独立运行目录。
 
-## 目录
+资源来源：[PPNL上游](https://github.com/MohamedAghzal/llms-as-path-planners)、[T5-base](https://huggingface.co/google-t5/t5-base)、[T5-small](https://huggingface.co/google-t5/t5-small)、[Flan-T5-base](https://huggingface.co/google/flan-t5-base)、[Flan-T5-small](https://huggingface.co/google/flan-t5-small)。模型revision与文件SHA256均固定；不随仓库分发第三方权重和上游副本。
 
-`src/`实现，`configs/`固定配方，`data/`数据与蓝图，`scripts/`入口，`tests/`CPU测试，`docs/`完整方法与分析，`results/`发表指标和压缩逐例证据，`manifests/`固定模型来源、数据说明及证据校验清单。
-
-已发表证据与重新训练使用不同运行身份。公开化修改了通用路径和文档，历史指纹仅说明原实验来源；不能用它替代新运行的源码校验。代码中的相对兼容名称用于共享模块导入，公开入口统一使用文档中的版本化名称。
-
-## 资源来源
-
-本项目使用PPNL派生单目标任务，执行语义参考[llms-as-path-planners](https://github.com/MohamedAghzal/llms-as-path-planners)，固定commit见模型与上游清单。模型分别来自[google-t5/t5-base](https://huggingface.co/google-t5/t5-base)、[google-t5/t5-small](https://huggingface.co/google-t5/t5-small)、[google/flan-t5-base](https://huggingface.co/google/flan-t5-base)、[google/flan-t5-small](https://huggingface.co/google/flan-t5-small)。下载始终固定revision并核验SHA256；仓库不分发模型权重或上游第三方代码。
+7×7尺寸迁移已完成22组实验：T5-base直接生成成功50%，两轮模型反馈修复后70%；C140单／双错联合诊断均96.25%。新增坐标子组仍有明显生成困难，详见[test_7x7](docs/test_7x7.md)。

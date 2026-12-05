@@ -1,0 +1,186 @@
+{
+  "primary_model": "t5_base",
+  "baseline_selection": {
+    "method": "v3",
+    "selected": {
+      "model": "t5_base",
+      "score": [
+        0.7,
+        0.5657142857142857,
+        0.2,
+        0.7,
+        0
+      ]
+    },
+    "candidates": [
+      {
+        "model": "t5_base",
+        "score": [
+          0.7,
+          0.5657142857142857,
+          0.2,
+          0.7,
+          0
+        ]
+      },
+      {
+        "model": "t5_small",
+        "score": [
+          0.13333333333333333,
+          0.562284021721244,
+          0.1,
+          0.13333333333333333,
+          -1
+        ]
+      },
+      {
+        "model": "flan_t5_base",
+        "score": [
+          0.0,
+          0.5657142857142857,
+          0.1,
+          0.0,
+          -2
+        ]
+      },
+      {
+        "model": "flan_t5_small",
+        "score": [
+          0.18333333333333332,
+          0.5779500430663221,
+          0.2,
+          0.18333333333333332,
+          -3
+        ]
+      }
+    ],
+    "selection": "仅dev连续指标排序，无性能门槛；G成功、V Macro-F1、定位、最佳self修复、固定模型顺序"
+  },
+  "repair_selection": {
+    "selected": {
+      "variant": "iterative3",
+      "strategy": "hard",
+      "feedback": "self",
+      "G_success": 55,
+      "C80_repaired": 75,
+      "G_optimal": 52,
+      "maximum_candidates": 6,
+      "score": [
+        55,
+        75,
+        52,
+        -6,
+        -2
+      ]
+    },
+    "candidates": [
+      {
+        "variant": "iterative3",
+        "strategy": "hard",
+        "feedback": "self",
+        "G_success": 55,
+        "C80_repaired": 75,
+        "G_optimal": 52,
+        "maximum_candidates": 6,
+        "score": [
+          55,
+          75,
+          52,
+          -6,
+          -2
+        ]
+      },
+      {
+        "variant": "single6",
+        "strategy": "hard",
+        "feedback": "self",
+        "G_success": 50,
+        "C80_repaired": 75,
+        "G_optimal": 49,
+        "maximum_candidates": 6,
+        "score": [
+          50,
+          75,
+          49,
+          -6,
+          -1
+        ]
+      },
+      {
+        "variant": "single6",
+        "strategy": "grammar",
+        "feedback": "self",
+        "G_success": 49,
+        "C80_repaired": 75,
+        "G_optimal": 49,
+        "maximum_candidates": 6,
+        "score": [
+          49,
+          75,
+          49,
+          -6,
+          -1
+        ]
+      },
+      {
+        "variant": "iterative3",
+        "strategy": "grammar",
+        "feedback": "self",
+        "G_success": 49,
+        "C80_repaired": 70,
+        "G_optimal": 48,
+        "maximum_candidates": 6,
+        "score": [
+          49,
+          70,
+          48,
+          -6,
+          -2
+        ]
+      },
+      {
+        "variant": "single3",
+        "strategy": "hard",
+        "feedback": "self",
+        "G_success": 49,
+        "C80_repaired": 66,
+        "G_optimal": 49,
+        "maximum_candidates": 3,
+        "score": [
+          49,
+          66,
+          49,
+          -3,
+          -1
+        ]
+      },
+      {
+        "variant": "single3",
+        "strategy": "grammar",
+        "feedback": "self",
+        "G_success": 47,
+        "C80_repaired": 62,
+        "G_optimal": 47,
+        "maximum_candidates": 3,
+        "score": [
+          47,
+          62,
+          47,
+          -3,
+          -1
+        ]
+      }
+    ],
+    "rule": "按开发G60成功数、开发C80修复数、开发G60最优成功数依次降序；平分偏好更少最大候选和更少轮次",
+    "feedback_policy": "模型反馈是研究主线；执行器反馈为同配置对照，不参与选优",
+    "scope": "对现有开发结果补充可复核的选择说明，不声称该排序规则已在首次测试前预注册",
+    "test_results_used_for_ranking": false
+  },
+  "evidence": {
+    "configs/baseline/primary_model.json": "e0b63b10d1b18ddf36b56eb1ea1623db75bb0fbb517d169b32296d2ac53bedd8",
+    "results/baseline/metrics_dev.csv": "4cf7469a28a250be4eaf056a3108eaf2addec7a4bc6af034d3013a364a8b010c",
+    "results/baseline/verification_dev.csv": "9a5f000136516b386b9ab0c7b50d5a206117fba31c1d8e4962750dd8e5eb9586",
+    "results/improvement_repair_iterative_after_multitask_pathwise/metrics_dev.csv": "7a67ee7a399109f6af8909c5b466c6d03451ac80545a0207a02e4339eadbc0d2"
+  },
+  "new_inference_calls": 0
+}
